@@ -1,0 +1,21 @@
+# Commercial Licensing for MaskMe
+
+Thank you for your interest in using the MaskMe library for your commercial product or service.
+
+## Standard Commercial Terms
+We offer flexible commercial licensing agreements tailored to your business model. Typical terms may include:
+
+*   **Royalty-Based:** A percentage of revenue generated from products/services modified MaskMe.
+*   **Per-Developer/Seat:** An annual fee based on the number of engineers using the modified library.
+*   **Enterprise License:** A flat annual fee for unlimited use within your organization.
+
+## Process
+1.  **Contact:** Email serenitydiver@hotmail.com with a description of your intended use case.
+2.  **Proposal:** We will provide a tailored license agreement proposal.
+3.  **Agreement:** Upon mutual agreement, we will execute a formal license contract.
+
+## Benefits of a Commercial License
+*   Legal certainty for your business.
+*   Freedom to keep your proprietary code private.
+*   Priority technical support.
+*   Influence on the project roadmap.

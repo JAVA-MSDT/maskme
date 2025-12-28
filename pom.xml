@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- ==================== BASIC INFO ==================== -->
+	<groupId>com.javamsdt</groupId>
+	<artifactId>maskme</artifactId>
+	<version>1.0.0</version>
+	<packaging>jar</packaging>
+
+	<name>MaskMe</name>
+	<description>Annotation-based field masking library for Java. Supports dynamic masking conditions, custom converters, and framework-agnostic design.</description>
+	<url>https://github.com/JAVA-MSDT/maskme</url>
+
+	<!-- ==================== LICENSE ==================== -->
+	<licenses>
+		<license>
+			<name>GNU Affero General Public License v3.0</name>
+			<url>https://www.gnu.org/licenses/agpl-3.0.html</url>
+			<distribution>repo</distribution>
+		</license>
+	</licenses>
+
+	<!-- ==================== DEVELOPERS ==================== -->
+	<developers>
+		<developer>
+			<id>ahmedsamy</id>
+			<name>Ahmed Samy</name>
+			<email>serenitydiver@hotmail.com</email>
+			<organization>JAVA-MSDT</organization>
+			<organizationUrl>https://github.com/JAVA-MSDT</organizationUrl>
+			<roles>
+				<role>Software Engineer</role>
+				<role>Developer</role>
+			</roles>
+			<timezone>UTC+2</timezone>
+		</developer>
+	</developers>
+
+	<!-- ==================== SCM (Source Control) ==================== -->
+	<scm>
+		<connection>scm:git:git://github.com/JAVA-MSDT/maskme.git</connection>
+		<developerConnection>scm:git:ssh://github.com:JAVA-MSDT/maskme.git</developerConnection>
+		<tag>HEAD</tag>
+		<url>https://github.com/JAVA-MSDT/maskme</url>
+	</scm>
+
+	<!-- ==================== ISSUE MANAGEMENT ==================== -->
+	<issueManagement>
+		<system>GitHub Issues</system>
+		<url>https://github.com/JAVA-MSDT/maskme/issues</url>
+	</issueManagement>
+
+	<!-- ==================== CI/CD ==================== -->
+	<ciManagement>
+		<system>GitHub Actions</system>
+		<url>https://github.com/JAVA-MSDT/maskme/actions</url>
+	</ciManagement>
+
+	<!-- ==================== PROPERTIES ==================== -->
+	<properties>
+		<!-- Java -->
+		<maven.compiler.source>17</maven.compiler.source>
+		<maven.compiler.target>17</maven.compiler.target>
+		<maven.compiler.release>17</maven.compiler.release>
+		<java.version>17</java.version>
+
+		<!-- Encoding -->
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+		<!-- Maven Plugins -->
+		<maven.compiler.plugin.version>3.11.0</maven.compiler.plugin.version>
+		<maven.jar.plugin.version>3.3.0</maven.jar.plugin.version>
+		<maven.install.plugin.version>3.1.2</maven.install.plugin.version>
+		<maven.source.plugin.version>3.3.0</maven.source.plugin.version>
+		<maven.javadoc.plugin.version>3.6.0</maven.javadoc.plugin.version>
+		<maven.gpg.plugin.version>3.0.1</maven.gpg.plugin.version>
+		<maven.nexus.plugin.version>1.6.13</maven.nexus.plugin.version>
+
+		<!-- Testing -->
+		<junit.version>5.10.2</junit.version>
+		<assertj.version>3.25.3</assertj.version>
+		<mockito.version>5.5.0</mockito.version>
+
+		<!-- Library -->
+		<project.name>MaskMe</project.name>
+		<project.description>Annotation-based field masking library</project.description>
+	</properties>
+
+	<!-- ==================== DISTRIBUTION MANAGEMENT ==================== -->
+	<distributionManagement>
+		<snapshotRepository>
+			<id>ossrh</id>
+			<url>https://s01.oss.sonatype.org/content/repositories/snapshots</url>
+		</snapshotRepository>
+		<repository>
+			<id>ossrh</id>
+			<url>https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+		</repository>
+	</distributionManagement>
+
+	<!-- ==================== DEPENDENCIES ==================== -->
+	<dependencies>
+		<!-- ========== Testing ========== -->
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-api</artifactId>
+			<version>${junit.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-engine</artifactId>
+			<version>${junit.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.mockito</groupId>
+			<artifactId>mockito-core</artifactId>
+			<version>${mockito.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.mockito</groupId>
+			<artifactId>mockito-junit-jupiter</artifactId>
+			<version>${mockito.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.assertj</groupId>
+			<artifactId>assertj-core</artifactId>
+			<version>${assertj.version}</version>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<!-- ==================== BUILD ==================== -->
+	<build>
+		<!-- Give your JAR a proper name -->
+		<finalName>${project.artifactId}-${project.version}</finalName>
+
+		<plugins>
+			<!-- Compiler Plugin -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>${maven.compiler.plugin.version}</version>
+				<configuration>
+					<source>${maven.compiler.source}</source>
+					<target>${maven.compiler.target}</target>
+					<release>${java.version}</release>
+					<encoding>${project.build.sourceEncoding}</encoding>
+					<parameters>true</parameters> <!-- For better reflection -->
+					<showWarnings>true</showWarnings>
+					<showDeprecation>true</showDeprecation>
+				</configuration>
+			</plugin>
+
+			<!-- Jar Plugin (Multi-Release) -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<version>${maven.jar.plugin.version}</version>
+				<configuration>
+					<archive>
+						<manifest>
+							<addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+							<addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
+						</manifest>
+						<manifestEntries>
+							<Multi-Release>true</Multi-Release>
+							<Implementation-Title>${project.name}</Implementation-Title>
+							<Implementation-Version>${project.version}</Implementation-Version>
+							<Implementation-Vendor>${project.organization.name}</Implementation-Vendor>
+							<Built-By>${user.name}</Built-By>
+							<Build-Jdk>${java.version}</Build-Jdk>
+						</manifestEntries>
+					</archive>
+				</configuration>
+				<executions>
+					<!-- This execution ensures the JAR is built during the package phase -->
+					<execution>
+						<id>default-jar</id>
+						<phase>package</phase>
+						<goals>
+							<goal>jar</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- Sources Jar -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-source-plugin</artifactId>
+				<version>${maven.source.plugin.version}</version>
+				<executions>
+					<execution>
+						<id>attach-sources</id>
+						<goals>
+							<goal>jar-no-fork</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- Javadoc Jar -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<version>${maven.javadoc.plugin.version}</version>
+				<configuration>
+					<source>${maven.compiler.release}</source>
+					<encoding>${project.build.sourceEncoding}</encoding>
+					<docencoding>${project.reporting.outputEncoding}</docencoding>
+					<charset>${project.build.sourceEncoding}</charset>
+					<doclint>none</doclint> <!-- For the first release, can remove later -->
+					<links>
+						<link>https://docs.oracle.com/en/java/javase/17/docs/api/</link>
+					</links>
+					<tags>
+						<tag>
+							<name>apiNote</name>
+							<placement>a</placement>
+						</tag>
+						<tag>
+							<name>implSpec</name>
+							<placement>a</placement>
+						</tag>
+						<tag>
+							<name>implNote</name>
+							<placement>a</placement>
+						</tag>
+					</tags>
+				</configuration>
+				<executions>
+					<execution>
+						<id>attach-javadocs</id>
+						<goals>
+							<goal>jar</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- ========== For Maven Central Release ========== -->
+			<!-- GPG Signing (for Maven Central) -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-gpg-plugin</artifactId>
+				<version>${maven.gpg.plugin.version}</version>
+				<executions>
+					<execution>
+						<id>sign-artifacts</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>sign</goal>
+						</goals>
+						<configuration>
+							<!-- GPG key is configured in settings.xml -->
+							<gpgArguments>
+								<arg>--pinentry-mode</arg>
+								<arg>loopback</arg>
+							</gpgArguments>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- Nexus Staging (for Maven Central) -->
+			<plugin>
+				<groupId>org.sonatype.plugins</groupId>
+				<artifactId>nexus-staging-maven-plugin</artifactId>
+				<version>${maven.nexus.plugin.version}</version>
+				<extensions>true</extensions>
+				<configuration>
+					<serverId>ossrh</serverId>
+					<nexusUrl>https://s01.oss.sonatype.org/</nexusUrl>
+					<autoReleaseAfterClose>true</autoReleaseAfterClose>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+	<!-- ==================== PROFILES ==================== -->
+	<profiles>
+		<!-- Release Profile -->
+		<profile>
+			<id>release</id>
+			<build>
+				<plugins>
+					<!-- Clean build for release -->
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-clean-plugin</artifactId>
+						<configuration>
+							<filesets>
+								<fileset>
+									<directory>target</directory>
+								</fileset>
+							</filesets>
+						</configuration>
+					</plugin>
+
+					<!-- GPG Signing Plugin -->
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-gpg-plugin</artifactId>
+						<version>3.0.1</version>
+						<executions>
+							<execution>
+								<id>sign-artifacts</id>
+								<phase>verify</phase>
+								<goals>
+									<goal>sign</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+
+					<!-- Nexus Staging Plugin -->
+					<plugin>
+						<groupId>org.sonatype.plugins</groupId>
+						<artifactId>nexus-staging-maven-plugin</artifactId>
+						<version>1.6.13</version>
+						<extensions>true</extensions>
+						<configuration>
+							<serverId>ossrh</serverId>
+							<nexusUrl>https://s01.oss.sonatype.org/</nexusUrl>
+							<autoReleaseAfterClose>true</autoReleaseAfterClose>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+
+		<!-- Development Profile -->
+		<profile>
+			<id>dev</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<properties>
+				<skipTests>false</skipTests>
+				<skipITs>true</skipITs>
+			</properties>
+		</profile>
+	</profiles>
+</project>
