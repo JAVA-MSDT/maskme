@@ -1,9 +1,9 @@
 package com.javamsdt.maskme.api;
 
-import com.javamsdt.maskme.api.masking.MaskMe;
-import com.javamsdt.maskme.api.masking.MaskProcessor;
-import com.javamsdt.maskme.implemintation.masking.AlwaysMaskCondition;
-import com.javamsdt.maskme.implemintation.masking.MaskPhone;
+import com.javamsdt.maskme.api.annotation.MaskMe;
+import com.javamsdt.maskme.MaskProcessor;
+import com.javamsdt.maskme.implementation.condition.AlwaysMaskCondition;
+import com.javamsdt.maskme.implementation.condition.MaskPhone;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

@@ -1,4 +1,4 @@
-package com.javamsdt.maskme.api.masking;
+package com.javamsdt.maskme.api.exception;
 
 /**
  * Runtime exception thrown when masking operations encounter unrecoverable errors.
@@ -34,5 +34,9 @@ public class MaskMeException extends RuntimeException {
 
     public MaskMeException(String message) {
         super(message);
+    }
+
+    public MaskMeException(Throwable cause) {
+        super(cause);
     }
 }

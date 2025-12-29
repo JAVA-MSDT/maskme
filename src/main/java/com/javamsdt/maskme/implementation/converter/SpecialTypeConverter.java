@@ -4,7 +4,7 @@
  * GitHub: https://github.com/JAVA-MSDT
  * Email: serenitydiver@hotmail.com
  */
-package com.javamsdt.maskme.implemintation.converter;
+package com.javamsdt.maskme.implementation.converter;
 
 import com.javamsdt.maskme.api.converter.Converter;
 

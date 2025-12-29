@@ -4,10 +4,10 @@
  * GitHub: https://github.com/JAVA-MSDT
  * Email: serenitydiver@hotmail.com
  */
-package com.javamsdt.maskme.implemintation.converter;
+package com.javamsdt.maskme.implementation.converter;
 
 import com.javamsdt.maskme.api.converter.Converter;
-import com.javamsdt.maskme.api.converter.FieldAccessUtil;
+import com.javamsdt.maskme.api.utils.FieldAccessUtil;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;

@@ -1,6 +1,9 @@
-package com.javamsdt.maskme.api.masking;
+package com.javamsdt.maskme;
 
 import com.javamsdt.maskme.api.converter.ConverterFactory;
+import com.javamsdt.maskme.api.condition.MaskCondition;
+import com.javamsdt.maskme.api.condition.MaskConditionFactory;
+import com.javamsdt.maskme.api.annotation.MaskMe;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;

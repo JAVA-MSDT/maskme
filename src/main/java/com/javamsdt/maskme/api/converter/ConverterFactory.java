@@ -6,7 +6,7 @@
  */
 package com.javamsdt.maskme.api.converter;
 
-import com.javamsdt.maskme.api.masking.MaskMeException;
+import com.javamsdt.maskme.api.exception.MaskMeException;
 
 /**
  * Factory for orchestrating type conversion using specialized converter chain.

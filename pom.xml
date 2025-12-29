@@ -8,12 +8,18 @@
 	<!-- ==================== BASIC INFO ==================== -->
 	<groupId>com.javamsdt</groupId>
 	<artifactId>maskme</artifactId>
-	<version>1.0.0</version>
+	<version>1.0.0-SNAPSHOT</version> <!-- Changed to SNAPSHOT for development -->
 	<packaging>jar</packaging>
 
 	<name>MaskMe</name>
 	<description>Annotation-based field masking library for Java. Supports dynamic masking conditions, custom converters, and framework-agnostic design.</description>
 	<url>https://github.com/JAVA-MSDT/maskme</url>
+
+	<!-- ==================== ORGANIZATION ==================== -->
+	<organization>
+		<name>JAVA-MSDT</name>
+		<url>https://github.com/JAVA-MSDT</url>
+	</organization>
 
 	<!-- ==================== LICENSE ==================== -->
 	<licenses>
@@ -40,7 +46,7 @@
 		</developer>
 	</developers>
 
-	<!-- ==================== SCM (Source Control) ==================== -->
+	<!-- ==================== SCM ==================== -->
 	<scm>
 		<connection>scm:git:git://github.com/JAVA-MSDT/maskme.git</connection>
 		<developerConnection>scm:git:ssh://github.com:JAVA-MSDT/maskme.git</developerConnection>
@@ -48,60 +54,35 @@
 		<url>https://github.com/JAVA-MSDT/maskme</url>
 	</scm>
 
-	<!-- ==================== ISSUE MANAGEMENT ==================== -->
-	<issueManagement>
-		<system>GitHub Issues</system>
-		<url>https://github.com/JAVA-MSDT/maskme/issues</url>
-	</issueManagement>
-
-	<!-- ==================== CI/CD ==================== -->
-	<ciManagement>
-		<system>GitHub Actions</system>
-		<url>https://github.com/JAVA-MSDT/maskme/actions</url>
-	</ciManagement>
-
 	<!-- ==================== PROPERTIES ==================== -->
 	<properties>
 		<!-- Java -->
+		<java.version>17</java.version>
 		<maven.compiler.source>17</maven.compiler.source>
 		<maven.compiler.target>17</maven.compiler.target>
 		<maven.compiler.release>17</maven.compiler.release>
-		<java.version>17</java.version>
 
 		<!-- Encoding -->
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-		<!-- Maven Plugins -->
+		<!-- Plugin Versions -->
 		<maven.compiler.plugin.version>3.11.0</maven.compiler.plugin.version>
 		<maven.jar.plugin.version>3.3.0</maven.jar.plugin.version>
-		<maven.install.plugin.version>3.1.2</maven.install.plugin.version>
 		<maven.source.plugin.version>3.3.0</maven.source.plugin.version>
 		<maven.javadoc.plugin.version>3.6.0</maven.javadoc.plugin.version>
-		<maven.gpg.plugin.version>3.0.1</maven.gpg.plugin.version>
-		<maven.nexus.plugin.version>1.6.13</maven.nexus.plugin.version>
+		<maven.surefire.plugin.version>3.2.5</maven.surefire.plugin.version>
+		<maven.failsafe.plugin.version>3.2.5</maven.failsafe.plugin.version>
+		<jacoco.version>0.8.11</jacoco.version>
 
-		<!-- Testing -->
+		<!-- Test Dependencies -->
 		<junit.version>5.10.2</junit.version>
 		<assertj.version>3.25.3</assertj.version>
 		<mockito.version>5.5.0</mockito.version>
 
-		<!-- Library -->
-		<project.name>MaskMe</project.name>
-		<project.description>Annotation-based field masking library</project.description>
+		<!-- Test Coverage -->
+		<coverage.limit>0.85</coverage.limit>  <!-- 85% coverage requirement -->
 	</properties>
-
-	<!-- ==================== DISTRIBUTION MANAGEMENT ==================== -->
-	<distributionManagement>
-		<snapshotRepository>
-			<id>ossrh</id>
-			<url>https://s01.oss.sonatype.org/content/repositories/snapshots</url>
-		</snapshotRepository>
-		<repository>
-			<id>ossrh</id>
-			<url>https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/</url>
-		</repository>
-	</distributionManagement>
 
 	<!-- ==================== DEPENDENCIES ==================== -->
 	<dependencies>
@@ -140,27 +121,101 @@
 
 	<!-- ==================== BUILD ==================== -->
 	<build>
-		<!-- Give your JAR a proper name -->
-		<finalName>${project.artifactId}-${project.version}</finalName>
-
 		<plugins>
-			<!-- Compiler Plugin -->
+			<!-- 1. COMPILER PLUGIN -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>${maven.compiler.plugin.version}</version>
 				<configuration>
-					<source>${maven.compiler.source}</source>
-					<target>${maven.compiler.target}</target>
+					<source>${java.version}</source>
+					<target>${java.version}</target>
 					<release>${java.version}</release>
 					<encoding>${project.build.sourceEncoding}</encoding>
-					<parameters>true</parameters> <!-- For better reflection -->
+					<parameters>true</parameters>
 					<showWarnings>true</showWarnings>
 					<showDeprecation>true</showDeprecation>
 				</configuration>
 			</plugin>
 
-			<!-- Jar Plugin (Multi-Release) -->
+			<!-- 2. SUREFIRE PLUGIN (Test Runner) -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>${maven.surefire.plugin.version}</version>
+				<configuration>
+					<useSystemClassLoader>false</useSystemClassLoader>
+					<includes>
+						<include>**/*Test.java</include>
+						<include>**/*Tests.java</include>
+					</includes>
+				</configuration>
+			</plugin>
+			<!-- 3. JACOCO CODE COVERAGE PLUGIN -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco.version}</version>
+				<executions>
+					<!-- Prepare agent for measuring tests -->
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<!-- Generate report after tests -->
+					<execution>
+						<id>report</id>
+						<phase>test</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${project.build.directory}/jacoco-report</outputDirectory>
+						</configuration>
+					</execution>
+					<!-- Check coverage limits -->
+					<execution>
+						<id>check-coverage</id>
+						<phase>test</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<rule>
+									<element>BUNDLE</element>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>${coverage.limit}</minimum>
+										</limit>
+										<limit>
+											<counter>BRANCH</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.70</minimum>
+										</limit>
+										<limit>
+											<counter>METHOD</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>${coverage.limit}</minimum>
+										</limit>
+										<limit>
+											<counter>CLASS</counter>
+											<value>MISSEDCOUNT</value>
+											<maximum>0</maximum>
+										</limit>
+									</limits>
+								</rule>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- 4. JAR PLUGIN -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jar-plugin</artifactId>
@@ -175,25 +230,15 @@
 							<Multi-Release>true</Multi-Release>
 							<Implementation-Title>${project.name}</Implementation-Title>
 							<Implementation-Version>${project.version}</Implementation-Version>
-							<Implementation-Vendor>${project.organization.name}</Implementation-Vendor>
+							<Implementation-Vendor>JAVA-MSDT</Implementation-Vendor>
 							<Built-By>${user.name}</Built-By>
 							<Build-Jdk>${java.version}</Build-Jdk>
 						</manifestEntries>
 					</archive>
 				</configuration>
-				<executions>
-					<!-- This execution ensures the JAR is built during the package phase -->
-					<execution>
-						<id>default-jar</id>
-						<phase>package</phase>
-						<goals>
-							<goal>jar</goal>
-						</goals>
-					</execution>
-				</executions>
 			</plugin>
 
-			<!-- Sources Jar -->
+			<!-- 5. SOURCES JAR PLUGIN -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-source-plugin</artifactId>
@@ -201,6 +246,7 @@
 				<executions>
 					<execution>
 						<id>attach-sources</id>
+						<phase>package</phase>
 						<goals>
 							<goal>jar-no-fork</goal>
 						</goals>
@@ -208,7 +254,7 @@
 				</executions>
 			</plugin>
 
-			<!-- Javadoc Jar -->
+			<!-- 6. JAVADOC JAR PLUGIN -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-javadoc-plugin</artifactId>
@@ -217,96 +263,44 @@
 					<source>${maven.compiler.release}</source>
 					<encoding>${project.build.sourceEncoding}</encoding>
 					<docencoding>${project.reporting.outputEncoding}</docencoding>
-					<charset>${project.build.sourceEncoding}</charset>
-					<doclint>none</doclint> <!-- For the first release, can remove later -->
+					<doclint>none</doclint>
+					<show>public</show>
 					<links>
 						<link>https://docs.oracle.com/en/java/javase/17/docs/api/</link>
 					</links>
-					<tags>
-						<tag>
-							<name>apiNote</name>
-							<placement>a</placement>
-						</tag>
-						<tag>
-							<name>implSpec</name>
-							<placement>a</placement>
-						</tag>
-						<tag>
-							<name>implNote</name>
-							<placement>a</placement>
-						</tag>
-					</tags>
 				</configuration>
 				<executions>
 					<execution>
 						<id>attach-javadocs</id>
+						<phase>package</phase>
 						<goals>
 							<goal>jar</goal>
 						</goals>
 					</execution>
 				</executions>
 			</plugin>
-
-			<!-- ========== For Maven Central Release ========== -->
-			<!-- GPG Signing (for Maven Central) -->
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-gpg-plugin</artifactId>
-				<version>${maven.gpg.plugin.version}</version>
-				<executions>
-					<execution>
-						<id>sign-artifacts</id>
-						<phase>verify</phase>
-						<goals>
-							<goal>sign</goal>
-						</goals>
-						<configuration>
-							<!-- GPG key is configured in settings.xml -->
-							<gpgArguments>
-								<arg>--pinentry-mode</arg>
-								<arg>loopback</arg>
-							</gpgArguments>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-
-			<!-- Nexus Staging (for Maven Central) -->
-			<plugin>
-				<groupId>org.sonatype.plugins</groupId>
-				<artifactId>nexus-staging-maven-plugin</artifactId>
-				<version>${maven.nexus.plugin.version}</version>
-				<extensions>true</extensions>
-				<configuration>
-					<serverId>ossrh</serverId>
-					<nexusUrl>https://s01.oss.sonatype.org/</nexusUrl>
-					<autoReleaseAfterClose>true</autoReleaseAfterClose>
-				</configuration>
-			</plugin>
 		</plugins>
 	</build>
 
 	<!-- ==================== PROFILES ==================== -->
 	<profiles>
-		<!-- Release Profile -->
+		<!-- Development Profile (Default) -->
+		<profile>
+			<id>dev</id>
+			<activation>
+				<activeByDefault>true</activeByDefault>
+			</activation>
+			<properties>
+				<skipTests>false</skipTests>
+			</properties>
+		</profile>
+
+		<!-- Release Profile (Maven Central) - Only for releases -->
 		<profile>
 			<id>release</id>
 			<build>
 				<plugins>
-					<!-- Clean build for release -->
-					<plugin>
-						<groupId>org.apache.maven.plugins</groupId>
-						<artifactId>maven-clean-plugin</artifactId>
-						<configuration>
-							<filesets>
-								<fileset>
-									<directory>target</directory>
-								</fileset>
-							</filesets>
-						</configuration>
-					</plugin>
-
-					<!-- GPG Signing Plugin -->
+					<!-- GPG Signing -->
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-gpg-plugin</artifactId>
@@ -318,11 +312,17 @@
 								<goals>
 									<goal>sign</goal>
 								</goals>
+								<configuration>
+									<gpgArguments>
+										<arg>--pinentry-mode</arg>
+										<arg>loopback</arg>
+									</gpgArguments>
+								</configuration>
 							</execution>
 						</executions>
 					</plugin>
 
-					<!-- Nexus Staging Plugin -->
+					<!-- Nexus Staging -->
 					<plugin>
 						<groupId>org.sonatype.plugins</groupId>
 						<artifactId>nexus-staging-maven-plugin</artifactId>
@@ -331,23 +331,11 @@
 						<configuration>
 							<serverId>ossrh</serverId>
 							<nexusUrl>https://s01.oss.sonatype.org/</nexusUrl>
-							<autoReleaseAfterClose>true</autoReleaseAfterClose>
+							<autoReleaseAfterClose>false</autoReleaseAfterClose>
 						</configuration>
 					</plugin>
 				</plugins>
 			</build>
-		</profile>
-
-		<!-- Development Profile -->
-		<profile>
-			<id>dev</id>
-			<activation>
-				<activeByDefault>true</activeByDefault>
-			</activation>
-			<properties>
-				<skipTests>false</skipTests>
-				<skipITs>true</skipITs>
-			</properties>
 		</profile>
 	</profiles>
 </project>

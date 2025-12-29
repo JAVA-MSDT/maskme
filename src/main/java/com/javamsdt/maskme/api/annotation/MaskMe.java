@@ -4,7 +4,9 @@
  * GitHub: https://github.com/JAVA-MSDT
  * Email: serenitydiver@hotmail.com
  */
-package com.javamsdt.maskme.api.masking;
+package com.javamsdt.maskme.api.annotation;
+
+import com.javamsdt.maskme.api.condition.MaskCondition;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

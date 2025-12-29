@@ -1,0 +1,42 @@
+/**
+ * Copyright (c) 2025: Ahmed Samy, All rights reserved.
+ * LinkedIn: https://www.linkedin.com/in/java-msdt/
+ * GitHub: https://github.com/JAVA-MSDT
+ * Email: serenitydiver@hotmail.com
+ */
+package com.javamsdt.maskme.examples.dto;
+
+
+
+import com.javamsdt.maskme.api.annotation.MaskMe;
+import com.javamsdt.maskme.implementation.condition.AlwaysMaskCondition;
+import com.javamsdt.maskme.implementation.condition.MaskOnInput;
+import com.javamsdt.maskme.implementation.condition.MaskPhone;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+
+public record UserDto(
+        @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "1000")
+        Long id,
+        @MaskMe(conditions = {MaskOnInput.class}, maskValue = "[id]-[genderId]")
+        String name,
+
+        @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "[name]")
+        String email,
+        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        String password,
+        @MaskMe(conditions = {MaskPhone.class}, maskValue = "[PHONE_MASKED]")
+        String phone,
+        AddressDto address,
+        @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "01/01/1800")
+        LocalDate birthDate,
+        String genderId,
+        String genderName,
+        @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "")
+        BigDecimal balance,
+        @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "1900-01-01T00:00:00.00Z")
+        Instant createdAt
+) {
+}

@@ -4,10 +4,10 @@
  * GitHub: https://github.com/JAVA-MSDT
  * Email: serenitydiver@hotmail.com
  */
-package com.javamsdt.maskme.implemintation.converter;
+package com.javamsdt.maskme.implementation.converter;
 
 import com.javamsdt.maskme.api.converter.Converter;
-import com.javamsdt.maskme.api.converter.FieldAccessUtil;
+import com.javamsdt.maskme.api.utils.FieldAccessUtil;
 
 import java.util.Set;
 
@@ -84,8 +84,8 @@ public class PrimitiveConverter implements Converter {
             }
         }
         
-        // For name field, append the brackets as requested
-        if ("name".equals(fieldName)) {
+        // For name field, append the brackets as requested (only for actual masking scenarios)
+        if ("name".equals(fieldName) && originalValue != null && !processedValue.equals(originalValue)) {
             return processedValue + "[][]";
         }
         

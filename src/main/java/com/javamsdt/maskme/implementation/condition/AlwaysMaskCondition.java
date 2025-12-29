@@ -4,10 +4,10 @@
  * GitHub: https://github.com/JAVA-MSDT
  * Email: serenitydiver@hotmail.com
  */
-package com.javamsdt.maskme.implemintation.masking;
+package com.javamsdt.maskme.implementation.condition;
 
 
-import com.javamsdt.maskme.api.masking.MaskCondition;
+import com.javamsdt.maskme.api.condition.MaskCondition;
 
 public class AlwaysMaskCondition implements MaskCondition {
     @Override

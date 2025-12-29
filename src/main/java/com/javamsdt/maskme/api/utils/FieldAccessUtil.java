@@ -4,9 +4,9 @@
  * GitHub: https://github.com/JAVA-MSDT
  * Email: serenitydiver@hotmail.com
  */
-package com.javamsdt.maskme.api.converter;
+package com.javamsdt.maskme.api.utils;
 
-import com.javamsdt.maskme.api.masking.MaskMeException;
+import com.javamsdt.maskme.api.exception.MaskMeException;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -137,6 +137,7 @@ public class FieldAccessUtil {
         for (RecordComponent component : components) {
             if (component.getName().equals(fieldName)) {
                 Method accessor = component.getAccessor();
+                accessor.setAccessible(true);
                 return accessor.invoke(recordToProcess);
             }
         }

@@ -1,6 +1,6 @@
 package com.javamsdt.maskme.api.converter;
 
-import com.javamsdt.maskme.implemintation.converter.DateTimeConverter;
+import com.javamsdt.maskme.implementation.converter.DateTimeConverter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

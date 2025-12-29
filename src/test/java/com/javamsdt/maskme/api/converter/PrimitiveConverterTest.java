@@ -1,6 +1,6 @@
 package com.javamsdt.maskme.api.converter;
 
-import com.javamsdt.maskme.implemintation.converter.PrimitiveConverter;
+import com.javamsdt.maskme.implementation.converter.PrimitiveConverter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

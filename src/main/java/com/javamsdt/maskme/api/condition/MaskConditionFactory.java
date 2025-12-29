@@ -4,8 +4,10 @@
  * GitHub: https://github.com/JAVA-MSDT
  * Email: serenitydiver@hotmail.com
  */
-package com.javamsdt.maskme.api.masking;
+package com.javamsdt.maskme.api.condition;
 
+
+import com.javamsdt.maskme.api.exception.MaskMeException;
 
 /**
  * Factory for creating MaskCondition instances with optional framework support.

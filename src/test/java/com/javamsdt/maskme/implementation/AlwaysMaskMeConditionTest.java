@@ -1,6 +1,6 @@
-package com.javamsdt.maskme.implemintation;
+package com.javamsdt.maskme.implementation;
 
-import com.javamsdt.maskme.implemintation.masking.AlwaysMaskCondition;
+import com.javamsdt.maskme.implementation.condition.AlwaysMaskCondition;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
