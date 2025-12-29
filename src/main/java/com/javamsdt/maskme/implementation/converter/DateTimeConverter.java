@@ -42,6 +42,8 @@ import java.util.Set;
  */
 public class DateTimeConverter implements Converter {
 
+    private static final Instant INSTANT_DEFAULT = Instant.parse("1900-01-01T00:00:00.00Z");
+
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
             LocalDate.class, LocalDateTime.class, LocalTime.class,
             Instant.class, ZonedDateTime.class, OffsetDateTime.class,
@@ -73,18 +75,18 @@ public class DateTimeConverter implements Converter {
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
         try {
             return switch (targetType.getName()) {
-                case "java.time.LocalDate" -> parseLocalDate(value);
-                case "java.time.LocalDateTime" -> parseLocalDateTime(value);
+                case "java.time.LocalDate" -> handleLocalDate(value);
+                case "java.time.LocalDateTime" -> handleLocalDateTime(value);
                 case "java.time.LocalTime" -> handleLocalTime(value);
-                case "java.time.Instant" -> parseInstant(value);
+                case "java.time.Instant" -> handleInstant(value);
                 case "java.time.ZonedDateTime" -> handleZonedDateTime(value);
-                case "java.time.OffsetDateTime" -> OffsetDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
-                case "java.time.Year" -> parseYear(value);
-                case "java.time.YearMonth" -> YearMonth.parse(value, DateTimeFormatter.ofPattern("yyyy-MM"));
-                case "java.time.MonthDay" -> MonthDay.parse(value, DateTimeFormatter.ofPattern("MM-dd"));
-                case "java.util.Date" -> parseUtilDate(value);
+                case "java.time.OffsetDateTime" -> handleOffsetDateTime(value);
+                case "java.time.Year" -> handleYear(value);
+                case "java.time.YearMonth" -> handleYearMonth(value);
+                case "java.time.MonthDay" -> handleMonthDay(value);
+                case "java.util.Date" -> handleUtilDate(value);
                 case "java.sql.Date" -> handleSqlDate(value);
-                case "java.sql.Timestamp" -> parseSqlTimestamp(value);
+                case "java.sql.Timestamp" -> handleSqlTimestamp(value);
                 case "java.sql.Time" -> handleSqlTime(value);
                 default -> null;
             };
@@ -93,24 +95,48 @@ public class DateTimeConverter implements Converter {
         }
     }
 
+    private static MonthDay handleMonthDay(String value) {
+        try {
+            return MonthDay.parse(value, DateTimeFormatter.ofPattern("MM-dd"));
+        } catch (DateTimeParseException e) {
+            return MonthDay.of(1, 1);
+        }
+    }
+
+    private static YearMonth handleYearMonth(String value) {
+        try {
+            return YearMonth.parse(value, DateTimeFormatter.ofPattern("yyyy-MM"));
+        } catch (DateTimeParseException e) {
+            return YearMonth.of(571, 4);
+        }
+    }
+
+    private static OffsetDateTime handleOffsetDateTime(String value) {
+        try {
+            return OffsetDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        } catch (DateTimeParseException e) {
+            return OffsetDateTime.parse("1900-01-01T00:00:00+00:00", DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        }
+    }
+
     private static ZonedDateTime handleZonedDateTime(String value) {
         try {
             return ZonedDateTime.parse(value, DateTimeFormatter.ISO_ZONED_DATE_TIME);
-        } catch (DateTimeParseException ignored) {
-            return ZonedDateTime.ofInstant(Instant.MIN, ZoneId.systemDefault());
+        } catch (DateTimeParseException e) {
+            return ZonedDateTime.ofInstant(INSTANT_DEFAULT, ZoneId.systemDefault());
         }
     }
 
     private static LocalTime handleLocalTime(String value) {
         try {
             return LocalTime.parse(value, DateTimeFormatter.ISO_LOCAL_TIME);
-        } catch (DateTimeParseException ignored) {
+        } catch (DateTimeParseException e) {
             return LocalTime.MIN;
         }
     }
 
     private java.sql.Date handleSqlDate(String value) {
-        LocalDate localDate = parseLocalDate(value);
+        LocalDate localDate = handleLocalDate(value);
         return java.sql.Date.valueOf(Objects
                 .requireNonNullElseGet(localDate,
                         () -> LocalDate.parse("1900-01-01", DateTimeFormatter.ISO_LOCAL_DATE)));
@@ -120,35 +146,35 @@ public class DateTimeConverter implements Converter {
         try {
             LocalTime localTime = LocalTime.parse(value, DateTimeFormatter.ISO_LOCAL_TIME);
             return java.sql.Time.valueOf(localTime);
-        } catch (DateTimeParseException ignored) {
+        } catch (DateTimeParseException e) {
             return java.sql.Time.valueOf(LocalTime.MIN);
         }
     }
 
 
-    private LocalDate parseLocalDate(String value) {
+    private LocalDate handleLocalDate(String value) {
         for (DateTimeFormatter formatter : DATE_FORMATTERS) {
             try {
                 return LocalDate.parse(value, formatter);
-            } catch (DateTimeParseException ignored) {
-                return LocalDate.parse("1900-01-01", DateTimeFormatter.ISO_LOCAL_DATE);
+            } catch (DateTimeParseException e) {
+                return LocalDate.of(1900, 1, 1);
             }
         }
         return null;
     }
 
-    private LocalDateTime parseLocalDateTime(String value) {
+    private LocalDateTime handleLocalDateTime(String value) {
         for (DateTimeFormatter formatter : DATE_TIME_FORMATTERS) {
             try {
                 return LocalDateTime.parse(value, formatter);
-            } catch (DateTimeParseException ignored) {
+            } catch (DateTimeParseException e) {
                 return LocalDateTime.parse("1900-01-01T00:00:00", DateTimeFormatter.ISO_LOCAL_DATE_TIME);
             }
         }
         return null;
     }
 
-    private Instant parseInstant(String value) {
+    private Instant handleInstant(String value) {
         try {
             return Instant.parse(value);
         } catch (DateTimeParseException e) {
@@ -158,24 +184,24 @@ public class DateTimeConverter implements Converter {
                         Instant.ofEpochSecond(epoch) :
                         Instant.ofEpochMilli(epoch);
             } catch (NumberFormatException ex) {
-                return Instant.MIN;
+                return INSTANT_DEFAULT;
             }
         }
     }
 
-    private Year parseYear(String value) {
+    private Year handleYear(String value) {
         try {
             return Year.parse(value);
         } catch (DateTimeParseException e) {
             try {
                 return Year.of(Integer.parseInt(value));
             } catch (NumberFormatException ex) {
-                return Year.of(Integer.parseInt("1900"));
+                return Year.of(Integer.parseInt("571"));
             }
         }
     }
 
-    private java.util.Date parseUtilDate(String value) {
+    private java.util.Date handleUtilDate(String value) {
         try {
             Instant instant = Instant.parse(value);
             return java.util.Date.from(instant);
@@ -184,12 +210,12 @@ public class DateTimeConverter implements Converter {
                 long epoch = Long.parseLong(value);
                 return new java.util.Date(epoch);
             } catch (NumberFormatException ex) {
-                return Date.from(Instant.MIN);
+                return Date.from(INSTANT_DEFAULT);
             }
         }
     }
 
-    private java.sql.Timestamp parseSqlTimestamp(String value) {
+    private java.sql.Timestamp handleSqlTimestamp(String value) {
         try {
             Instant instant = Instant.parse(value);
             return java.sql.Timestamp.from(instant);
@@ -198,7 +224,7 @@ public class DateTimeConverter implements Converter {
                 long epoch = Long.parseLong(value);
                 return new java.sql.Timestamp(epoch);
             } catch (NumberFormatException ex) {
-                return Timestamp.from(Instant.MIN);
+                return Timestamp.from(INSTANT_DEFAULT);
             }
         }
     }

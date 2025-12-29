@@ -7,14 +7,22 @@
 package com.javamsdt.maskme;
 
 
-import com.javamsdt.maskme.examples.domain.User;
-import com.javamsdt.maskme.examples.service.UserService;
+import com.javamsdt.maskme.api.annotation.MaskMe;
+import com.javamsdt.maskme.api.converter.ConverterRegistry;
+import com.javamsdt.maskme.examples.CustomStringConverter;
+import com.javamsdt.maskme.implementation.condition.AlwaysMaskCondition;
 import com.javamsdt.maskme.implementation.condition.MaskOnInput;
 import com.javamsdt.maskme.implementation.condition.MaskPhone;
 
+import java.sql.Time;
+import java.time.LocalTime;
 import java.util.Map;
 
 public class TestRunner {
+    static {
+        ConverterRegistry.registerGlobal(new CustomStringConverter());
+    }
+
     public static void main(String[] args) {
 
         MaskProcessor processor = new MaskProcessor();
@@ -26,11 +34,19 @@ public class TestRunner {
 
         processor.setConditionInput(MaskOnInput.class, maskOnInputConditions);
         processor.setConditionInput(MaskPhone.class, maskPhoneInputCondition);
+        processor.setConditionInput(AlwaysMaskCondition.class, null);
 
-        UserService service = new UserService();
+        Testing testing = new Testing();
+        testing.date = Time.valueOf(LocalTime.now());
+        System.out.println(processor.process(testing).date);
 
-        User user = processor.process(service.findUserById(1L));
-
-        System.out.println(user);
+        // UserService service = new UserService();
+        // User user = processor.process(service.findUserById(1L));
+        // System.out.println(user);
     }
+}
+
+class Testing {
+    @MaskMe(conditions = {AlwaysMaskCondition.class})
+    public Time date;
 }
