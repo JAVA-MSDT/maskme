@@ -40,7 +40,7 @@ import java.util.Set;
  * @author Ahmed Samy
  * @since 1.0.0
  */
-public class DateTimeConverter implements Converter {
+public class MaskMeDateTimeConverter implements Converter {
 
     public static final Instant INSTANT_DEFAULT = Instant.parse("1900-01-01T00:00:00.00Z");
 

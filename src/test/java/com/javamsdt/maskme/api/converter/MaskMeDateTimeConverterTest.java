@@ -1,6 +1,6 @@
 package com.javamsdt.maskme.api.converter;
 
-import com.javamsdt.maskme.implementation.converter.DateTimeConverter;
+import com.javamsdt.maskme.implementation.converter.MaskMeDateTimeConverter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -11,10 +11,10 @@ import java.time.Year;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("DateTimeConverter Tests")
-class DateTimeConverterTest {
+@DisplayName("MaskMeDateTimeConverter Tests")
+class MaskMeDateTimeConverterTest {
 
-    private final DateTimeConverter converter = new DateTimeConverter();
+    private final MaskMeDateTimeConverter converter = new MaskMeDateTimeConverter();
 
     @Nested
     @DisplayName("canConvert method")

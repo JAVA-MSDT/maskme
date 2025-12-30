@@ -14,7 +14,7 @@ package com.javamsdt.maskme.api.converter;
  * <p>Implementations should handle specific type categories:
  * - PrimitiveConverter: String, Character, Boolean
  * - MaskMeNumberConverter: All numeric types with special logic
- * - DateTimeConverter: Temporal types
+ * - MaskMeDateTimeConverter: Temporal types
  * - SpecialTypeConverter: UUID, URL, Enum, etc.
  * - FallbackConverter: Reflection-based last resort
  * 
