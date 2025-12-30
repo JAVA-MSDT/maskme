@@ -43,7 +43,7 @@ public class ConverterFactory {
      * <p>Conversion examples:
      * - maskValue="***", fieldType=String.class → "***"
      * - maskValue="1900-01-01", fieldType=LocalDate.class → LocalDate.of(1900,1,1)
-     * - maskValue="", fieldType=BigDecimal.class → rounded original value
+     * - maskValue="", fieldType=BigDecimal.class → 0
      * 
      * @param maskValue the string value to convert (can be null)
      * @param fieldType the target type for conversion

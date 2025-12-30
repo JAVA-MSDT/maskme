@@ -42,7 +42,7 @@ import java.util.Set;
  */
 public class DateTimeConverter implements Converter {
 
-    private static final Instant INSTANT_DEFAULT = Instant.parse("1900-01-01T00:00:00.00Z");
+    public static final Instant INSTANT_DEFAULT = Instant.parse("1900-01-01T00:00:00.00Z");
 
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
             LocalDate.class, LocalDateTime.class, LocalTime.class,
@@ -52,14 +52,14 @@ public class DateTimeConverter implements Converter {
             java.sql.Timestamp.class, java.sql.Time.class
     );
 
-    private static final DateTimeFormatter[] DATE_FORMATTERS = {
+    public static final DateTimeFormatter[] DATE_FORMATTERS = {
             DateTimeFormatter.ISO_LOCAL_DATE,
             DateTimeFormatter.ofPattern("yyyy-MM-dd"),
             DateTimeFormatter.ofPattern("dd/MM/yyyy"),
             DateTimeFormatter.ofPattern("MM/dd/yyyy")
     };
 
-    private static final DateTimeFormatter[] DATE_TIME_FORMATTERS = {
+    public static final DateTimeFormatter[] DATE_TIME_FORMATTERS = {
             DateTimeFormatter.ISO_LOCAL_DATE_TIME,
             DateTimeFormatter.ISO_INSTANT,
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"),
@@ -95,7 +95,7 @@ public class DateTimeConverter implements Converter {
         }
     }
 
-    private static MonthDay handleMonthDay(String value) {
+    private MonthDay handleMonthDay(String value) {
         try {
             return MonthDay.parse(value, DateTimeFormatter.ofPattern("MM-dd"));
         } catch (DateTimeParseException e) {
@@ -103,7 +103,7 @@ public class DateTimeConverter implements Converter {
         }
     }
 
-    private static YearMonth handleYearMonth(String value) {
+    private YearMonth handleYearMonth(String value) {
         try {
             return YearMonth.parse(value, DateTimeFormatter.ofPattern("yyyy-MM"));
         } catch (DateTimeParseException e) {
@@ -111,7 +111,7 @@ public class DateTimeConverter implements Converter {
         }
     }
 
-    private static OffsetDateTime handleOffsetDateTime(String value) {
+    private OffsetDateTime handleOffsetDateTime(String value) {
         try {
             return OffsetDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
         } catch (DateTimeParseException e) {
@@ -119,7 +119,7 @@ public class DateTimeConverter implements Converter {
         }
     }
 
-    private static ZonedDateTime handleZonedDateTime(String value) {
+    private ZonedDateTime handleZonedDateTime(String value) {
         try {
             return ZonedDateTime.parse(value, DateTimeFormatter.ISO_ZONED_DATE_TIME);
         } catch (DateTimeParseException e) {
@@ -127,7 +127,7 @@ public class DateTimeConverter implements Converter {
         }
     }
 
-    private static LocalTime handleLocalTime(String value) {
+    private LocalTime handleLocalTime(String value) {
         try {
             return LocalTime.parse(value, DateTimeFormatter.ISO_LOCAL_TIME);
         } catch (DateTimeParseException e) {

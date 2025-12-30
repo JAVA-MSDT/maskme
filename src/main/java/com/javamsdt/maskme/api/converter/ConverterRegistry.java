@@ -263,11 +263,16 @@ public class ConverterRegistry {
      * Converts a mask value to the target field type using all active scopes.
      * Collects converters from all applicable scopes in priority order.
      *
-     * @param maskValue the string value to convert
-     * @param fieldType the target field type
-     * @param originalValue the original field value
-     * @param containingObject the containing object
-     * @param fieldName the field name
+     * <p>Conversion examples:
+     * - maskValue="***", fieldType=String.class → "***"
+     * - maskValue="1900-01-01", fieldType=LocalDate.class → LocalDate.of(1900,1,1)
+     * - maskValue="", fieldType=BigDecimal.class → 0
+     *
+     * @param maskValue the string value to convert (can be null)
+     * @param fieldType the target type for conversion
+     * @param originalValue the original field value for context
+     * @param containingObject the object containing this field
+     * @param fieldName the name of the field being processed
      * @return converted value or appropriate default
      */
     public static Object convertToFieldType(String maskValue, Class<?> fieldType,
