@@ -14,8 +14,7 @@ import com.javamsdt.maskme.implementation.condition.AlwaysMaskCondition;
 import com.javamsdt.maskme.implementation.condition.MaskOnInput;
 import com.javamsdt.maskme.implementation.condition.MaskPhone;
 
-import java.sql.Time;
-import java.time.LocalTime;
+import java.math.BigDecimal;
 import java.util.Map;
 
 public class TestRunner {
@@ -37,16 +36,12 @@ public class TestRunner {
         processor.setConditionInput(AlwaysMaskCondition.class, null);
 
         Testing testing = new Testing();
-        testing.date = Time.valueOf(LocalTime.now());
-        System.out.println(processor.process(testing).date);
-
-        // UserService service = new UserService();
-        // User user = processor.process(service.findUserById(1L));
-        // System.out.println(user);
+        testing.number =new BigDecimal("20");
+        System.out.println(processor.process(testing).number);
     }
 }
 
 class Testing {
-    @MaskMe(conditions = {AlwaysMaskCondition.class})
-    public Time date;
+    @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "50")
+    public BigDecimal number;
 }

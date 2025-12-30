@@ -15,7 +15,7 @@ import com.javamsdt.maskme.api.exception.MaskMeException;
  * 
  * <p>Converter chain order (first match wins):
  * 1. PrimitiveConverter - String, Character, Boolean
- * 2. NumberConverter - Numeric types with special BigDecimal logic
+ * 2. MaskMeNumberConverter - Numeric types with special BigDecimal logic
  * 3. DateTimeConverter - Temporal types
  * 4. SpecialTypeConverter - UUID, URL, Enum, etc.
  * 5. FallbackConverter - Reflection-based last resort

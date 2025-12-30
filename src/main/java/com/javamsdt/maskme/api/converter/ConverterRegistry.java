@@ -6,10 +6,10 @@
  */
 package com.javamsdt.maskme.api.converter;
 
-import com.javamsdt.maskme.api.exception.MaskMeException;
 import com.javamsdt.maskme.MaskProcessor;
+import com.javamsdt.maskme.api.exception.MaskMeException;
 import com.javamsdt.maskme.implementation.converter.DateTimeConverter;
-import com.javamsdt.maskme.implementation.converter.NumberConverter;
+import com.javamsdt.maskme.implementation.converter.MaskMeNumberConverter;
 import com.javamsdt.maskme.implementation.converter.PrimitiveConverter;
 import com.javamsdt.maskme.implementation.converter.SpecialTypeConverter;
 
@@ -88,7 +88,7 @@ public class ConverterRegistry {
     // Default converters (built-in, the lowest priority)
     private static final List<Converter> DEFAULT_CONVERTERS = List.of(
             new PrimitiveConverter(),
-            new NumberConverter(),
+            new MaskMeNumberConverter(),
             new DateTimeConverter(),
             new SpecialTypeConverter(),
             new FallbackConverter()

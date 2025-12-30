@@ -1,6 +1,6 @@
 package com.javamsdt.maskme.api.converter;
 
-import com.javamsdt.maskme.implementation.converter.NumberConverter;
+import com.javamsdt.maskme.implementation.converter.MaskMeNumberConverter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -10,10 +10,10 @@ import java.math.BigInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("NumberConverter Tests")
-class NumberConverterTest {
+@DisplayName("MaskMeNumberConverter Tests")
+class MaskMeNumberConverterTest {
 
-    private final NumberConverter converter = new NumberConverter();
+    private final MaskMeNumberConverter converter = new MaskMeNumberConverter();
 
     @Nested
     @DisplayName("canConvert method")
