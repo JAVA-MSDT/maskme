@@ -63,7 +63,6 @@ This software is **freely available** under the **GNU Affero General Public Lice
 *   ⚠️  **The AGPLv3 "copyleft" condition applies:** If you modify this library and offer it **as a service** (SaaS, web API, etc.), you **must publicly release the source code** of your modifications.
 
 ### Need a commercial license?
-If your company wishes to integrate this library into a **proprietary software product or SaaS offering** without being bound by the AGPLv3's public source code requirement, a **commercial license** is required.
 
 **Commercial licenses include:**
 *   Legal permission for closed-source, commercial use.

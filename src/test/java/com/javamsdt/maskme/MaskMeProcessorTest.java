@@ -14,22 +14,19 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Map;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/**
- * Comprehensive test suite for MaskMeProcessor class.
- * Tests all core functionality including regular classes, records, nested objects,
- * circular references, and edge cases.
- * 
- * @author Ahmed Samy
- * @since 1.0.0
- */
 @ExtendWith(MockitoExtension.class)
-@DisplayName("MaskMeProcessor Tests")
+@DisplayName("MaskMeProcessor")
 class MaskMeProcessorTest {
 
     private MaskMeProcessor processor;
@@ -40,62 +37,212 @@ class MaskMeProcessorTest {
     }
 
     @Nested
-    @DisplayName("Process Method Tests")
-    class ProcessMethodTests {
+    @DisplayName("Constructor")
+    class ConstructorTests {
 
         @Test
-        @DisplayName("Should return null when input is null")
-        void shouldReturnNullWhenInputIsNull() {
-            // When
-            Object result = processor.process(null);
+        @DisplayName("should initialize processor successfully")
+        void shouldInitializeProcessorSuccessfully() {
+            MaskMeProcessor newProcessor = new MaskMeProcessor();
+            
+            assertThat(newProcessor).isNotNull();
+        }
+    }
 
-            // Then
+    @Nested
+    @DisplayName("setConditionInput method")
+    class SetConditionInputTests {
+
+        @Test
+        @DisplayName("should set condition input for first time")
+        void shouldSetConditionInputForFirstTime() {
+            Map<String, Object> input = Map.of("key", "value");
+            
+            assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskCondition.class, input));
+        }
+
+        @Test
+        @DisplayName("should set multiple condition inputs")
+        void shouldSetMultipleConditionInputs() {
+            Map<String, Object> input1 = Map.of("key1", "value1");
+            Map<String, Object> input2 = Map.of("key2", "value2");
+            
+            processor.setConditionInput(AlwaysMaskCondition.class, input1);
+            processor.setConditionInput(MaskOnInput.class, input2);
+            
+            assertDoesNotThrow(() -> processor.clearInputs());
+        }
+
+        @Test
+        @DisplayName("should overwrite existing condition input")
+        void shouldOverwriteExistingConditionInput() {
+            Map<String, Object> input1 = Map.of("key1", "value1");
+            Map<String, Object> input2 = Map.of("key2", "value2");
+            
+            processor.setConditionInput(AlwaysMaskCondition.class, input1);
+            processor.setConditionInput(AlwaysMaskCondition.class, input2);
+            
+            assertDoesNotThrow(() -> processor.clearInputs());
+        }
+
+        @Test
+        @DisplayName("should handle null input map")
+        void shouldHandleNullInputMap() {
+            assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskCondition.class, null));
+        }
+
+        @Test
+        @DisplayName("should handle empty input map")
+        void shouldHandleEmptyInputMap() {
+            Map<String, Object> emptyInput = Map.of();
+            
+            assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskCondition.class, emptyInput));
+        }
+    }
+
+    @Nested
+    @DisplayName("clearInputs method")
+    class ClearInputsTests {
+
+        @Test
+        @DisplayName("should clear inputs when inputs exist")
+        void shouldClearInputsWhenInputsExist() {
+            Map<String, Object> input = Map.of("key", "value");
+            processor.setConditionInput(AlwaysMaskCondition.class, input);
+            
+            assertDoesNotThrow(() -> processor.clearInputs());
+        }
+
+        @Test
+        @DisplayName("should handle clearing when no inputs exist")
+        void shouldHandleClearingWhenNoInputsExist() {
+            assertDoesNotThrow(() -> processor.clearInputs());
+        }
+
+        @Test
+        @DisplayName("should clear inputs multiple times safely")
+        void shouldClearInputsMultipleTimesSafely() {
+            Map<String, Object> input = Map.of("key", "value");
+            processor.setConditionInput(AlwaysMaskCondition.class, input);
+            
+            processor.clearInputs();
+            processor.clearInputs();
+            processor.clearInputs();
+            
+            assertDoesNotThrow(() -> processor.clearInputs());
+        }
+    }
+
+    @Nested
+    @DisplayName("process method - Basic functionality")
+    class ProcessMethodBasicTests {
+
+        @Test
+        @DisplayName("should return null when input is null")
+        void shouldReturnNullWhenInputIsNull() {
+            Object result = processor.process(null);
+            
             assertThat(result).isNull();
         }
 
         @Test
-        @DisplayName("Should process regular class with masked fields")
+        @DisplayName("should process regular class with masked fields")
         void shouldProcessRegularClassWithMaskedFields() {
-            // Given
             TestClass testClass = new TestClass("John Doe", "john@example.com");
-
-            // When
+            
             TestClass result = processor.process(testClass);
-
-            // Then
+            
             assertThat(result).isNotNull();
             assertThat(result).isNotSameAs(testClass);
             assertThat(result.getName()).isEqualTo("****");
-            assertThat(result.getEmail()).isEqualTo("john@example.com"); // Not masked
+            assertThat(result.getEmail()).isEqualTo("john@example.com");
         }
 
         @Test
-        @DisplayName("Should process record with masked fields")
+        @DisplayName("should process record with masked fields")
         void shouldProcessRecordWithMaskedFields() {
-            // Given
             TestRecord testRecord = new TestRecord("Jane Doe", "jane@example.com");
-
-            // When
+            
             TestRecord result = processor.process(testRecord);
-
-            // Then
+            
             assertThat(result).isNotNull();
             assertThat(result).isNotSameAs(testRecord);
             assertThat(result.name()).isEqualTo("****");
-            assertThat(result.email()).isEqualTo("jane@example.com"); // Not masked
+            assertThat(result.email()).isEqualTo("jane@example.com");
         }
 
         @Test
-        @DisplayName("Should handle nested objects with masking")
-        void shouldHandleNestedObjectsWithMasking() {
-            // Given
+        @DisplayName("should handle objects without MaskMe annotations")
+        void shouldHandleObjectsWithoutMaskMeAnnotations() {
+            PlainClass plainClass = new PlainClass("Plain Name", "plain@example.com");
+            
+            PlainClass result = processor.process(plainClass);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("Plain Name");
+            assertThat(result.getEmail()).isEqualTo("plain@example.com");
+        }
+    }
+
+    @Nested
+    @DisplayName("process method - Circular references")
+    class CircularReferenceTests {
+
+        @Test
+        @DisplayName("should handle circular references gracefully")
+        void shouldHandleCircularReferencesGracefully() {
+            CircularTestClass obj1 = new CircularTestClass("Object1");
+            CircularTestClass obj2 = new CircularTestClass("Object2");
+            obj1.setReference(obj2);
+            obj2.setReference(obj1);
+            
+            CircularTestClass result = processor.process(obj1);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+        }
+
+        @Test
+        @DisplayName("should handle self-referencing objects")
+        void shouldHandleSelfReferencingObjects() {
+            CircularTestClass obj = new CircularTestClass("SelfRef");
+            obj.setReference(obj);
+            
+            CircularTestClass result = processor.process(obj);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+        }
+
+        @Test
+        @DisplayName("should handle deep circular references")
+        void shouldHandleDeepCircularReferences() {
+            CircularTestClass obj1 = new CircularTestClass("Obj1");
+            CircularTestClass obj2 = new CircularTestClass("Obj2");
+            CircularTestClass obj3 = new CircularTestClass("Obj3");
+            obj1.setReference(obj2);
+            obj2.setReference(obj3);
+            obj3.setReference(obj1);
+            
+            CircularTestClass result = processor.process(obj1);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+        }
+    }
+
+    @Nested
+    @DisplayName("process method - Nested objects")
+    class NestedObjectTests {
+
+        @Test
+        @DisplayName("should process nested objects with masking")
+        void shouldProcessNestedObjectsWithMasking() {
             TestClass innerClass = new TestClass("Inner Name", "inner@example.com");
             NestedTestClass nestedClass = new NestedTestClass("Outer Name", innerClass);
-
-            // When
+            
             NestedTestClass result = processor.process(nestedClass);
-
-            // Then
+            
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getTestClass()).isNotNull();
@@ -103,110 +250,123 @@ class MaskMeProcessorTest {
         }
 
         @Test
-        @DisplayName("Should handle circular references gracefully")
-        void shouldHandleCircularReferencesGracefully() {
-            // Given
-            CircularTestClass obj1 = new CircularTestClass("Object1");
-            CircularTestClass obj2 = new CircularTestClass("Object2");
-            obj1.setReference(obj2);
-            obj2.setReference(obj1); // Create circular reference
-
-            // When & Then
-            assertDoesNotThrow(() -> {
-                CircularTestClass result = processor.process(obj1);
-                assertThat(result).isNotNull();
-            });
-        }
-
-        @Test
-        @DisplayName("Should skip objects without MaskMe annotations")
-        void shouldSkipObjectsWithoutMaskMeAnnotations() {
-            // Given
-            PlainClass plainClass = new PlainClass("Plain Name", "plain@example.com");
-
-            // When
-            PlainClass result = processor.process(plainClass);
-
-            // Then
+        @DisplayName("should handle null nested objects")
+        void shouldHandleNullNestedObjects() {
+            NestedTestClass nestedClass = new NestedTestClass("Outer Name", null);
+            
+            NestedTestClass result = processor.process(nestedClass);
+            
             assertThat(result).isNotNull();
-            assertThat(result.getName()).isEqualTo("Plain Name"); // Unchanged
-            assertThat(result.getEmail()).isEqualTo("plain@example.com"); // Unchanged
+            assertThat(result.getName()).isEqualTo("****");
+            assertThat(result.getTestClass()).isNull();
         }
 
         @Test
-        @DisplayName("Should handle inheritance hierarchy")
+        @DisplayName("should skip primitive nested fields")
+        void shouldSkipPrimitiveNestedFields() {
+            PrimitiveFieldsClass obj = new PrimitiveFieldsClass("Test", 42, true, 3.14);
+            
+            PrimitiveFieldsClass result = processor.process(obj);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+            assertThat(result.getAge()).isEqualTo(42);
+            assertThat(result.isActive()).isTrue();
+            assertThat(result.getScore()).isEqualTo(3.14);
+        }
+
+        @Test
+        @DisplayName("should skip java.lang types")
+        void shouldSkipJavaLangTypes() {
+            JavaLangTypesClass obj = new JavaLangTypesClass("Test", "String", 42, true);
+            
+            JavaLangTypesClass result = processor.process(obj);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+            assertThat(result.getStringField()).isEqualTo("String");
+            assertThat(result.getIntegerField()).isEqualTo(42);
+            assertThat(result.getBooleanField()).isTrue();
+        }
+
+        @Test
+        @DisplayName("should skip java.time types")
+        void shouldSkipJavaTimeTypes() {
+            LocalDate date = LocalDate.of(2023, 1, 1);
+            LocalDateTime dateTime = LocalDateTime.of(2023, 1, 1, 12, 0);
+            JavaTimeTypesClass obj = new JavaTimeTypesClass("Test", date, dateTime);
+            
+            JavaTimeTypesClass result = processor.process(obj);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+            assertThat(result.getLocalDate()).isEqualTo(date);
+            assertThat(result.getLocalDateTime()).isEqualTo(dateTime);
+        }
+
+        @Test
+        @DisplayName("should skip common java types")
+        void shouldSkipCommonJavaTypes() {
+            BigDecimal decimal = new BigDecimal("100.50");
+            UUID uuid = UUID.randomUUID();
+            CommonJavaTypesClass obj = new CommonJavaTypesClass("Test", decimal, uuid);
+            
+            CommonJavaTypesClass result = processor.process(obj);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+            assertThat(result.getBigDecimal()).isEqualTo(decimal);
+            assertThat(result.getUuid()).isEqualTo(uuid);
+        }
+    }
+
+    @Nested
+    @DisplayName("process method - Inheritance")
+    class InheritanceTests {
+
+        @Test
+        @DisplayName("should handle inheritance hierarchy")
         void shouldHandleInheritanceHierarchy() {
-            // Given
             ChildClass childClass = new ChildClass("Child Name", "child@example.com", "Child Value");
-
-            // When
+            
             ChildClass result = processor.process(childClass);
-
-            // Then
+            
             assertThat(result).isNotNull();
-            assertThat(result.getName()).isEqualTo("****"); // Masked from parent
-            assertThat(result.getChildField()).isEqualTo("****"); // Masked from child
-            assertThat(result.getEmail()).isEqualTo("child@example.com"); // Not masked
+            assertThat(result.getName()).isEqualTo("****");
+            assertThat(result.getChildField()).isEqualTo("****");
+            assertThat(result.getEmail()).isEqualTo("child@example.com");
+        }
+
+        @Test
+        @DisplayName("should handle deep inheritance hierarchy")
+        void shouldHandleDeepInheritanceHierarchy() {
+            GrandChildClass grandChild = new GrandChildClass("Grand", "grand@example.com", "Child", "GrandChild");
+            
+            GrandChildClass result = processor.process(grandChild);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+            assertThat(result.getChildField()).isEqualTo("****");
+            assertThat(result.getGrandChildField()).isEqualTo("****");
+            assertThat(result.getEmail()).isEqualTo("grand@example.com");
         }
     }
 
     @Nested
-    @DisplayName("Condition Input Management Tests")
-    class ConditionInputManagementTests {
+    @DisplayName("process method - Complex types")
+    class ComplexTypeTests {
 
         @Test
-        @DisplayName("Should clear condition inputs properly")
-        void shouldClearConditionInputsProperly() {
-            // Given
-            Map<String, Object> inputs = Map.of("key", "value");
-            processor.setConditionInput(MaskOnInput.class, inputs);
-
-            // When
-            processor.clearInputs();
-
-            // Then - Should not throw exception when clearing again
-            assertDoesNotThrow(() -> processor.clearInputs());
-        }
-
-        @Test
-        @DisplayName("Should handle multiple condition inputs")
-        void shouldHandleMultipleConditionInputs() {
-            // Given
-            Map<String, Object> maskOnInputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_KEY, "MASK",
-                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "MASK"
-            );
-
-            try {
-                // When
-                processor.setConditionInput(MaskOnInput.class, maskOnInputs);
-
-                // Then - Should not throw exception
-                assertDoesNotThrow(() -> processor.clearInputs());
-            } finally {
-                processor.clearInputs();
-            }
-        }
-    }
-
-    @Nested
-    @DisplayName("Edge Cases Tests")
-    class EdgeCasesTests {
-
-        @Test
-        @DisplayName("Should handle objects with different field types")
-        void shouldHandleObjectsWithDifferentFieldTypes() {
-            // Given
+        @DisplayName("should handle different field types")
+        void shouldHandleDifferentFieldTypes() {
             ComplexTypeRecord complexRecord = new ComplexTypeRecord(
                 "Test Name",
                 LocalDate.of(2023, 1, 1),
                 new BigDecimal("100.50")
             );
-
-            // When
+            
             ComplexTypeRecord result = processor.process(complexRecord);
-
-            // Then
+            
             assertThat(result).isNotNull();
             assertThat(result.name()).isEqualTo("****");
             assertThat(result.birthDate()).isEqualTo(LocalDate.of(1900, 1, 1));
@@ -214,35 +374,265 @@ class MaskMeProcessorTest {
         }
 
         @Test
-        @DisplayName("Should handle failed condition instantiation gracefully")
-        void shouldHandleFailedConditionInstantiationGracefully() {
-            // Given
-            InvalidConditionRecord invalidRecord = new InvalidConditionRecord("Test");
-
-            // When
-            InvalidConditionRecord result = processor.process(invalidRecord);
-
-            // Then - Should return original object when processing fails
+        @DisplayName("should handle enum fields")
+        void shouldHandleEnumFields() {
+            EnumFieldClass obj = new EnumFieldClass("Test", TestEnum.ACTIVE);
+            
+            EnumFieldClass result = processor.process(obj);
+            
             assertThat(result).isNotNull();
-            assertThat(result).isSameAs(invalidRecord); // Returns original object
-            assertThat(result.name()).isEqualTo("Test"); // Unchanged
+            assertThat(result.getName()).isEqualTo("****");
+            assertThat(result.getStatus()).isEqualTo(TestEnum.ACTIVE);
         }
 
         @Test
-        @DisplayName("Should handle empty objects")
-        void shouldHandleEmptyObjects() {
-            // Given
-            EmptyClass emptyClass = new EmptyClass();
-
-            // When
-            EmptyClass result = processor.process(emptyClass);
-
-            // Then
+        @DisplayName("should handle collection fields")
+        void shouldHandleCollectionFields() {
+            List<String> list = Arrays.asList("item1", "item2");
+            CollectionFieldClass obj = new CollectionFieldClass("Test", list);
+            
+            CollectionFieldClass result = processor.process(obj);
+            
             assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+            assertThat(result.getItems()).isEqualTo(list);
         }
     }
 
-    // Test helper classes and records
+    @Nested
+    @DisplayName("process method - Conditional masking")
+    class ConditionalMaskingTests {
+
+        @Test
+        @DisplayName("should apply conditional masking with input")
+        void shouldApplyConditionalMaskingWithInput() {
+            Map<String, Object> maskInputs = Map.of(
+                MaskOnInput.MASK_ON_INPUT_ONE_KEY, "MASK",
+                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "MASK"
+            );
+            
+            ConditionalMaskClass obj = new ConditionalMaskClass("Sensitive Data", "Public Data");
+            
+            try {
+                processor.setConditionInput(MaskOnInput.class, maskInputs);
+                ConditionalMaskClass result = processor.process(obj);
+                
+                assertThat(result).isNotNull();
+                assertThat(result.getSensitiveField()).isEqualTo("****");
+                assertThat(result.getPublicField()).isEqualTo("Public Data");
+            } finally {
+                processor.clearInputs();
+            }
+        }
+
+        @Test
+        @DisplayName("should not mask when condition is false")
+        void shouldNotMaskWhenConditionIsFalse() {
+            Map<String, Object> noMaskInputs = Map.of(
+                MaskOnInput.MASK_ON_INPUT_ONE_KEY, "NO_MASK",
+                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "DIFFERENT_VALUE"
+            );
+            
+            ConditionalMaskClass obj = new ConditionalMaskClass("Sensitive Data", "Public Data");
+            
+            try {
+                processor.setConditionInput(MaskOnInput.class, noMaskInputs);
+                ConditionalMaskClass result = processor.process(obj);
+                
+                assertThat(result).isNotNull();
+                assertThat(result.getSensitiveField()).isEqualTo("Sensitive Data");
+                assertThat(result.getPublicField()).isEqualTo("Public Data");
+            } finally {
+                processor.clearInputs();
+            }
+        }
+    }
+
+    @Nested
+    @DisplayName("process method - Error handling")
+    class ErrorHandlingTests {
+
+        @Test
+        @DisplayName("should handle failed condition instantiation")
+        void shouldHandleFailedConditionInstantiation() {
+            InvalidConditionRecord invalidRecord = new InvalidConditionRecord("Test");
+            
+            InvalidConditionRecord result = processor.process(invalidRecord);
+            
+            assertThat(result).isNotNull();
+            assertThat(result).isSameAs(invalidRecord);
+            assertThat(result.name()).isEqualTo("Test");
+        }
+
+        @Test
+        @DisplayName("should handle class without default constructor")
+        void shouldHandleClassWithoutDefaultConstructor() {
+            assertThrows(MaskMeException.class, () -> {
+                NoDefaultConstructorClass obj = new NoDefaultConstructorClass("Test");
+                processor.process(obj);
+            });
+        }
+
+        @Test
+        @DisplayName("should handle empty objects")
+        void shouldHandleEmptyObjects() {
+            EmptyClass emptyClass = new EmptyClass();
+            
+            EmptyClass result = processor.process(emptyClass);
+            
+            assertThat(result).isNotNull();
+        }
+
+        @Test
+        @DisplayName("should handle objects with null fields")
+        void shouldHandleObjectsWithNullFields() {
+            TestClass testClass = new TestClass(null, null);
+            
+            TestClass result = processor.process(testClass);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+            assertThat(result.getEmail()).isNull();
+        }
+    }
+
+    @Nested
+    @DisplayName("Thread safety")
+    class ThreadSafetyTests {
+
+        @Test
+        @DisplayName("should handle concurrent processing")
+        void shouldHandleConcurrentProcessing() throws Exception {
+            ExecutorService executor = Executors.newFixedThreadPool(10);
+            List<CompletableFuture<TestClass>> futures = new ArrayList<>();
+            
+            for (int i = 0; i < 100; i++) {
+                final int index = i;
+                CompletableFuture<TestClass> future = CompletableFuture.supplyAsync(() -> {
+                    TestClass obj = new TestClass("Name" + index, "email" + index + "@example.com");
+                    return processor.process(obj);
+                }, executor);
+                futures.add(future);
+            }
+            
+            CompletableFuture<Void> allFutures = CompletableFuture.allOf(
+                futures.toArray(new CompletableFuture[0])
+            );
+            
+            allFutures.get(10, TimeUnit.SECONDS);
+            
+            for (int i = 0; i < futures.size(); i++) {
+                TestClass result = futures.get(i).get();
+                assertThat(result).isNotNull();
+                assertThat(result.getName()).isEqualTo("****");
+                assertThat(result.getEmail()).isEqualTo("email" + i + "@example.com");
+            }
+            
+            executor.shutdown();
+        }
+
+        @Test
+        @DisplayName("should handle concurrent condition input management")
+        void shouldHandleConcurrentConditionInputManagement() throws Exception {
+            ExecutorService executor = Executors.newFixedThreadPool(5);
+            List<CompletableFuture<Void>> futures = new ArrayList<>();
+            
+            for (int i = 0; i < 50; i++) {
+                final int index = i;
+                CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+                    Map<String, Object> input = Map.of("key" + index, "value" + index);
+                    processor.setConditionInput(AlwaysMaskCondition.class, input);
+                    processor.clearInputs();
+                }, executor);
+                futures.add(future);
+            }
+            
+            CompletableFuture<Void> allFutures = CompletableFuture.allOf(
+                futures.toArray(new CompletableFuture[0])
+            );
+            
+            assertDoesNotThrow(() -> allFutures.get(10, TimeUnit.SECONDS));
+            
+            executor.shutdown();
+        }
+    }
+
+    @Nested
+    @DisplayName("checkRecordComponents method coverage")
+    class CheckRecordComponentsTests {
+
+        @Test
+        @DisplayName("should detect MaskMe annotations in record components")
+        void shouldDetectMaskMeAnnotationsInRecordComponents() {
+            // This directly tests checkRecordComponents by processing a record with annotations
+            RecordWithMaskAnnotations recordWithAnnotations = new RecordWithMaskAnnotations("test", "email");
+            
+            RecordWithMaskAnnotations result = processor.process(recordWithAnnotations);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.name()).isEqualTo("****"); // Should be masked
+            assertThat(result.email()).isEqualTo("email"); // Should remain unchanged
+        }
+
+        @Test
+        @DisplayName("should skip records without MaskMe annotations")
+        void shouldSkipRecordsWithoutMaskMeAnnotations() {
+            // This tests checkRecordComponents returning false
+            RecordWithoutMaskAnnotations recordWithoutAnnotations = new RecordWithoutMaskAnnotations("test", "email");
+            
+            RecordWithoutMaskAnnotations result = processor.process(recordWithoutAnnotations);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.name()).isEqualTo("test"); // Should remain unchanged
+            assertThat(result.email()).isEqualTo("email"); // Should remain unchanged
+        }
+
+        @Test
+        @DisplayName("should handle empty record components")
+        void shouldHandleEmptyRecordComponents() {
+            EmptyRecord emptyRecord = new EmptyRecord();
+            NestedEmptyRecordClass nestedEmpty = new NestedEmptyRecordClass("outer", emptyRecord);
+            
+            NestedEmptyRecordClass result = processor.process(nestedEmpty);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+            assertThat(result.getEmptyRecord()).isNotNull();
+        }
+
+        @Test
+        @DisplayName("should handle record with mixed annotated and non-annotated components")
+        void shouldHandleRecordWithMixedComponents() {
+            MixedAnnotationRecord mixedRecord = new MixedAnnotationRecord("sensitive", "public", 42);
+            NestedMixedRecordClass nestedMixed = new NestedMixedRecordClass("outer", mixedRecord);
+            
+            NestedMixedRecordClass result = processor.process(nestedMixed);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+            assertThat(result.getMixedRecord()).isNotNull();
+            assertThat(result.getMixedRecord().sensitiveData()).isEqualTo("****"); // Has annotation
+            assertThat(result.getMixedRecord().publicData()).isEqualTo("public"); // No annotation
+            assertThat(result.getMixedRecord().count()).isEqualTo(42); // No annotation
+        }
+
+        @Test
+        @DisplayName("should handle deeply nested records with annotations")
+        void shouldHandleDeeplyNestedRecordsWithAnnotations() {
+            RecordWithMaskAnnotations innerRecord = new RecordWithMaskAnnotations("inner", "inner@test.com");
+            NestedRecordWithAnnotations middleRecord = new NestedRecordWithAnnotations("middle", innerRecord);
+            DeeplyNestedRecordClass deeplyNested = new DeeplyNestedRecordClass("outer", middleRecord);
+            
+            DeeplyNestedRecordClass result = processor.process(deeplyNested);
+            
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+            assertThat(result.getNestedRecord()).isNotNull();
+            assertThat(result.getNestedRecord().data()).isEqualTo("****"); // Processed
+            assertThat(result.getNestedRecord().innerRecord()).isNotNull();
+            assertThat(result.getNestedRecord().innerRecord().name()).isEqualTo("****"); // Deeply processed
+        }
+    }
     private static class TestClass {
         @MaskMe(conditions = {AlwaysMaskCondition.class})
         private String name;
@@ -266,6 +656,102 @@ class MaskMeProcessorTest {
         String email
     ) {}
 
+    // Records for checkRecordComponents testing
+    public record RecordWithMaskAnnotations(
+        @MaskMe(conditions = {AlwaysMaskCondition.class}) String name,
+        String email
+    ) {}
+
+    public record RecordWithoutMaskAnnotations(
+        String name,
+        String email
+    ) {}
+
+    public record EmptyRecord() {}
+
+    public record MixedAnnotationRecord(
+        @MaskMe(conditions = {AlwaysMaskCondition.class}) String sensitiveData,
+        String publicData,
+        Integer count
+    ) {}
+
+    public record NestedRecordWithAnnotations(
+        @MaskMe(conditions = {AlwaysMaskCondition.class}) String data,
+        RecordWithMaskAnnotations innerRecord
+    ) {}
+
+    // Classes that contain records for testing
+    private static class NestedRecordClass {
+        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        private String name;
+        private Object nestedRecord; // Using Object to test both types
+
+        public NestedRecordClass() {}
+
+        public NestedRecordClass(String name, Object nestedRecord) {
+            this.name = name;
+            this.nestedRecord = nestedRecord;
+        }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public Object getNestedRecord() { return nestedRecord; }
+        public void setNestedRecord(Object nestedRecord) { this.nestedRecord = nestedRecord; }
+    }
+
+    private static class NestedEmptyRecordClass {
+        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        private String name;
+        private EmptyRecord emptyRecord;
+
+        public NestedEmptyRecordClass() {}
+
+        public NestedEmptyRecordClass(String name, EmptyRecord emptyRecord) {
+            this.name = name;
+            this.emptyRecord = emptyRecord;
+        }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public EmptyRecord getEmptyRecord() { return emptyRecord; }
+        public void setEmptyRecord(EmptyRecord emptyRecord) { this.emptyRecord = emptyRecord; }
+    }
+
+    private static class NestedMixedRecordClass {
+        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        private String name;
+        private MixedAnnotationRecord mixedRecord;
+
+        public NestedMixedRecordClass() {}
+
+        public NestedMixedRecordClass(String name, MixedAnnotationRecord mixedRecord) {
+            this.name = name;
+            this.mixedRecord = mixedRecord;
+        }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public MixedAnnotationRecord getMixedRecord() { return mixedRecord; }
+        public void setMixedRecord(MixedAnnotationRecord mixedRecord) { this.mixedRecord = mixedRecord; }
+    }
+
+    private static class DeeplyNestedRecordClass {
+        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        private String name;
+        private NestedRecordWithAnnotations nestedRecord;
+
+        public DeeplyNestedRecordClass() {}
+
+        public DeeplyNestedRecordClass(String name, NestedRecordWithAnnotations nestedRecord) {
+            this.name = name;
+            this.nestedRecord = nestedRecord;
+        }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public NestedRecordWithAnnotations getNestedRecord() { return nestedRecord; }
+        public void setNestedRecord(NestedRecordWithAnnotations nestedRecord) { this.nestedRecord = nestedRecord; }
+    }
 
     private static class NestedTestClass {
         @MaskMe(conditions = {AlwaysMaskCondition.class})
@@ -352,6 +838,175 @@ class MaskMeProcessorTest {
         public void setChildField(String childField) { this.childField = childField; }
     }
 
+    private static class GrandChildClass extends ChildClass {
+        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        private String grandChildField;
+
+        public GrandChildClass() {}
+
+        public GrandChildClass(String name, String email, String childField, String grandChildField) {
+            super(name, email, childField);
+            this.grandChildField = grandChildField;
+        }
+
+        public String getGrandChildField() { return grandChildField; }
+        public void setGrandChildField(String grandChildField) { this.grandChildField = grandChildField; }
+    }
+
+    private static class PrimitiveFieldsClass {
+        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        private String name;
+        private int age;
+        private boolean active;
+        private double score;
+
+        public PrimitiveFieldsClass() {}
+
+        public PrimitiveFieldsClass(String name, int age, boolean active, double score) {
+            this.name = name;
+            this.age = age;
+            this.active = active;
+            this.score = score;
+        }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public int getAge() { return age; }
+        public void setAge(int age) { this.age = age; }
+        public boolean isActive() { return active; }
+        public void setActive(boolean active) { this.active = active; }
+        public double getScore() { return score; }
+        public void setScore(double score) { this.score = score; }
+    }
+
+    private static class JavaLangTypesClass {
+        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        private String name;
+        private String stringField;
+        private Integer integerField;
+        private Boolean booleanField;
+
+        public JavaLangTypesClass() {}
+
+        public JavaLangTypesClass(String name, String stringField, Integer integerField, Boolean booleanField) {
+            this.name = name;
+            this.stringField = stringField;
+            this.integerField = integerField;
+            this.booleanField = booleanField;
+        }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public String getStringField() { return stringField; }
+        public void setStringField(String stringField) { this.stringField = stringField; }
+        public Integer getIntegerField() { return integerField; }
+        public void setIntegerField(Integer integerField) { this.integerField = integerField; }
+        public Boolean getBooleanField() { return booleanField; }
+        public void setBooleanField(Boolean booleanField) { this.booleanField = booleanField; }
+    }
+
+    private static class JavaTimeTypesClass {
+        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        private String name;
+        private LocalDate localDate;
+        private LocalDateTime localDateTime;
+
+        public JavaTimeTypesClass() {}
+
+        public JavaTimeTypesClass(String name, LocalDate localDate, LocalDateTime localDateTime) {
+            this.name = name;
+            this.localDate = localDate;
+            this.localDateTime = localDateTime;
+        }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public LocalDate getLocalDate() { return localDate; }
+        public void setLocalDate(LocalDate localDate) { this.localDate = localDate; }
+        public LocalDateTime getLocalDateTime() { return localDateTime; }
+        public void setLocalDateTime(LocalDateTime localDateTime) { this.localDateTime = localDateTime; }
+    }
+
+    private static class CommonJavaTypesClass {
+        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        private String name;
+        private BigDecimal bigDecimal;
+        private UUID uuid;
+
+        public CommonJavaTypesClass() {}
+
+        public CommonJavaTypesClass(String name, BigDecimal bigDecimal, UUID uuid) {
+            this.name = name;
+            this.bigDecimal = bigDecimal;
+            this.uuid = uuid;
+        }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public BigDecimal getBigDecimal() { return bigDecimal; }
+        public void setBigDecimal(BigDecimal bigDecimal) { this.bigDecimal = bigDecimal; }
+        public UUID getUuid() { return uuid; }
+        public void setUuid(UUID uuid) { this.uuid = uuid; }
+    }
+
+    private enum TestEnum {
+        ACTIVE, INACTIVE
+    }
+
+    private static class EnumFieldClass {
+        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        private String name;
+        private TestEnum status;
+
+        public EnumFieldClass() {}
+
+        public EnumFieldClass(String name, TestEnum status) {
+            this.name = name;
+            this.status = status;
+        }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public TestEnum getStatus() { return status; }
+        public void setStatus(TestEnum status) { this.status = status; }
+    }
+
+    private static class CollectionFieldClass {
+        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        private String name;
+        private List<String> items;
+
+        public CollectionFieldClass() {}
+
+        public CollectionFieldClass(String name, List<String> items) {
+            this.name = name;
+            this.items = items;
+        }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public List<String> getItems() { return items; }
+        public void setItems(List<String> items) { this.items = items; }
+    }
+
+    private static class ConditionalMaskClass {
+        @MaskMe(conditions = {MaskOnInput.class})
+        private String sensitiveField;
+        private String publicField;
+
+        public ConditionalMaskClass() {}
+
+        public ConditionalMaskClass(String sensitiveField, String publicField) {
+            this.sensitiveField = sensitiveField;
+            this.publicField = publicField;
+        }
+
+        public String getSensitiveField() { return sensitiveField; }
+        public void setSensitiveField(String sensitiveField) { this.sensitiveField = sensitiveField; }
+        public String getPublicField() { return publicField; }
+        public void setPublicField(String publicField) { this.publicField = publicField; }
+    }
+
     public record ComplexTypeRecord(
         @MaskMe(conditions = {AlwaysMaskCondition.class}) String name,
         @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "1900-01-01") LocalDate birthDate,
@@ -362,9 +1017,19 @@ class MaskMeProcessorTest {
         public EmptyClass() {}
     }
 
-    // Invalid condition for testing error handling
+    private static class NoDefaultConstructorClass {
+        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        private String name;
+
+        public NoDefaultConstructorClass(String name) {
+            this.name = name;
+        }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+    }
+
     private static class InvalidCondition implements MaskCondition {
-        // No default constructor - will cause instantiation failure
         public InvalidCondition(String param) {}
         
         @Override
