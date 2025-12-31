@@ -52,10 +52,6 @@ public class MaskMeNumberConverter implements Converter {
 
         value = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
 
-        if (value == null) {
-            return null;
-        }
-
         return switch (targetType.getName()) {
             case "java.lang.Byte", "byte" -> handleByte(value);
             case "java.lang.Short", "short" -> handleShort(value);

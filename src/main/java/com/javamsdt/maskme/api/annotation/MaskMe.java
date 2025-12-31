@@ -39,6 +39,9 @@ import java.lang.annotation.Target;
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface MaskMe {
+
+   String DEFAULT_MASK_VALUE = "****";
+
     /**
      * Array of condition classes that determine when masking should occur.
      * All conditions are evaluated, and masking happens if any condition returns true.
@@ -60,5 +63,5 @@ public @interface MaskMe {
      * 
      * @return the maskme value or placeholder pattern
      */
-    String maskValue() default "****";
+    String maskValue() default DEFAULT_MASK_VALUE;
 }

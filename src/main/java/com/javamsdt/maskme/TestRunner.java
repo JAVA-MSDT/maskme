@@ -12,11 +12,13 @@ import com.javamsdt.maskme.implementation.condition.AlwaysMaskCondition;
 import com.javamsdt.maskme.implementation.condition.MaskOnInput;
 import com.javamsdt.maskme.implementation.condition.MaskPhone;
 
-import java.time.LocalDate;
+import java.net.MalformedURLException;
+import java.net.URISyntaxException;
+import java.util.Arrays;
 import java.util.Map;
 
 public class TestRunner {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws MalformedURLException, URISyntaxException {
 
         MaskProcessor processor = new MaskProcessor();
         Map<String, Object> maskOnInputConditions = Map.of(MaskOnInput.MASK_ON_INPUT_ONE_KEY, "MaskInput",
@@ -30,14 +32,22 @@ public class TestRunner {
         processor.setConditionInput(AlwaysMaskCondition.class, null);
 
         Testing testing = new Testing();
-        testing.number = LocalDate.now();
-        System.out.println(processor.process(testing).number);
+        testing.number = new int[]{123456789, 4400};
+        System.out.println(Arrays.toString(processor.process(testing).number));
+        // 7a943129-ad19-47ce-b851-22126f584400
     }
 }
 
 class Testing {
-    @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "2000-01-01")
-    public LocalDate number;
+    @MaskMe(conditions = {AlwaysMaskCondition.class})
+    public int[] number;
 
-    public LocalDate provided = LocalDate.of(1985, 1, 25);
+    public TestingEnum provided = TestingEnum.ONE;
+
+    Testing() throws MalformedURLException, URISyntaxException {
+    }
+}
+
+enum TestingEnum {
+    ONE, TWO, THREE
 }

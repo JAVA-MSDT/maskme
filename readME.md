@@ -737,7 +737,7 @@ public List<UserDto> getUsers(@RequestHeader("MaskMe-Input") String input) {
 
 ## 📄 License
 
-This library is open-source and available under the MIT License.
+This software is **freely available** under the **GNU Affero General Public License v3.0 (AGPLv3)**.
 
 ---
 **Happy Masking! 🔒**

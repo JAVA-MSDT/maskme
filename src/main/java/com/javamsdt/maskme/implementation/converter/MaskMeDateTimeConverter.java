@@ -74,11 +74,8 @@ public class MaskMeDateTimeConverter implements Converter {
 
     @Override
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
+
         value = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
-        System.out.println("Processed value:: " + value);
-        if (value == null) {
-            return null;
-        }
 
         try {
             return switch (targetType.getName()) {
