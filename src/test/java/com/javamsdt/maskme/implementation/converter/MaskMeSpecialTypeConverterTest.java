@@ -8,9 +8,9 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
-@DisplayName("MaskMeSpecialTypeConverter Tests")
+@DisplayName("MaskMeSpecialTypeConverter")
 class MaskMeSpecialTypeConverterTest {
 
     private final MaskMeSpecialTypeConverter converter = new MaskMeSpecialTypeConverter();
@@ -20,83 +20,304 @@ class MaskMeSpecialTypeConverterTest {
     class CanConvertMethod {
 
         @Test
-        @DisplayName("should return true for special types")
-        void shouldReturnTrueForSpecialTypes() {
-            // Given & When & Then
-            assertTrue(converter.canConvert(UUID.class));
-            assertTrue(converter.canConvert(File.class));
-            assertTrue(converter.canConvert(Path.class));
-            assertTrue(converter.canConvert(TestEnum.class));
+        @DisplayName("should return true for UUID type")
+        void shouldReturnTrueForUuidType() {
+            boolean result = converter.canConvert(UUID.class);
+            
+            assertThat(result).isTrue();
+        }
+
+        @Test
+        @DisplayName("should return true for File type")
+        void shouldReturnTrueForFileType() {
+            boolean result = converter.canConvert(File.class);
+            
+            assertThat(result).isTrue();
+        }
+
+        @Test
+        @DisplayName("should return true for Path type")
+        void shouldReturnTrueForPathType() {
+            boolean result = converter.canConvert(Path.class);
+            
+            assertThat(result).isTrue();
+        }
+
+        @Test
+        @DisplayName("should return true for enum types")
+        void shouldReturnTrueForEnumTypes() {
+            boolean statusResult = converter.canConvert(TestStatus.class);
+            boolean priorityResult = converter.canConvert(TestPriority.class);
+            
+            assertThat(statusResult).isTrue();
+            assertThat(priorityResult).isTrue();
         }
 
         @Test
         @DisplayName("should return false for unsupported types")
         void shouldReturnFalseForUnsupportedTypes() {
-            // Given & When & Then
-            assertFalse(converter.canConvert(String.class));
-            assertFalse(converter.canConvert(Integer.class));
+            boolean stringResult = converter.canConvert(String.class);
+            boolean integerResult = converter.canConvert(Integer.class);
+            boolean objectResult = converter.canConvert(Object.class);
+            
+            assertThat(stringResult).isFalse();
+            assertThat(integerResult).isFalse();
+            assertThat(objectResult).isFalse();
         }
     }
 
     @Nested
-    @DisplayName("convert method")
-    class ConvertMethod {
+    @DisplayName("convert method - UUID conversion")
+    class UuidConversion {
 
         @Test
-        @DisplayName("should convert string to UUID")
-        void shouldConvertStringToUuid() {
-            // Given
+        @DisplayName("should convert valid UUID string to UUID")
+        void shouldConvertValidUuidStringToUuid() {
             String value = "550e8400-e29b-41d4-a716-446655440000";
-
-            // When
+            
             Object result = converter.convert(value, UUID.class, null, new Object(), "field");
-
-            // Then
-            assertEquals(UUID.fromString(value), result);
+            
+            assertThat(result).isInstanceOf(UUID.class);
+            assertThat(result).isEqualTo(UUID.fromString(value));
         }
 
         @Test
-        @DisplayName("should convert string to enum with exact match")
-        void shouldConvertStringToEnumWithExactMatch() {
-            // Given
+        @DisplayName("should return default UUID for invalid UUID string")
+        void shouldReturnDefaultUuidForInvalidUuidString() {
+            String value = "invalid-uuid";
+            
+            Object result = converter.convert(value, UUID.class, null, new Object(), "field");
+            
+            assertThat(result).isInstanceOf(UUID.class);
+            assertThat(result).isEqualTo(UUID.fromString("00000000-0000-0000-0000-000000000000"));
+        }
+
+        @Test
+        @DisplayName("should return default UUID for empty string")
+        void shouldReturnDefaultUuidForEmptyString() {
+            String value = "";
+            
+            Object result = converter.convert(value, UUID.class, null, new Object(), "field");
+            
+            assertThat(result).isInstanceOf(UUID.class);
+            assertThat(result).isEqualTo(UUID.fromString("00000000-0000-0000-0000-000000000000"));
+        }
+
+        @Test
+        @DisplayName("should return null for null string due to exception handling")
+        void shouldReturnNullForNullString() {
+            String value = null;
+            
+            Object result = converter.convert(value, UUID.class, null, new Object(), "field");
+            
+            assertThat(result).isNull();
+        }
+    }
+
+    @Nested
+    @DisplayName("convert method - File conversion")
+    class FileConversion {
+
+        @Test
+        @DisplayName("should convert string to File")
+        void shouldConvertStringToFile() {
+            String value = "/path/to/file.txt";
+            
+            Object result = converter.convert(value, File.class, null, new Object(), "field");
+            
+            assertThat(result).isInstanceOf(File.class);
+            assertThat(((File) result).getPath()).isEqualTo(new File(value).getPath());
+        }
+
+        @Test
+        @DisplayName("should convert empty string to File")
+        void shouldConvertEmptyStringToFile() {
+            String value = "";
+            
+            Object result = converter.convert(value, File.class, null, new Object(), "field");
+            
+            assertThat(result).isInstanceOf(File.class);
+            assertThat(((File) result).getPath()).isEqualTo("");
+        }
+
+        @Test
+        @DisplayName("should convert Windows path to File")
+        void shouldConvertWindowsPathToFile() {
+            String value = "C:\\Users\\test\\file.txt";
+            
+            Object result = converter.convert(value, File.class, null, new Object(), "field");
+            
+            assertThat(result).isInstanceOf(File.class);
+            assertThat(((File) result).getPath()).isEqualTo(value);
+        }
+    }
+
+    @Nested
+    @DisplayName("convert method - Path conversion")
+    class PathConversion {
+
+        @Test
+        @DisplayName("should convert valid string to Path")
+        void shouldConvertValidStringToPath() {
+            String value = "/valid/path";
+            
+            Object result = converter.convert(value, Path.class, null, new Object(), "field");
+            
+            assertThat(result).isInstanceOf(Path.class);
+            assertThat(result).isEqualTo(Path.of(value));
+        }
+
+        @Test
+        @DisplayName("should return fallback path for blank string")
+        void shouldReturnFallbackPathForBlankString() {
+            String value = "";
+            
+            Object result = converter.convert(value, Path.class, null, new Object(), "field");
+            
+            assertThat(result).isInstanceOf(Path.class);
+            assertThat(result).isEqualTo(Path.of("/path-to-the-heaven"));
+        }
+
+        @Test
+        @DisplayName("should return fallback path for whitespace string")
+        void shouldReturnFallbackPathForWhitespaceString() {
+            String value = "   ";
+            
+            Object result = converter.convert(value, Path.class, null, new Object(), "field");
+            
+            assertThat(result).isInstanceOf(Path.class);
+            assertThat(result).isEqualTo(Path.of("/path-to-the-heaven"));
+        }
+
+        @Test
+        @DisplayName("should return fallback path for invalid path characters")
+        void shouldReturnFallbackPathForInvalidPathCharacters() {
+            String value = "\0invalid\0path";
+            
+            Object result = converter.convert(value, Path.class, null, new Object(), "field");
+            
+            assertThat(result).isInstanceOf(Path.class);
+            assertThat(result).isEqualTo(Path.of("/path-to-the-heaven"));
+        }
+    }
+
+    @Nested
+    @DisplayName("convert method - Enum conversion")
+    class EnumConversion {
+
+        @Test
+        @DisplayName("should convert exact match enum value")
+        void shouldConvertExactMatchEnumValue() {
             String value = "ACTIVE";
-
-            // When
-            Object result = converter.convert(value, TestEnum.class, null, new Object(), "field");
-
-            // Then
-            assertEquals(TestEnum.ACTIVE, result);
+            
+            Object result = converter.convert(value, TestStatus.class, null, new Object(), "field");
+            
+            assertThat(result).isInstanceOf(TestStatus.class);
+            assertThat(result).isEqualTo(TestStatus.ACTIVE);
         }
 
         @Test
-        @DisplayName("should convert string to enum with case insensitive match")
-        void shouldConvertStringToEnumWithCaseInsensitiveMatch() {
-            // Given
+        @DisplayName("should convert lowercase enum value with case insensitive match")
+        void shouldConvertLowercaseEnumValueWithCaseInsensitiveMatch() {
             String value = "active";
+            
+            Object result = converter.convert(value, TestStatus.class, null, new Object(), "field");
+            
+            assertThat(result).isInstanceOf(TestStatus.class);
+            assertThat(result).isEqualTo(TestStatus.ACTIVE);
+        }
 
-            // When
-            Object result = converter.convert(value, TestEnum.class, null, new Object(), "field");
-
-            // Then
-            assertEquals(TestEnum.ACTIVE, result);
+        @Test
+        @DisplayName("should convert mixed case enum value with case insensitive match")
+        void shouldConvertMixedCaseEnumValueWithCaseInsensitiveMatch() {
+            String value = "InAcTiVe";
+            
+            Object result = converter.convert(value, TestStatus.class, null, new Object(), "field");
+            
+            assertThat(result).isInstanceOf(TestStatus.class);
+            assertThat(result).isEqualTo(TestStatus.INACTIVE);
         }
 
         @Test
         @DisplayName("should return null for invalid enum value")
         void shouldReturnNullForInvalidEnumValue() {
-            // Given
-            String value = "INVALID";
+            String value = "INVALID_STATUS";
+            
+            Object result = converter.convert(value, TestStatus.class, null, new Object(), "field");
+            
+            assertThat(result).isNull();
+        }
 
-            // When
-            Object result = converter.convert(value, TestEnum.class, null, new Object(), "field");
+        @Test
+        @DisplayName("should convert different enum type")
+        void shouldConvertDifferentEnumType() {
+            String value = "HIGH";
+            
+            Object result = converter.convert(value, TestPriority.class, null, new Object(), "field");
+            
+            assertThat(result).isInstanceOf(TestPriority.class);
+            assertThat(result).isEqualTo(TestPriority.HIGH);
+        }
 
-            // Then
-            assertNull(result);
+        @Test
+        @DisplayName("should handle empty string for enum conversion")
+        void shouldHandleEmptyStringForEnumConversion() {
+            String value = "";
+            
+            Object result = converter.convert(value, TestStatus.class, null, new Object(), "field");
+            
+            assertThat(result).isNull();
         }
     }
 
-    // Test enum
-    private enum TestEnum {
+    @Nested
+    @DisplayName("convert method - Unsupported types")
+    class UnsupportedTypes {
+
+        @Test
+        @DisplayName("should return null for unsupported type")
+        void shouldReturnNullForUnsupportedType() {
+            String value = "test";
+            
+            Object result = converter.convert(value, String.class, null, new Object(), "field");
+            
+            assertThat(result).isNull();
+        }
+    }
+
+    @Nested
+    @DisplayName("convert method - Exception handling")
+    class ExceptionHandling {
+
+        @Test
+        @DisplayName("should return null when exception occurs during conversion")
+        void shouldReturnNullWhenExceptionOccursDuringConversion() {
+            String value = "test";
+            
+            Object result = converter.convert(value, Integer.class, null, new Object(), "field");
+            
+            assertThat(result).isNull();
+        }
+    }
+
+    @Nested
+    @DisplayName("getPriority method")
+    class GetPriorityMethod {
+
+        @Test
+        @DisplayName("should return default priority of 0")
+        void shouldReturnDefaultPriorityOfZero() {
+            int priority = converter.getPriority();
+            
+            assertThat(priority).isEqualTo(0);
+        }
+    }
+
+    private enum TestStatus {
         ACTIVE, INACTIVE
+    }
+
+    private enum TestPriority {
+        LOW, MEDIUM, HIGH
     }
 }
