@@ -4,6 +4,7 @@ import com.javamsdt.maskme.api.annotation.MaskMe;
 import com.javamsdt.maskme.api.condition.MaskCondition;
 import com.javamsdt.maskme.api.condition.MaskConditionFactory;
 import com.javamsdt.maskme.api.converter.ConverterRegistry;
+import com.javamsdt.maskme.api.exception.MaskMeException;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -23,7 +24,7 @@ import java.util.logging.Logger;
  * - Audit log sanitization
  * - Dynamic field masking for different client types
  * 
- * @author Ahmed Samy
+ * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
 public final class MaskMeProcessor {
@@ -32,7 +33,7 @@ public final class MaskMeProcessor {
     private final ThreadLocal<Map<Class<?>, Map<String, Object>>> conditionInputs = new ThreadLocal<>();
 
     // Prevent infinite recursion with circular references
-    private final ThreadLocal<Set<Object>> processingObjects =
+    private static final ThreadLocal<Set<Object>> processingObjects =
             ThreadLocal.withInitial(() -> Collections.newSetFromMap(new IdentityHashMap<>()));
 
     public MaskMeProcessor() {
@@ -43,7 +44,7 @@ public final class MaskMeProcessor {
      * Associates runtime input with a specific maskme condition class.
      * This input will be passed to condition instances during masking evaluation.
      * 
-     * <p>Use case: Pass user role to RoleBasedMaskCondition
+     * <p>Use case: Pass a user role to RoleBasedMaskCondition
      * <pre>{@code
      * processor.setConditionInput(RoleBasedCondition.class, UserRole.ADMIN);
      * }</pre>
@@ -61,8 +62,8 @@ public final class MaskMeProcessor {
     }
 
     /**
-     * Clears all condition inputs from current thread to prevent memory leaks.
-     * Must be called after processing to ensure proper cleanup in multi-threaded environments.
+     * Clears all condition inputs from the current thread to prevent memory leaks.
+     * Must be called after processing to ensure proper cleanup in multithreaded environments.
      * 
      * <p>Use case: Always call in finally block
      * <pre>{@code
@@ -85,7 +86,7 @@ public final class MaskMeProcessor {
 
     /**
      * Processes an object by applying @MaskMe annotations with conditional logic.
-     * Creates a new instance with masked fields while preserving original object integrity.
+     * Creates a new instance with masked fields while preserving the original object integrity.
      * Handles circular references and supports nested object processing.
      * 
      * <p>Use cases:
@@ -125,7 +126,7 @@ public final class MaskMeProcessor {
 
     /**
      * Processes regular Java classes using reflection to access fields.
-     * Creates new instance via default constructor and copies/masks fields based on annotations.
+     * Creates a new instance via the default constructor and copies/masks fields based on annotations.
      * Supports inheritance hierarchy traversal and embedded object processing.
      * 
      * @param <T> the type of regular class
@@ -167,7 +168,11 @@ public final class MaskMeProcessor {
 
             return result;
 
-        } catch (Exception e) {
+        } catch (NoSuchMethodException ns) {
+            LOGGER.warning("No default constructor found for class: " + object.getClass().getName());
+            throw new MaskMeException("No default constructor found for class: " + object.getClass().getName());
+        }
+        catch (Exception e) {
             LOGGER.warning("Failed to process regular class: " + e.getMessage());
             return object;
         }
@@ -175,7 +180,7 @@ public final class MaskMeProcessor {
 
     /**
      * Processes Java Records using record components and canonical constructor.
-     * Builds new record instance with masked component values based on annotations.
+     * Builds a new record instance with masked component values based on annotations.
      * Leverages record accessor methods for field value extraction.
      * 
      * @param <T> the record type
@@ -228,7 +233,7 @@ public final class MaskMeProcessor {
      * 
      * @param fieldOrComponent Field or RecordComponent being evaluated
      * @param fieldValue the actual field value
-     * @return true if field should be recursively processed
+     * @return true if a field should be recursively processed
      */
     private boolean shouldProcessEmbeddedObject(Object fieldOrComponent, Object fieldValue) {
         if (fieldValue == null) {
@@ -305,7 +310,7 @@ public final class MaskMeProcessor {
     }
 
     /**
-     * Identifies types from java.lang package (excluding primitives).
+     * Identifies types from the java.lang package (excluding primitives).
      * Used to skip recursive processing of standard Java types like String, Integer.
      * 
      * @param type the class type to check
@@ -318,11 +323,11 @@ public final class MaskMeProcessor {
     }
 
     /**
-     * Identifies temporal types from java.time package.
+     * Identifies temporal types from java. Time package.
      * Used to skip recursive processing of date/time types like LocalDate, Instant.
      * 
      * @param type the class type to check
-     * @return true if type is from java.time package
+     * @return true if the type is from java. Time package
      */
     private boolean isJavaTimeType(Class<?> type) {
         return type.getPackage() != null &&
@@ -335,7 +340,7 @@ public final class MaskMeProcessor {
      * Prevents unnecessary deep traversal of Java framework objects.
      * 
      * @param type the class type to check
-     * @return true if type is a common Java API type
+     * @return true if the type is a common Java API type
      */
     private boolean isCommonJavaType(Class<?> type) {
         String typeName = type.getName();
@@ -355,12 +360,12 @@ public final class MaskMeProcessor {
      * Creates condition instances, applies runtime inputs, and checks masking criteria.
      * Returns true if any condition indicates the field should be masked.
      * 
-     * <p>Use case: Field masked when user lacks admin role
+     * <p>Use case: Field masked when the user lacks an admin role
      * 
      * @param annotation the @MaskMe annotation containing conditions
      * @param fieldValue the current field value
      * @param containingObject the object containing this field
-     * @return true if field should be masked
+     * @return true if the field should be masked
      */
     private boolean shouldMask(MaskMe annotation, Object fieldValue, Object containingObject) {
         for (Class<? extends MaskCondition> conditionClass : annotation.conditions()) {
@@ -378,6 +383,7 @@ public final class MaskMeProcessor {
                 }
             } catch (Exception e) {
                 LOGGER.warning("Failed to instantiate condition: " + conditionClass.getName());
+                throw new MaskMeException("Failed to instantiate condition: " + conditionClass.getName(), e);
             }
         }
         return false;

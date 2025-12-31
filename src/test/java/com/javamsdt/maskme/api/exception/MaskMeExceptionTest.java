@@ -1,6 +1,5 @@
-package com.javamsdt.maskme.api;
+package com.javamsdt.maskme.api.exception;
 
-import com.javamsdt.maskme.api.exception.MaskMeException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

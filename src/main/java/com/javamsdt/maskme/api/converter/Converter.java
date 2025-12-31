@@ -24,7 +24,7 @@ package com.javamsdt.maskme.api.converter;
  * - Manipulate original values when maskme is blank
  * - Provide field-specific conversion logic
  * 
- * @author Ahmed Samy
+ * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
 public interface Converter {
@@ -48,7 +48,7 @@ public interface Converter {
      * - originalValue for blank maskme manipulation
      * - containingObject for field placeholder resolution
      * 
-     * @param value the string maskme value to convert
+     * @param value the string MaskMe value to convert
      * @param targetType the target field type
      * @param originalValue the original field value for context
      * @param containingObject the object containing this field

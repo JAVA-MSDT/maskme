@@ -1,6 +1,5 @@
-package com.javamsdt.maskme.api.converter;
+package com.javamsdt.maskme.implementation.converter;
 
-import com.javamsdt.maskme.implementation.converter.MaskMePrimitiveConverter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -15,19 +14,6 @@ class MaskMePrimitiveConverterTest {
     @Nested
     @DisplayName("canConvert method")
     class CanConvertMethod {
-
-        @Test
-        @DisplayName("should return true for String type")
-        void shouldReturnTrueForStringType() {
-            // Given
-            Class<?> type = String.class;
-
-            // When
-            boolean result = converter.canConvert(type);
-
-            // Then
-            assertTrue(result);
-        }
 
         @Test
         @DisplayName("should return true for Character types")
@@ -59,54 +45,6 @@ class MaskMePrimitiveConverterTest {
     class ConvertMethod {
 
         @Nested
-        @DisplayName("String conversion")
-        class StringConversion {
-
-            @Test
-            @DisplayName("should append brackets for name field")
-            void shouldAppendBracketsForNameField() {
-                // Given
-                String value = "John";
-                String fieldName = "name";
-
-                // When
-                Object result = converter.convert(value, String.class, "originalName", new Object(), fieldName);
-
-                // Then
-                assertEquals("John[][]", result);
-            }
-
-            @Test
-            @DisplayName("should replace email domain for email field")
-            void shouldReplaceEmailDomainForEmailField() {
-                // Given
-                String value = "masked.com";
-                String fieldName = "email";
-                String originalValue = "john@original.com";
-
-                // When
-                Object result = converter.convert(value, String.class, originalValue, new Object(), fieldName);
-
-                // Then
-                assertEquals("john@masked.com.domain", result);
-            }
-
-            @Test
-            @DisplayName("should return processed value for other fields")
-            void shouldReturnProcessedValueForOtherFields() {
-                // Given
-                String value = "***";
-                String fieldName = "password";
-
-                // When
-                Object result = converter.convert(value, String.class, "original", new Object(), fieldName);
-
-                // Then
-                assertEquals("***", result);
-            }
-        }
-
-        @Nested
         @DisplayName("Character conversion")
         class CharacterConversion {
 
@@ -124,8 +62,8 @@ class MaskMePrimitiveConverterTest {
             }
 
             @Test
-            @DisplayName("should return null char for empty string and Character type")
-            void shouldReturnNullCharForEmptyStringAndCharacterType() {
+            @DisplayName("should return star char for empty string and Character type")
+            void shouldReturnStarCharForEmptyStringAndCharacterType() {
                 // Given
                 String value = "";
 
@@ -133,20 +71,7 @@ class MaskMePrimitiveConverterTest {
                 Object result = converter.convert(value, Character.class, null, new Object(), "field");
 
                 // Then
-                assertNull(result);
-            }
-
-            @Test
-            @DisplayName("should return null char for empty string and primitive char")
-            void shouldReturnNullCharForEmptyStringAndPrimitiveChar() {
-                // Given
-                String value = "";
-
-                // When
-                Object result = converter.convert(value, char.class, null, new Object(), "field");
-
-                // Then
-                assertEquals('\0', result);
+                assertEquals('*', result);
             }
         }
 

@@ -18,7 +18,7 @@ import com.javamsdt.maskme.api.exception.MaskMeException;
  * - Framework apps: Register your framework provider once at startup
  * - Pure Java apps: Nothing to do - reflection works automatically
  * 
- * @author Ahmed Samy
+ * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
 public class MaskConditionFactory {

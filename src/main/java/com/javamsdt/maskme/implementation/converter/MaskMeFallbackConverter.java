@@ -30,7 +30,7 @@ import java.lang.reflect.InvocationTargetException;
  * <p>Note: This converter always returns true for canConvert()
  * as it serves as the final fallback in the converter chain.
  * 
- * @author Ahmed Samy
+ * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
 public class MaskMeFallbackConverter implements Converter {

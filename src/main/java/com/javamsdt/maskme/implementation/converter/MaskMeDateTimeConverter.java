@@ -38,7 +38,7 @@ import java.util.Set;
  * - Handle legacy database date types
  * - Support international date format variations
  *
- * @author Ahmed Samy
+ * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
 public class MaskMeDateTimeConverter implements Converter {
@@ -160,22 +160,20 @@ public class MaskMeDateTimeConverter implements Converter {
         for (DateTimeFormatter formatter : DATE_FORMATTERS) {
             try {
                 return LocalDate.parse(value, formatter);
-            } catch (DateTimeParseException e) {
-                return LocalDate.of(1900, 1, 1);
+            } catch (DateTimeParseException ignored) {
             }
         }
-        return null;
+        return LocalDate.of(1900, 1, 1);
     }
 
     private LocalDateTime handleLocalDateTime(String value) {
         for (DateTimeFormatter formatter : DATE_TIME_FORMATTERS) {
             try {
                 return LocalDateTime.parse(value, formatter);
-            } catch (DateTimeParseException e) {
-                return LocalDateTime.parse("1900-01-01T00:00:00", DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+            } catch (DateTimeParseException ignored) {
             }
         }
-        return null;
+        return LocalDateTime.parse("1900-01-01T00:00:00", DateTimeFormatter.ISO_LOCAL_DATE_TIME);
     }
 
     private Instant handleInstant(String value) {

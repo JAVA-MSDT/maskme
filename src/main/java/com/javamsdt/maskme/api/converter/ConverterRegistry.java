@@ -57,7 +57,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *
  * @see Converter
  * @see MaskMeProcessor
- * @author Ahmed Samy
+ * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
 public class ConverterRegistry {
@@ -228,7 +228,7 @@ public class ConverterRegistry {
      * Registers a converter for a specific test scope.
      * Ideal for JUnit tests where each test needs isolated converters.
      *
-     * @param testId unique test identifier (e.g., test class + method name)
+     * @param testId unique test identifier (e.g., test class and method name)
      * @param converter the converter to register
      */
     public static void registerForTest(String testId, Converter converter) {

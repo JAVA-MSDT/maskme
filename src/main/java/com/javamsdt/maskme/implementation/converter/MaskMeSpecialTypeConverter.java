@@ -6,19 +6,12 @@
  */
 package com.javamsdt.maskme.implementation.converter;
 
-import com.javamsdt.maskme.api.annotation.MaskMe;
 import com.javamsdt.maskme.api.converter.Converter;
 import com.javamsdt.maskme.api.utils.FieldAccessUtil;
 
 import java.io.File;
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.net.URL;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.util.Currency;
-import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -43,20 +36,18 @@ import java.util.UUID;
  * - Convert "ACTIVE" to Status. ACTIVE enum
  * - Handle file paths and URLs in maskme values
  *
- * @author Ahmed Samy
+ * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
 public class MaskMeSpecialTypeConverter implements Converter {
 
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
-            UUID.class, URL.class, URI.class, File.class, Path.class,
-            Locale.class, Currency.class, Class.class
+            UUID.class, File.class, Path.class
     );
-    public static final String EXAMPLE_COM = "https://www.example.com";
 
     @Override
     public boolean canConvert(Class<?> type) {
-        return SUPPORTED_TYPES.contains(type) || type.isEnum() || type.isArray();
+        return SUPPORTED_TYPES.contains(type) || type.isEnum();
     }
 
     @Override
@@ -71,8 +62,6 @@ public class MaskMeSpecialTypeConverter implements Converter {
 
             return switch (targetType.getName()) {
                 case "java.util.UUID" -> handleUuid(value);
-                case "java.net.URL" -> handleUrl(value);
-                case "java.net.URI" -> handleUri(value);
                 case "java.io.File" -> handleFile(value);
                 case "java.nio.file.Path" -> handlePath(value);
                 default -> null;
@@ -98,26 +87,6 @@ public class MaskMeSpecialTypeConverter implements Converter {
 
     private File handleFile(String value) {
         return new File(value);
-    }
-
-    private URI handleUri(String value) throws URISyntaxException {
-        if (value.isBlank() || MaskMe.DEFAULT_MASK_VALUE.equalsIgnoreCase(value)) {
-            return new URI(EXAMPLE_COM);
-        }
-
-        try {
-            return new URI(value);
-        } catch (URISyntaxException e) {
-            return new URI(EXAMPLE_COM);
-        }
-    }
-
-    private URL handleUrl(String value) throws MalformedURLException {
-        try {
-            return new URL(value);
-        } catch (MalformedURLException e) {
-            return new URL(EXAMPLE_COM);
-        }
     }
 
     private UUID handleUuid(String value) {

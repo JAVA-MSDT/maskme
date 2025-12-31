@@ -40,7 +40,7 @@ import java.lang.annotation.Target;
  * private BigInteger bigInteger;
  * }</pre>
  * 
- * @author Ahmed Samy
+ * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT})
@@ -68,7 +68,7 @@ public @interface MaskMe {
      * - "[name]@company.com" - Email domain replacement
      * - "" - Trigger converter-specific logic
      * 
-     * @return the maskme value or placeholder pattern
+     * @return the MaskMe value or placeholder pattern
      */
     String maskValue() default DEFAULT_MASK_VALUE;
 }

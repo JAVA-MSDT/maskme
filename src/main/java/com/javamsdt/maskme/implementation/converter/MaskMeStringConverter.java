@@ -11,17 +11,85 @@ import com.javamsdt.maskme.api.annotation.MaskMe;
 import com.javamsdt.maskme.api.converter.Converter;
 import com.javamsdt.maskme.api.utils.FieldAccessUtil;
 
+/**
+ * Converter specifically designed for String type fields with context-aware processing.
+ * Handles string mask values with support for field placeholder replacement and
+ * provides fallback behavior for blank mask values.
+ * 
+ * <p>This converter is the primary handler for String fields in the masking system,
+ * providing essential string processing capabilities including:
+ * <ul>
+ *   <li>Field placeholder resolution (e.g., "[name]@company.com")</li>
+ *   <li>Blank value handling with the default mask application</li>
+ *   <li>Direct string value passthrough for non-blank masks</li>
+ * </ul>
+ * 
+ * <p>Use cases:
+ * - Mask email fields with dynamic domain replacement
+ * - Apply default masking for empty mask values
+ * - Process string fields with cross-field references
+ * - Handle simple string replacement scenarios
+ * 
+ * <p>Example conversions:
+ * <pre>{@code
+ * // Direct masking
+ * maskValue="***" → "***"
+ * 
+ * // Placeholder replacement
+ * maskValue="[name]@masked.com", name="john" → "john@masked.com"
+ * 
+ * // Blank value fallback
+ * maskValue="" → "****" (default mask)
+ * }</pre>
+ * 
+ * @author Ahmed Samy Bakry Mahmoud
+ * @since 1.0.0
+ */
 public class MaskMeStringConverter implements Converter {
 
+    /**
+     * Determines if this converter can handle the specified type.
+     * This converter exclusively handles String. Class types.
+     * 
+     * @param type the target type to check for conversion support
+     * @return true if the type is String. Class, false otherwise
+     */
     @Override
     public boolean canConvert(Class<?> type) {
         return type == String.class;
     }
 
+    /**
+     * Converts and processes string mask values with context awareness.
+     * Performs field placeholder replacement and applies fallback logic
+     * for blank mask values using the default mask constant.
+     * 
+     * <p>Processing steps:
+     * 1. Replace field placeholders using FieldAccessUtil if present
+     * 2. Return processed value if non-blank
+     * 3. Return default mask value if blank
+     * 4. Return null if a target type is not String
+     * 
+     * <p>Placeholder processing examples:
+     * - "[name]" with name="John" becomes "John"
+     * - "User: [name]" with name="Jane" becomes "User: Jane"
+     * - "***" remains "***" (no placeholders)
+     * 
+     * @param value the string mask value to process
+     * @param targetType the target field type (must be String. Class)
+     * @param originalValue the original field value (unused in this converter)
+     * @param containingObject the object containing the field for placeholder resolution
+     * @param fieldName the name of the field being processed (unused in this converter)
+     * @return processed string value, default mask for blank values, or null for non-String types
+     */
     @Override
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
 
-         value = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
+        if (value == null) {
+            return targetType == String.class ? MaskMe.DEFAULT_MASK_VALUE : null;
+        }
+
+        value = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
 
         if (targetType == String.class) {
            return value.isBlank() ? MaskMe.DEFAULT_MASK_VALUE : value;

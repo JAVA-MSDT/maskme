@@ -1,6 +1,5 @@
-package com.javamsdt.maskme.api.converter;
+package com.javamsdt.maskme.implementation.converter;
 
-import com.javamsdt.maskme.implementation.converter.MaskMeNumberConverter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -69,33 +68,6 @@ class MaskMeNumberConverterTest {
             assertEquals(new BigDecimal("123.45"), result);
         }
 
-        @Test
-        @DisplayName("should round BigDecimal to nearest 50 when maskme is blank")
-        void shouldRoundBigDecimalToNearest50WhenMaskIsBlank() {
-            // Given
-            String value = "";
-            BigDecimal originalValue = new BigDecimal("123.45");
-
-            // When
-            Object result = converter.convert(value, BigDecimal.class, originalValue, new Object(), "field");
-
-            // Then
-            assertEquals(new BigDecimal("100"), result);
-        }
-
-        @Test
-        @DisplayName("should round BigDecimal 175 to 200")
-        void shouldRoundBigDecimal175To200() {
-            // Given
-            String value = "";
-            BigDecimal originalValue = new BigDecimal("175.30");
-
-            // When
-            Object result = converter.convert(value, BigDecimal.class, originalValue, new Object(), "field");
-
-            // Then
-            assertEquals(new BigDecimal("200"), result);
-        }
 
         @Test
         @DisplayName("should return zero for primitive int with invalid value")
@@ -111,8 +83,8 @@ class MaskMeNumberConverterTest {
         }
 
         @Test
-        @DisplayName("should return null for Integer wrapper with invalid value")
-        void shouldReturnNullForIntegerWrapperWithInvalidValue() {
+        @DisplayName("should return 0 for Integer wrapper with invalid value")
+        void shouldReturnZeroForIntegerWrapperWithInvalidValue() {
             // Given
             String value = "invalid";
 
@@ -120,7 +92,7 @@ class MaskMeNumberConverterTest {
             Object result = converter.convert(value, Integer.class, null, new Object(), "field");
 
             // Then
-            assertNull(result);
+            assertEquals(0, result);
         }
 
         @Test

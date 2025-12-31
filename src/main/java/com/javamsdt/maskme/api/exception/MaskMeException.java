@@ -17,7 +17,7 @@ package com.javamsdt.maskme.api.exception;
  * - Invalid converter configurations
  * - Missing Spring context dependencies
  * 
- * @author Ahmed Samy
+ * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
 public class MaskMeException extends RuntimeException {

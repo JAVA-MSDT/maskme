@@ -43,7 +43,7 @@ import java.util.Map;
  * }
  * }</pre>
  * 
- * @author Ahmed Samy
+ * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
 public interface MaskCondition {

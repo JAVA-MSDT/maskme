@@ -36,7 +36,7 @@ import java.util.regex.Pattern;
  * // Result: "john@masked.com"
  * }</pre>
  * 
- * @author Ahmed Samy
+ * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
 public class FieldAccessUtil {

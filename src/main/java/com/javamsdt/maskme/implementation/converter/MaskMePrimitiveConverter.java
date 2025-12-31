@@ -24,7 +24,7 @@ import java.util.Set;
  * - Handle boolean flags from string representations
  * - Process character masks for single-char fields
  * 
- * @author Ahmed Samy
+ * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
 public class MaskMePrimitiveConverter implements Converter {
@@ -79,6 +79,10 @@ public class MaskMePrimitiveConverter implements Converter {
      * @return parsed boolean or appropriate default
      */
     private Object handleBooleanConversion(String value, Class<?> targetType) {
+      if(value == null) {
+          return targetType == boolean.class ? false : null;
+      }
+
         if ("true".equalsIgnoreCase(value) || "1".equals(value)) {
             return true;
         }

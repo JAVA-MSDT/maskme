@@ -1,12 +1,11 @@
-package com.javamsdt.maskme.api.converter;
+package com.javamsdt.maskme.implementation.converter;
 
-import com.javamsdt.maskme.implementation.converter.MaskMeSpecialTypeConverter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import java.net.URL;
-import java.util.Locale;
+import java.io.File;
+import java.nio.file.Path;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,10 +24,9 @@ class MaskMeSpecialTypeConverterTest {
         void shouldReturnTrueForSpecialTypes() {
             // Given & When & Then
             assertTrue(converter.canConvert(UUID.class));
-            assertTrue(converter.canConvert(URL.class));
-            assertTrue(converter.canConvert(Locale.class));
+            assertTrue(converter.canConvert(File.class));
+            assertTrue(converter.canConvert(Path.class));
             assertTrue(converter.canConvert(TestEnum.class));
-            assertTrue(converter.canConvert(String[].class));
         }
 
         @Test
@@ -55,32 +53,6 @@ class MaskMeSpecialTypeConverterTest {
 
             // Then
             assertEquals(UUID.fromString(value), result);
-        }
-
-        @Test
-        @DisplayName("should convert string to URL")
-        void shouldConvertStringToUrl() throws Exception {
-            // Given
-            String value = "https://example.com";
-
-            // When
-            Object result = converter.convert(value, URL.class, null, new Object(), "field");
-
-            // Then
-            assertEquals(new URL(value), result);
-        }
-
-        @Test
-        @DisplayName("should convert string to Locale")
-        void shouldConvertStringToLocale() {
-            // Given
-            String value = "en-US";
-
-            // When
-            Object result = converter.convert(value, Locale.class, null, new Object(), "field");
-
-            // Then
-            assertEquals(Locale.forLanguageTag(value), result);
         }
 
         @Test
@@ -117,58 +89,6 @@ class MaskMeSpecialTypeConverterTest {
 
             // When
             Object result = converter.convert(value, TestEnum.class, null, new Object(), "field");
-
-            // Then
-            assertNull(result);
-        }
-
-        @Test
-        @DisplayName("should convert string to String array")
-        void shouldConvertStringToStringArray() {
-            // Given
-            String value = "test";
-
-            // When
-            Object result = converter.convert(value, String[].class, null, new Object(), "field");
-
-            // Then
-            assertArrayEquals(new String[]{"test"}, (String[]) result);
-        }
-
-        @Test
-        @DisplayName("should convert string to int array")
-        void shouldConvertStringToIntArray() {
-            // Given
-            String value = "123";
-
-            // When
-            Object result = converter.convert(value, int[].class, null, new Object(), "field");
-
-            // Then
-            assertArrayEquals(new int[]{123}, (int[]) result);
-        }
-
-        @Test
-        @DisplayName("should return empty int array for invalid number")
-        void shouldReturnEmptyIntArrayForInvalidNumber() {
-            // Given
-            String value = "invalid";
-
-            // When
-            Object result = converter.convert(value, int[].class, null, new Object(), "field");
-
-            // Then
-            assertArrayEquals(new int[0], (int[]) result);
-        }
-
-        @Test
-        @DisplayName("should return null for invalid URL")
-        void shouldReturnNullForInvalidUrl() {
-            // Given
-            String value = "invalid-url";
-
-            // When
-            Object result = converter.convert(value, URL.class, null, new Object(), "field");
 
             // Then
             assertNull(result);
