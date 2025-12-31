@@ -13,26 +13,21 @@ import java.util.Set;
 
 /**
  * Converter for primitive and basic wrapper types.
- * Handles String, Character, and Boolean conversions with field-specific logic
+ * Handles Character and Boolean conversions with field-specific logic
  * for context-aware masking scenarios.
  * 
  * <p>Special behaviors:
- * - String fields: Support field placeholders and targeted field logic
- * - Email fields: Domain replacement when original contains '@'
- * - Name fields: Append custom markers for identification
  * - Character fields: Handle empty strings and primitive defaults
  * - Boolean fields: Parse various true/false representations
  * 
  * <p>Use cases:
- * - Convert "***" to masked string values
- * - Replace email domains with placeholder values
  * - Handle boolean flags from string representations
  * - Process character masks for single-char fields
  * 
  * @author Ahmed Samy
  * @since 1.0.0
  */
-public class PrimitiveConverter implements Converter {
+public class MaskMePrimitiveConverter implements Converter {
     
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
         Character.class, char.class,
@@ -51,7 +46,7 @@ public class PrimitiveConverter implements Converter {
             FieldAccessUtil.replaceFieldPlaceholders(value, containingObject) : value;
         
         return switch (targetType.getName()) {
-            case "java.lang.Character", "char" -> handleCharacterConversion(processedValue, targetType);
+            case "java.lang.Character", "char" -> handleCharacterConversion(processedValue);
             case "java.lang.Boolean", "boolean" -> handleBooleanConversion(processedValue, targetType);
             default -> null;
         };
@@ -59,22 +54,21 @@ public class PrimitiveConverter implements Converter {
 
     
     /**
-     * Converts string to Character type with proper null handling.
+     * Converts string to a Character type with proper null handling.
      * Handles both primitive char and wrapper Character types.
      * 
      * @param value the string value to convert
-     * @param targetType char.class or Character.class
-     * @return first character or appropriate default
+     * @return first character or the appropriate default *
      */
-    private Object handleCharacterConversion(String value, Class<?> targetType) {
-        if (value.isEmpty()) {
-            return targetType == char.class ? '\0' : null;
+    private Object handleCharacterConversion(String value) {
+        if (value.isBlank()) {
+            return '*';
         }
         return value.charAt(0);
     }
     
     /**
-     * Converts string to Boolean type with flexible parsing.
+     * Converts string to a Boolean type with flexible parsing.
      * Supports multiple representations of true/false values.
      * 
      * <p>True values: "true" (case-insensitive), "1"

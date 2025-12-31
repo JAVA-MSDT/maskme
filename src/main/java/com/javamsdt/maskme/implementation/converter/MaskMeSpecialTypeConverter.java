@@ -46,7 +46,7 @@ import java.util.UUID;
  * @author Ahmed Samy
  * @since 1.0.0
  */
-public class SpecialTypeConverter implements Converter {
+public class MaskMeSpecialTypeConverter implements Converter {
 
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
             UUID.class, URL.class, URI.class, File.class, Path.class,

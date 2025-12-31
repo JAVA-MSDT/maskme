@@ -13,7 +13,7 @@ import java.util.Map;
 public class MaskPhone implements MaskCondition {
 
     public static final String MASK_PHONE_KEY_ONE = "maskPhoneOne";
-    public static final String MASK_PHONE_KEY_TWO = "maskPhoneTwo";
+    public static final String MASK_PHONE_KEY_ONE_CONFIRMATION = "maskPhoneOneConfirmation";
     private String maskPhoneFlag;
     private String expectedMaskPhone;
 
@@ -28,8 +28,8 @@ public class MaskPhone implements MaskCondition {
             if(input.containsKey(MASK_PHONE_KEY_ONE)) {
                 this.maskPhoneFlag = (String) input.get(MASK_PHONE_KEY_ONE);
             }
-            if(input.containsKey(MASK_PHONE_KEY_TWO)) {
-                this.expectedMaskPhone = (String) input.get(MASK_PHONE_KEY_TWO);
+            if(input.containsKey(MASK_PHONE_KEY_ONE_CONFIRMATION)) {
+                this.expectedMaskPhone = (String) input.get(MASK_PHONE_KEY_ONE_CONFIRMATION);
             }
         }
     }

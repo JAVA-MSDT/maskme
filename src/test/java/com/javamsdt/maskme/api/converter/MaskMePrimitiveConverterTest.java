@@ -1,16 +1,16 @@
 package com.javamsdt.maskme.api.converter;
 
-import com.javamsdt.maskme.implementation.converter.PrimitiveConverter;
+import com.javamsdt.maskme.implementation.converter.MaskMePrimitiveConverter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("PrimitiveConverter Tests")
-class PrimitiveConverterTest {
+@DisplayName("MaskMePrimitiveConverter Tests")
+class MaskMePrimitiveConverterTest {
 
-    private final PrimitiveConverter converter = new PrimitiveConverter();
+    private final MaskMePrimitiveConverter converter = new MaskMePrimitiveConverter();
 
     @Nested
     @DisplayName("canConvert method")

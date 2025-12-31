@@ -13,8 +13,8 @@ import java.util.Map;
 
 public class MaskOnInput implements MaskCondition {
 
-    public static final String MASK_ON_INPUT_ONE_KEY = "MaskOnInputOne";
-    public static final String MASK_ON_INPUT_TWO_KEY = "MaskOnInputTwo";
+    public static final String MASK_ON_INPUT_ONE_KEY = "inputOne";
+    public static final String MASK_ON_INPUT_ONE_CONFIRMATION_KEY = "inputOneConfirmation";
     private String input;
     private String expectedInput;
 
@@ -29,8 +29,8 @@ public class MaskOnInput implements MaskCondition {
            if(input.containsKey(MASK_ON_INPUT_ONE_KEY)) {
                this.input = (String) input.get(MASK_ON_INPUT_ONE_KEY);
            }
-           if(input.containsKey(MASK_ON_INPUT_TWO_KEY)) {
-               this.expectedInput = (String) input.get(MASK_ON_INPUT_TWO_KEY);
+           if(input.containsKey(MASK_ON_INPUT_ONE_CONFIRMATION_KEY)) {
+               this.expectedInput = (String) input.get(MASK_ON_INPUT_ONE_CONFIRMATION_KEY);
            }
         }
     }

@@ -1,6 +1,6 @@
 package com.javamsdt.maskme.api.converter;
 
-import com.javamsdt.maskme.implementation.converter.SpecialTypeConverter;
+import com.javamsdt.maskme.implementation.converter.MaskMeSpecialTypeConverter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -11,10 +11,10 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("SpecialTypeConverter Tests")
-class SpecialTypeConverterTest {
+@DisplayName("MaskMeSpecialTypeConverter Tests")
+class MaskMeSpecialTypeConverterTest {
 
-    private final SpecialTypeConverter converter = new SpecialTypeConverter();
+    private final MaskMeSpecialTypeConverter converter = new MaskMeSpecialTypeConverter();
 
     @Nested
     @DisplayName("canConvert method")

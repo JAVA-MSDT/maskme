@@ -85,10 +85,10 @@ public class ConverterRegistry {
     // Default converters (built-in, the lowest priority)
     private static final List<Converter> DEFAULT_CONVERTERS = List.of(
             new MaskMeStringConverter(),
-            new PrimitiveConverter(),
+            new MaskMePrimitiveConverter(),
             new MaskMeNumberConverter(),
             new MaskMeDateTimeConverter(),
-            new SpecialTypeConverter(),
+            new MaskMeSpecialTypeConverter(),
             new FallbackConverter()
     );
 

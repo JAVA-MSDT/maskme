@@ -14,10 +14,10 @@ import com.javamsdt.maskme.api.exception.MaskMeException;
  * with support for context-aware processing and field-specific logic.
  * 
  * <p>Converter chain order (first match wins):
- * 1. PrimitiveConverter - String, Character, Boolean
+ * 1. MaskMePrimitiveConverter - String, Character, Boolean
  * 2. MaskMeNumberConverter - Numeric types with special BigDecimal logic
  * 3. MaskMeDateTimeConverter - Temporal types
- * 4. SpecialTypeConverter - UUID, URL, Enum, etc.
+ * 4. MaskMeSpecialTypeConverter - UUID, URL, Enum, etc.
  * 5. FallbackConverter - Reflection-based last resort
  * 
  * <p>Use cases:
