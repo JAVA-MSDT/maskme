@@ -70,7 +70,7 @@ If your company wishes to integrate this library into a **proprietary software p
 *   Exemption from the AGPLv3 source code release obligation.
 *   Direct support from the maintainer.
 
-**For [commercial licensing](COMMERCIAL_LICENSING.md) inquiries, please contact:**  
+**For [commercial licensing](LICENSE.md) inquiries, please contact:**  
 **Ahmed Samy**  
 📧 serenitydiver@hotmail.com
 

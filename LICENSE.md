@@ -1,5 +1,6 @@
 # Commercial Licensing for MaskMe
 
+* This software is **freely available** under the **GNU Affero General Public License v3.0 (AGPLv3)**.
 Thank you for your interest in using the MaskMe library for your commercial product or service.
 
 ## Standard Commercial Terms
