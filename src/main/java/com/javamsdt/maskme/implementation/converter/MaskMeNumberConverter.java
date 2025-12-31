@@ -7,6 +7,7 @@
 package com.javamsdt.maskme.implementation.converter;
 
 import com.javamsdt.maskme.api.converter.Converter;
+import com.javamsdt.maskme.api.utils.FieldAccessUtil;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -48,6 +49,13 @@ public class MaskMeNumberConverter implements Converter {
 
     @Override
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
+
+        value = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
+
+        if (value == null) {
+            return null;
+        }
+
         return switch (targetType.getName()) {
             case "java.lang.Byte", "byte" -> handleByte(value);
             case "java.lang.Short", "short" -> handleShort(value);

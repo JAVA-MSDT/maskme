@@ -35,7 +35,7 @@ import java.util.Set;
 public class PrimitiveConverter implements Converter {
     
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
-        String.class, Character.class, char.class, 
+        Character.class, char.class,
         Boolean.class, boolean.class
     );
     
@@ -51,46 +51,12 @@ public class PrimitiveConverter implements Converter {
             FieldAccessUtil.replaceFieldPlaceholders(value, containingObject) : value;
         
         return switch (targetType.getName()) {
-            case "java.lang.String" -> handleStringConversion(processedValue, originalValue, fieldName);
             case "java.lang.Character", "char" -> handleCharacterConversion(processedValue, targetType);
             case "java.lang.Boolean", "boolean" -> handleBooleanConversion(processedValue, targetType);
             default -> null;
         };
     }
-    
-    /**
-     * Handles string conversion with field-specific logic and placeholder support.
-     * Applies targeted behavior based on field name for context-aware masking.
-     * 
-     * <p>Field-specific behaviors:
-     * - "email": Replaces domain part when original contains '@'
-     * - "name": Appends "[][]" markers for identification
-     * - Other fields: Returns processed value as-is
-     * 
-     * @param processedValue the maskme value after placeholder replacement
-     * @param originalValue the original field value for context
-     * @param fieldName the name of the field being processed
-     * @return field-specific processed string value
-     */
-    private String handleStringConversion(String processedValue, Object originalValue, String fieldName) {
-        // Handle email-specific logic for strings
-        if ("email".equals(fieldName) && originalValue instanceof String originalEmail && 
-            originalEmail.contains("@") && processedValue != null && !processedValue.equals(originalEmail)) {
-            
-            String[] parts = originalEmail.split("@");
-            if (parts.length == 2) {
-                // Replace domain: email@[processedValue]
-                return parts[0] + "@" + processedValue + ".domain";
-            }
-        }
-        
-        // For name field, append the brackets as requested (only for actual masking scenarios)
-        if ("name".equals(fieldName) && originalValue != null && !processedValue.equals(originalValue)) {
-            return processedValue + "[][]";
-        }
-        
-        return processedValue;
-    }
+
     
     /**
      * Converts string to Character type with proper null handling.

@@ -8,20 +8,14 @@ package com.javamsdt.maskme;
 
 
 import com.javamsdt.maskme.api.annotation.MaskMe;
-import com.javamsdt.maskme.api.converter.ConverterRegistry;
-import com.javamsdt.maskme.examples.CustomStringConverter;
 import com.javamsdt.maskme.implementation.condition.AlwaysMaskCondition;
 import com.javamsdt.maskme.implementation.condition.MaskOnInput;
 import com.javamsdt.maskme.implementation.condition.MaskPhone;
 
-import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Map;
 
 public class TestRunner {
-    static {
-        ConverterRegistry.registerGlobal(new CustomStringConverter());
-    }
-
     public static void main(String[] args) {
 
         MaskProcessor processor = new MaskProcessor();
@@ -36,12 +30,14 @@ public class TestRunner {
         processor.setConditionInput(AlwaysMaskCondition.class, null);
 
         Testing testing = new Testing();
-        testing.number =new BigDecimal("20");
+        testing.number = LocalDate.now();
         System.out.println(processor.process(testing).number);
     }
 }
 
 class Testing {
-    @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "50")
-    public BigDecimal number;
+    @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "2000-01-01")
+    public LocalDate number;
+
+    public LocalDate provided = LocalDate.of(1985, 1, 25);
 }

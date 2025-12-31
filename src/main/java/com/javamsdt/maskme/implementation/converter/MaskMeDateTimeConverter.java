@@ -7,6 +7,7 @@
 package com.javamsdt.maskme.implementation.converter;
 
 import com.javamsdt.maskme.api.converter.Converter;
+import com.javamsdt.maskme.api.utils.FieldAccessUtil;
 
 import java.sql.Timestamp;
 import java.time.*;
@@ -73,6 +74,12 @@ public class MaskMeDateTimeConverter implements Converter {
 
     @Override
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
+        value = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
+        System.out.println("Processed value:: " + value);
+        if (value == null) {
+            return null;
+        }
+
         try {
             return switch (targetType.getName()) {
                 case "java.time.LocalDate" -> handleLocalDate(value);

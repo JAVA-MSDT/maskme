@@ -131,7 +131,12 @@ public class FieldAccessUtil {
         
         return result;
     }
-    
+
+    public static String getMaskedValueFromAnotherFieldOrMaskedValue(String value, Object containingObject) {
+        return FieldAccessUtil.hasFieldPlaceholders(value) ?
+                FieldAccessUtil.replaceFieldPlaceholders(value, containingObject) : value;
+    }
+
     private static Object getRecordFieldValue(Object recordToProcess, String fieldName) throws InvocationTargetException, IllegalAccessException {
         RecordComponent[] components = recordToProcess.getClass().getRecordComponents();
         for (RecordComponent component : components) {

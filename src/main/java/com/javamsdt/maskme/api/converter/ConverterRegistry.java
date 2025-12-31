@@ -8,10 +8,7 @@ package com.javamsdt.maskme.api.converter;
 
 import com.javamsdt.maskme.MaskProcessor;
 import com.javamsdt.maskme.api.exception.MaskMeException;
-import com.javamsdt.maskme.implementation.converter.MaskMeDateTimeConverter;
-import com.javamsdt.maskme.implementation.converter.MaskMeNumberConverter;
-import com.javamsdt.maskme.implementation.converter.PrimitiveConverter;
-import com.javamsdt.maskme.implementation.converter.SpecialTypeConverter;
+import com.javamsdt.maskme.implementation.converter.*;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -87,6 +84,7 @@ public class ConverterRegistry {
 
     // Default converters (built-in, the lowest priority)
     private static final List<Converter> DEFAULT_CONVERTERS = List.of(
+            new MaskMeStringConverter(),
             new PrimitiveConverter(),
             new MaskMeNumberConverter(),
             new MaskMeDateTimeConverter(),
