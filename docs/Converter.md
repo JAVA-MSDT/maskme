@@ -282,7 +282,7 @@ ConverterRegistry.registerRequestScoped(new CustomEmailConverter());
 #### **Configuration Class**
 
 ```java
-import masking.api.com.javamsdt.maskme.MaskProcessor;
+import masking.api.com.javamsdt.maskme.MaskMeProcessor;
 import org.springframework.context.annotation.Bean;
 
 @Configuration
@@ -358,7 +358,7 @@ public class RequestScopeFilter implements Filter {
 #### **REST Controller Example**
 
 ```java
-import masking.api.com.javamsdt.maskme.MaskProcessor;
+import masking.api.com.javamsdt.maskme.MaskMeProcessor;
 
 @RestController
 @RequestMapping("/api/users")

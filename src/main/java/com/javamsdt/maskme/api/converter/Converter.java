@@ -16,7 +16,7 @@ package com.javamsdt.maskme.api.converter;
  * - MaskMeNumberConverter: All numeric types with special logic
  * - MaskMeDateTimeConverter: Temporal types
  * - MaskMeSpecialTypeConverter: UUID, URL, Enum, etc.
- * - FallbackConverter: Reflection-based last resort
+ * - MaskMeFallbackConverter: Reflection-based last resort
  * 
  * <p>Use cases:
  * - Convert maskme strings to appropriate field types

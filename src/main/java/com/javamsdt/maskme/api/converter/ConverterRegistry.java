@@ -6,7 +6,7 @@
  */
 package com.javamsdt.maskme.api.converter;
 
-import com.javamsdt.maskme.MaskProcessor;
+import com.javamsdt.maskme.MaskMeProcessor;
 import com.javamsdt.maskme.api.exception.MaskMeException;
 import com.javamsdt.maskme.implementation.converter.*;
 
@@ -33,7 +33,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * 1. Thread-scoped converters (the highest priority)
  * 2. Request-scoped converters
  * 3. Global converters
- * 4. Default converters (the lowest priority)
+ * 4. Default converters (the lowest priority), but if no converters are provided,
+ *    they are coming first in the response chain to the masking.
  *
  * <p><b>Thread Safety:</b>
  * Fully thread-safe with concurrent collections. Scope operations are isolated.
@@ -55,7 +56,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * }</pre>
  *
  * @see Converter
- * @see MaskProcessor
+ * @see MaskMeProcessor
  * @author Ahmed Samy
  * @since 1.0.0
  */
@@ -89,7 +90,7 @@ public class ConverterRegistry {
             new MaskMeNumberConverter(),
             new MaskMeDateTimeConverter(),
             new MaskMeSpecialTypeConverter(),
-            new FallbackConverter()
+            new MaskMeFallbackConverter()
     );
 
     // Current request scope identifier (for web apps)
@@ -277,10 +278,6 @@ public class ConverterRegistry {
                                             Object originalValue, Object containingObject,
                                             String fieldName) {
 
-        if (maskValue == null) {
-            return getDefaultValue(fieldType);
-        }
-
         for (Converter converter : getAllActiveConverters()) {
             if (converter.canConvert(fieldType)) {
                 Object result = converter.convert(maskValue, fieldType, originalValue,
@@ -296,15 +293,15 @@ public class ConverterRegistry {
 
     /**
      * Gets all active converters in priority order:
-     * 1. Thread-local converters (highest priority)
+     * 1. Thread-local converters (the highest priority)
      * 2. Request-scoped converters
      * 3. Global converters
-     * 4. Default converters (lowest priority)
+     * 4. Default converters (the lowest priority), unless nothing is registered.
      */
     private static List<Converter> getAllActiveConverters() {
         List<Converter> allConverters = new ArrayList<>();
 
-        // 1. Thread-local (highest priority)
+        // 1. Thread-local (the highest priority)
         allConverters.addAll(THREAD_CONVERTERS.get());
 
         // 2. Request-scoped
@@ -313,7 +310,7 @@ public class ConverterRegistry {
         // 3. Global
         allConverters.addAll(GLOBAL_CONVERTERS);
 
-        // 4. Default (lowest priority)
+        // 4. Default (the lowest priority)
         allConverters.addAll(DEFAULT_CONVERTERS);
 
         // Sort by priority within each scope
@@ -341,7 +338,7 @@ public class ConverterRegistry {
     }
 
     private static boolean shouldTryNextConverter(Converter converter) {
-        return !(converter instanceof FallbackConverter);
+        return !(converter instanceof MaskMeFallbackConverter);
     }
 
     private static Object getDefaultValue(Class<?> type) {
@@ -389,17 +386,5 @@ public class ConverterRegistry {
                 .toList());
 
         return result;
-    }
-
-    /**
-     * Gets the current active scope configuration.
-     */
-    public static String getCurrentScopeInfo() {
-        return String.format(
-                "Thread: %d converters, Request: %s, Global: %d converters",
-                THREAD_CONVERTERS.get().size(),
-                CURRENT_REQUEST_ID.get() != null ? "active" : "inactive",
-                GLOBAL_CONVERTERS.size()
-        );
     }
 }

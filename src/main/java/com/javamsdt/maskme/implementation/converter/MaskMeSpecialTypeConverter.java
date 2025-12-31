@@ -52,7 +52,7 @@ public class MaskMeSpecialTypeConverter implements Converter {
             UUID.class, URL.class, URI.class, File.class, Path.class,
             Locale.class, Currency.class, Class.class
     );
-    public static final String EXAMPLE_COM = "http://www.example.com";
+    public static final String EXAMPLE_COM = "https://www.example.com";
 
     @Override
     public boolean canConvert(Class<?> type) {

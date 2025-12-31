@@ -4,7 +4,9 @@
  * GitHub: https://github.com/JAVA-MSDT
  * Email: serenitydiver@hotmail.com
  */
-package com.javamsdt.maskme.api.converter;
+package com.javamsdt.maskme.implementation.converter;
+
+import com.javamsdt.maskme.api.converter.Converter;
 
 import java.lang.reflect.InvocationTargetException;
 
@@ -14,9 +16,9 @@ import java.lang.reflect.InvocationTargetException;
  * when specialized converters cannot handle the target type.
  * 
  * <p>Conversion strategies:
- * 1. Try constructor that accepts String parameter
- * 2. Try default constructor with setValue(String) method
- * 3. Return empty instance from default constructor
+ * 1. Try a constructor that accepts a String parameter
+ * 2. Try the default constructor with the setValue (String) method
+ * 3. Return an empty instance from the default constructor
  * 4. Return null if all strategies fail
  * 
  * <p>Use cases:
@@ -31,11 +33,11 @@ import java.lang.reflect.InvocationTargetException;
  * @author Ahmed Samy
  * @since 1.0.0
  */
-public class FallbackConverter implements Converter {
+public class MaskMeFallbackConverter implements Converter {
     
     @Override
     public boolean canConvert(Class<?> type) {
-        return true; // Always can attempt conversion as fallback
+        return true; // Always can attempt conversion as a fallback
     }
     
     @Override
@@ -55,7 +57,7 @@ public class FallbackConverter implements Converter {
 
     /**
      * Creates instance using default constructor and attempts to set value.
-     * Tries to call setValue(String) method if available, otherwise returns empty instance.
+     * Tries to call the setValue (String) method if available, otherwise returns an empty instance.
      * 
      * @param value the string value to set
      * @param targetType the target class type
@@ -65,7 +67,8 @@ public class FallbackConverter implements Converter {
      * @throws InvocationTargetException if constructor throws exception
      * @throws NoSuchMethodException if default constructor not found
      */
-    private static Object getInstanceFromDefaultConstructor(String value, Class<?> targetType) throws InstantiationException, IllegalAccessException, InvocationTargetException, NoSuchMethodException {
+    private static Object getInstanceFromDefaultConstructor(String value, Class<?> targetType) throws InstantiationException,
+            IllegalAccessException, InvocationTargetException, NoSuchMethodException {
         Object instance = targetType.getDeclaredConstructor().newInstance();
         try {
             targetType.getMethod("setValue", String.class).invoke(instance, value);

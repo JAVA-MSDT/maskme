@@ -6,6 +6,7 @@
  */
 package com.javamsdt.maskme.api.utils;
 
+
 import com.javamsdt.maskme.api.exception.MaskMeException;
 
 import java.lang.reflect.Field;
@@ -16,7 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Utility class for field access and placeholder replacement in maskme values.
+ * Utility class for field access and placeholder replacement in MaskMe values.
  * Provides unified access to field values for both regular classes and records,
  * with support for context-aware masking using field placeholders.
  * 
@@ -25,7 +26,7 @@ import java.util.regex.Pattern;
  * <p>Use cases:
  * - Replace [name] with actual name field value in email masks
  * - Access field values for context-aware converter logic
- * - Support dynamic maskme patterns like "[firstName].[lastName]@company.com"
+ * - Support dynamic MaskMe patterns
  * - Enable cross-field referencing in masking scenarios
  * 
  * <p>Example usage:
@@ -46,13 +47,11 @@ public class FieldAccessUtil {
     
     private static final Pattern CONTEXT_PATTERN = Pattern.compile("\\[([^]]+)]");
 
-    private static  Class<?> clazz;
-
     /**
-     * Extracts field value from containing object by field name.
-     * Handles both regular classes and records with unified access pattern.
+     * Extracts field value from the object containing the field by field name.
+     * Handles both regular classes and records with a unified access pattern.
      * 
-     * <p>Use case: Get "name" field value for placeholder replacement
+     * <p>Use case: Get "name" field value.
      * 
      * @param containingObject the object containing the field
      * @param fieldName the name of the field to access
@@ -64,7 +63,7 @@ public class FieldAccessUtil {
         }
         
         Class<?> clazz = containingObject.getClass();
-        FieldAccessUtil.clazz = clazz;
+
         try {
             if (clazz.isRecord()) {
                 return getRecordFieldValue(containingObject, fieldName);
@@ -77,15 +76,15 @@ public class FieldAccessUtil {
     }
     
     /**
-     * Detects if a maskme value contains field placeholders in [fieldName] format.
-     * Used to determine if placeholder replacement is needed.
+     * Detects if a MaskMe value contains field placeholders in [fieldName] format.
+     * Used to determine if a placeholder replacement is needed.
      * 
      * <p>Examples:
      * - "[name]@company.com" → true
      * - "***" → false
      * - "user-[id]-masked" → true
      * 
-     * @param value the maskme value to check
+     * @param value the MaskMe value to check
      * @return true if placeholders are present
      */
     public static boolean hasFieldPlaceholders(String value) {
@@ -93,18 +92,18 @@ public class FieldAccessUtil {
     }
     
     /**
-     * Replaces all field placeholders in maskme value with actual field values.
+     * Replaces all field placeholders in MaskMe value with actual field values.
      * Processes multiple placeholders and handles missing fields gracefully.
      * 
      * <p>Replacement process:
      * 1. Find all [fieldName] patterns
-     * 2. Extract field values from containing object
+     * 2. Extract field values from the object containing the field
      * 3. Replace placeholders with string representation of values
-     * 4. Return processed maskme value
+     * 4. Return processed MaskMe value
      * 
-     * @param maskValue the maskme value containing placeholders
+     * @param maskValue the MaskMe value containing placeholders
      * @param containingObject the object to extract field values from
-     * @return processed maskme value with placeholders replaced
+     * @return processed MaskMe value with placeholders replaced
      */
     public static String replaceFieldPlaceholders(String maskValue, Object containingObject) {
         if (maskValue == null || containingObject == null) {
@@ -149,7 +148,7 @@ public class FieldAccessUtil {
         return null;
     }
 
-    @SuppressWarnings({"unchecked", "java:S3011"})
+    @SuppressWarnings({"java:S3011"})
     private static Object getRegularFieldValue(Object object, String fieldName) {
         Class<?> currentClass = object.getClass();
         while (currentClass != null && currentClass != Object.class) {
@@ -164,16 +163,4 @@ public class FieldAccessUtil {
         return null;
     }
 
-
-    public static Class<?> getClazz() {
-        return FieldAccessUtil.clazz;
-    }
-
-    public static Field getFieldByName(String field)  {
-        try {
-            return clazz.getDeclaredField(field);
-        } catch (NoSuchFieldException e) {
-            throw new MaskMeException("No field with name= " + field + " exists in class=" + clazz.getSimpleName(), e);
-        }
-    }
 }

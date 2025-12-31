@@ -404,7 +404,7 @@ public class RoleBasedCondition implements MaskCondition {
 ```java
 @Configuration
 public class MaskingConfig {
-    // MaskProcessor is automatically configured as @Component
+    // MaskMeProcessor is automatically configured as @Component
     // No manual bean configuration needed
 }
 ```

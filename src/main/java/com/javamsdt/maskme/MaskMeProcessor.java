@@ -1,9 +1,9 @@
 package com.javamsdt.maskme;
 
-import com.javamsdt.maskme.api.converter.ConverterFactory;
+import com.javamsdt.maskme.api.annotation.MaskMe;
 import com.javamsdt.maskme.api.condition.MaskCondition;
 import com.javamsdt.maskme.api.condition.MaskConditionFactory;
-import com.javamsdt.maskme.api.annotation.MaskMe;
+import com.javamsdt.maskme.api.converter.ConverterRegistry;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -26,17 +26,17 @@ import java.util.logging.Logger;
  * @author Ahmed Samy
  * @since 1.0.0
  */
-public final class MaskProcessor {
+public final class MaskMeProcessor {
 
-    private static final Logger LOGGER = Logger.getLogger(MaskProcessor.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(MaskMeProcessor.class.getName());
     private final ThreadLocal<Map<Class<?>, Map<String, Object>>> conditionInputs = new ThreadLocal<>();
 
     // Prevent infinite recursion with circular references
     private final ThreadLocal<Set<Object>> processingObjects =
             ThreadLocal.withInitial(() -> Collections.newSetFromMap(new IdentityHashMap<>()));
 
-    public MaskProcessor() {
-        LOGGER.info("MaskProcessor initialized");
+    public MaskMeProcessor() {
+        LOGGER.info("MaskMeProcessor initialized");
     }
 
     /**
@@ -384,6 +384,6 @@ public final class MaskProcessor {
     }
     
     private Object convertToFieldType(String maskValue, Class<?> fieldType, Object originalValue, Object containingObject, String fieldName) {
-        return ConverterFactory.convertToFieldType(maskValue, fieldType, originalValue, containingObject, fieldName);
+        return ConverterRegistry.convertToFieldType(maskValue, fieldType, originalValue, containingObject, fieldName);
     }
 }

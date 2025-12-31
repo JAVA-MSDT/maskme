@@ -29,8 +29,15 @@ import java.lang.annotation.Target;
  * @Mask(conditions = {AdminOnlyCondition.class}, maskValue = "***")
  * private String sensitiveData;
  * 
- * @Mask(conditions = {RoleBasedCondition.class}, maskValue = "[name]@masked.com")
+ * @Mask(conditions = {RoleBasedCondition.class}, maskValue = "[name]")
  * private String email;
+ * private String name;
+ *
+ * @Mask(conditions = {AlwaysMaskCondition.class}, maskValue = "1900-01-01T00:00:00")
+ * private LocalDateTime localDateTime;
+ *
+ * @Mask(conditions = {AlwaysMaskCondition.class})
+ * private BigInteger bigInteger;
  * }</pre>
  * 
  * @author Ahmed Samy

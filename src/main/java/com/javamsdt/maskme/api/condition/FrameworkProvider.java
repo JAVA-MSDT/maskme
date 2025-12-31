@@ -14,7 +14,6 @@ package com.javamsdt.maskme.api.condition;
 public interface FrameworkProvider {
     /**
      * Create or retrieve an instance of the given class.
-     * Return null if the framework cannot provide an instance.
      */
     <T> T getInstance(Class<T> type);
 

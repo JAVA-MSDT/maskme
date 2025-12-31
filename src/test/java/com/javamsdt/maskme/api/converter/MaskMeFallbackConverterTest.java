@@ -1,18 +1,16 @@
 package com.javamsdt.maskme.api.converter;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
+import com.javamsdt.maskme.implementation.converter.MaskMeFallbackConverter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-@DisplayName("FallbackConverter Tests")
-class FallbackConverterTest {
+import static org.junit.jupiter.api.Assertions.*;
 
-    private final FallbackConverter converter = new FallbackConverter();
+@DisplayName("MaskMeFallbackConverter Tests")
+class MaskMeFallbackConverterTest {
+
+    private final MaskMeFallbackConverter converter = new MaskMeFallbackConverter();
 
     @Nested
     @DisplayName("canConvert method")

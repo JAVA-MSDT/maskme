@@ -10,8 +10,8 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-@DisplayName("ConverterFactory Tests")
-class ConverterFactoryTest {
+@DisplayName("ConverterRegistry Tests")
+class ConverterRegistryTest {
 
     @Nested
     @DisplayName("convertToFieldType method")
@@ -25,7 +25,7 @@ class ConverterFactoryTest {
             Class<?> fieldType = String.class;
 
             // When
-            Object result = ConverterFactory.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
 
             // Then
             assertEquals("***", result);
@@ -39,7 +39,7 @@ class ConverterFactoryTest {
             Class<?> fieldType = Integer.class;
 
             // When
-            Object result = ConverterFactory.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
 
             // Then
             assertEquals(123, result);
@@ -53,7 +53,7 @@ class ConverterFactoryTest {
             Class<?> fieldType = LocalDate.class;
 
             // When
-            Object result = ConverterFactory.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
 
             // Then
             assertEquals(LocalDate.of(1900, 1, 1), result);
@@ -67,7 +67,7 @@ class ConverterFactoryTest {
             Class<?> fieldType = int.class;
 
             // When
-            Object result = ConverterFactory.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
 
             // Then
             assertEquals(0, result);
@@ -81,7 +81,7 @@ class ConverterFactoryTest {
             Class<?> fieldType = String.class;
 
             // When
-            Object result = ConverterFactory.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
 
             // Then
             assertNull(result);
@@ -96,10 +96,10 @@ class ConverterFactoryTest {
             BigDecimal originalValue = new BigDecimal("123.45");
 
             // When
-            Object result = ConverterFactory.convertToFieldType(maskValue, fieldType, originalValue, new Object(), "amount");
+            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, originalValue, new Object(), "amount");
 
             // Then
-            assertEquals(new BigDecimal("100"), result);
+            assertEquals(new BigDecimal("0"), result);
         }
 
         @Test
@@ -110,7 +110,7 @@ class ConverterFactoryTest {
             Class<?> fieldType = CustomType.class;
 
             // When
-            Object result = ConverterFactory.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
 
             // Then
             assertNull(result);
@@ -125,7 +125,7 @@ class ConverterFactoryTest {
             String fieldName = "name";
 
             // When
-            Object result = ConverterFactory.convertToFieldType(maskValue, fieldType, null, new Object(), fieldName);
+            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), fieldName);
 
             // Then
             assertEquals("John", result);

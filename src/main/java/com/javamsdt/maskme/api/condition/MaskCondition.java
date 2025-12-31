@@ -13,8 +13,9 @@ import java.util.Map;
  * Determines whether a field should be masked based on runtime conditions,
  * field values, and containing object context.
  * 
- * <p>Implementations can be Spring-managed beans to leverage dependency injection.
- * 
+ * <p>Implementations can be Spring-managed or Quarkus beans to leverage dependency injection.
+ * <p>Implementations also can be framework-agnostic to leverage dependency injection.
+ *
  * <p>Use cases:
  * - Role-based field visibility (AdminOnlyCondition)
  * - Time-based masking (BusinessHoursCondition)
@@ -59,7 +60,7 @@ public interface MaskCondition {
 
     /**
      * Accepts runtime input for condition evaluation.
-     * Called by MaskProcessor before shouldMask() to provide context-specific data.
+     * Called by MaskMeProcessor before shouldMask() to provide context-specific data.
      * 
      * <p>Use cases:
      * - Pass user role for permission-based masking

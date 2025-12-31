@@ -19,7 +19,7 @@ import java.util.Map;
 public class TestRunner {
     public static void main(String[] args) throws MalformedURLException, URISyntaxException {
 
-        MaskProcessor processor = new MaskProcessor();
+        MaskMeProcessor processor = new MaskMeProcessor();
         Map<String, Object> maskOnInputConditions = Map.of(MaskOnInput.MASK_ON_INPUT_ONE_KEY, "MaskInput",
                 MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "MaskInput");
 
@@ -31,17 +31,17 @@ public class TestRunner {
         processor.setConditionInput(AlwaysMaskCondition.class, null);
 
         Testing testing = new Testing();
-        testing.number = true;
+        testing.number = "true";
         System.out.println(processor.process(testing).number);
         // 7a943129-ad19-47ce-b851-22126f584400
     }
 }
 
 class Testing {
-    @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "")
-    public Boolean number;
+    @MaskMe(conditions = {AlwaysMaskCondition.class})
+    public String number;
 
-    public int provided = 100;
+    public String provided = "[new string]";
 
     Testing() throws MalformedURLException, URISyntaxException {
     }

@@ -58,8 +58,8 @@ public class MaskConditionFactory {
     }
 
     /**
-     * Creates a MaskCondition instance using Spring context or reflection.
-     * Prioritizes Spring-managed beans for dependency injection support,
+     * Creates a MaskCondition instance using framework context or reflection.
+     * Prioritizes framework-managed beans for dependency injection support,
      * with automatic fallback to direct instantiation.
      * 
      * <p>Creation strategy:
@@ -73,7 +73,7 @@ public class MaskConditionFactory {
      * @throws MaskMeException if the condition cannot be created
      */
     public static <T extends MaskCondition> T createCondition(Class<T> conditionClass) {
-        // Try Spring context first
+        // Try framework context first
         if (frameworkProvider != null) {
             try {
                 T instance = frameworkProvider.getInstance(conditionClass);

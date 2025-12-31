@@ -1,7 +1,7 @@
 package com.javamsdt.maskme.api;
 
+import com.javamsdt.maskme.MaskMeProcessor;
 import com.javamsdt.maskme.api.annotation.MaskMe;
-import com.javamsdt.maskme.MaskProcessor;
 import com.javamsdt.maskme.implementation.condition.AlwaysMaskCondition;
 import com.javamsdt.maskme.implementation.condition.MaskPhone;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,14 +17,14 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("MaskProcessor Tests")
+@DisplayName("MaskMeProcessor Tests")
 class MaskMeProcessorTest {
 
-    private MaskProcessor processor;
+    private MaskMeProcessor processor;
 
     @BeforeEach
     void setUp() {
-        processor = new MaskProcessor();
+        processor = new MaskMeProcessor();
     }
 
     @Nested
