@@ -32,10 +32,8 @@ import java.util.Map;
  * <p>Example usage:
  * <pre>{@code
  * // In controller:
- * processor.setConditionInput(MaskOnInput.class, Map.of(
- *     MaskOnInput.MASK_ON_INPUT_ONE_KEY, "ADMIN",
- *     MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "ADMIN"
- * ));
+ * processor.setConditionInput(MaskOnInput.class, "ADMIN");
+ * condition.setExpectedInput("ADMIN");
  * 
  * // In DTO:
  * @MaskMe(conditions = {MaskOnInput.class}, maskValue = "[CLASSIFIED]")
@@ -82,34 +80,31 @@ public class MaskOnInput implements MaskCondition {
     }
 
     /**
-     * Accepts a runtime input map containing the values to compare for masking decisions.
-     * Extracts the input and expectedInput values from the provided map using
-     * predefined keys for consistent parameter passing.
+     * Accepts a runtime input object for masking decisions.
+     * Expects a String input that will be used for comparison.
      * 
-     * <p>Expected map structure:
-     * <pre>{@code
-     * Map.of(
-     *     MASK_ON_INPUT_ONE_KEY, "actualValue",
-     *     MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "expectedValue"
-     * )
-     * }</pre>
+     * <p>Expected input: String value to compare against expectedInput
      * 
      * <p>The method safely handles:
-     * - Empty or null input maps
-     * - Missing keys in the input map
-     * - Non-string values (cast to String)
+     * - Null input objects
+     * - Non-string values (ignored)
      * 
-     * @param input map containing the runtime input values for comparison
+     * @param input String value for comparison
      */
     @Override
-    public void setInput(Map<String, Object> input) {
-        if (!input.isEmpty()) {
-           if(input.containsKey(MASK_ON_INPUT_ONE_KEY)) {
-               this.input = (String) input.get(MASK_ON_INPUT_ONE_KEY);
-           }
-           if(input.containsKey(MASK_ON_INPUT_ONE_CONFIRMATION_KEY)) {
-               this.expectedInput = (String) input.get(MASK_ON_INPUT_ONE_CONFIRMATION_KEY);
-           }
+    public void setInput(Object input) {
+        if (input instanceof String) {
+            this.input = (String) input;
         }
+    }
+
+    /**
+     * Sets the expected input value for comparison.
+     * This method allows setting the confirmation value separately.
+     * 
+     * @param expectedInput the expected value for comparison
+     */
+    public void setExpectedInput(String expectedInput) {
+        this.expectedInput = expectedInput;
     }
 }

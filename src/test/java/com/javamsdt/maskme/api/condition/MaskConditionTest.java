@@ -3,9 +3,6 @@ package com.javamsdt.maskme.api.condition;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("MaskCondition interface")
@@ -16,11 +13,10 @@ class MaskConditionTest {
     void shouldProvideDefaultSetInputImplementation() {
         // Given
         MaskCondition condition = new TestMaskCondition();
-        Map<String, Object> inputs = new HashMap<>();
-        inputs.put("key", "value");
+        Object input = "test input";
         
         // When - should not throw exception
-        condition.setInput(inputs);
+        condition.setInput(input);
         
         // Then - verify the method was called (coverage achieved)
         assertThat(condition).isNotNull();

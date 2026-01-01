@@ -14,6 +14,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.fail;
 
 @DisplayName("ConverterRegistry Tests")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -660,18 +661,38 @@ class ConverterRegistryTest {
         }
 
         @Test
-        @DisplayName("should return default values for all primitive types")
-        void shouldReturnDefaultValuesForAllPrimitiveTypes() {
-            // Test all primitive types with empty string instead of null to avoid NPE
-            assertThat(ConverterRegistry.convertToFieldType("", boolean.class, null, null, "field")).isEqualTo(false);
-            assertThat(ConverterRegistry.convertToFieldType("", byte.class, null, null, "field")).isEqualTo((byte) 0);
-            assertThat(ConverterRegistry.convertToFieldType("", short.class, null, null, "field")).isEqualTo((short) 0);
-            assertThat(ConverterRegistry.convertToFieldType("", int.class, null, null, "field")).isEqualTo(0);
-            assertThat(ConverterRegistry.convertToFieldType("", long.class, null, null, "field")).isEqualTo(0L);
-            assertThat(ConverterRegistry.convertToFieldType("", float.class, null, null, "field")).isEqualTo(0.0f);
-            assertThat(ConverterRegistry.convertToFieldType("", double.class, null, null, "field")).isEqualTo(0.0d);
-            // For char, the converter returns '*' for empty string, not '\0'
-            assertThat(ConverterRegistry.convertToFieldType("", char.class, null, null, "field")).isEqualTo('*');
+        @DisplayName("should return default values for all primitive types when no converter handles them")
+        void shouldReturnDefaultValuesForAllPrimitiveTypesWhenNoConverterHandlesThem() {
+            // Create a custom type that no converter can handle to force getDefaultValue
+            class UnsupportedPrimitiveType {
+                // This type won't be handled by any converter
+            }
+            
+            // Test with a type that forces fallback to getDefaultValue
+            // We need to use reflection to test getDefaultValue directly
+            try {
+                var method = ConverterRegistry.class.getDeclaredMethod("getDefaultValue", Class.class);
+                method.setAccessible(true);
+                
+                // Test all primitive types
+                assertThat(method.invoke(null, boolean.class)).isEqualTo(false);
+                assertThat(method.invoke(null, byte.class)).isEqualTo((byte) 0);
+                assertThat(method.invoke(null, short.class)).isEqualTo((short) 0);
+                assertThat(method.invoke(null, int.class)).isEqualTo(0);
+                assertThat(method.invoke(null, long.class)).isEqualTo(0L);
+                assertThat(method.invoke(null, float.class)).isEqualTo(0.0f);
+                assertThat(method.invoke(null, double.class)).isEqualTo(0.0d);
+                assertThat(method.invoke(null, char.class)).isEqualTo('\0');
+                
+                // Test reference types
+                assertThat(method.invoke(null, String.class)).isNull();
+                assertThat(method.invoke(null, Integer.class)).isNull();
+                assertThat(method.invoke(null, Object.class)).isNull();
+                assertThat(method.invoke(null, UnsupportedPrimitiveType.class)).isNull();
+                
+            } catch (Exception e) {
+                fail("Failed to test getDefaultValue method: " + e.getMessage());
+            }
         }
 
         // Test helper class

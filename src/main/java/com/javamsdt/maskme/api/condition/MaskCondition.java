@@ -6,7 +6,7 @@
  */
 package com.javamsdt.maskme.api.condition;
 
-import java.util.Map;
+
 
 /**
  * Interface for implementing conditional masking logic.
@@ -67,9 +67,9 @@ public interface MaskCondition {
      * - Provide request headers for context-aware decisions
      * - Supply configuration flags for dynamic behavior
      * 
-     * @param inputs the runtime input for this condition (can be null)
+     * @param input the runtime input for this condition (can be null)
      */
-    default void setInput(Map<String, Object> inputs) {
+    default void setInput(Object input) {
         // Default implementation does nothing
     }
 }

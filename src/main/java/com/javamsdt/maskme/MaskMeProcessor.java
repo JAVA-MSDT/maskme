@@ -30,7 +30,7 @@ import java.util.logging.Logger;
 public final class MaskMeProcessor {
 
     private static final Logger LOGGER = Logger.getLogger(MaskMeProcessor.class.getName());
-    private final ThreadLocal<Map<Class<?>, Map<String, Object>>> conditionInputs = new ThreadLocal<>();
+    private final ThreadLocal<Map<Class<?>, Object>> conditionInputs = new ThreadLocal<>();
 
     // Prevent infinite recursion with circular references
     private static final ThreadLocal<Set<Object>> processingObjects =
@@ -52,8 +52,8 @@ public final class MaskMeProcessor {
      * @param conditionClass the condition class to receive the input
      * @param input the runtime input for the condition
      */
-    public void setConditionInput(Class<? extends MaskCondition> conditionClass, Map<String, Object> input) {
-        Map<Class<?>, Map<String, Object>> inputs = conditionInputs.get();
+    public void setConditionInput(Class<? extends MaskCondition> conditionClass, Object input) {
+        Map<Class<?>, Object> inputs = conditionInputs.get();
         if (inputs == null) {
             inputs = new HashMap<>();
             conditionInputs.set(inputs);
@@ -76,7 +76,7 @@ public final class MaskMeProcessor {
      * }</pre>
      */
     public void clearInputs() {
-        Map<Class<?>, Map<String, Object>> inputs = conditionInputs.get();
+        Map<Class<?>, Object> inputs = conditionInputs.get();
         if (inputs != null) {
             LOGGER.info("Conditional inputs have "+ inputs.size() + " Objects.");
             conditionInputs.remove();
@@ -373,7 +373,7 @@ public final class MaskMeProcessor {
                 MaskCondition condition = MaskConditionFactory.createCondition(conditionClass);
 
                 // Apply input if available
-                Map<Class<?>, Map<String, Object>> inputs = conditionInputs.get();
+                Map<Class<?>, Object> inputs = conditionInputs.get();
                 if (inputs != null && inputs.containsKey(conditionClass)) {
                     condition.setInput(inputs.get(conditionClass));
                 }

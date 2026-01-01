@@ -8,7 +8,7 @@
 	<!-- ==================== BASIC INFO ==================== -->
 	<groupId>com.javamsdt</groupId>
 	<artifactId>maskme</artifactId>
-	<version>1.0.0-SNAPSHOT</version> <!-- Changed to SNAPSHOT for development -->
+	<version>1.0.0</version>
 	<packaging>jar</packaging>
 
 	<name>MaskMe</name>
@@ -164,7 +164,7 @@
 							<goal>prepare-agent</goal>
 						</goals>
 					</execution>
-					<!-- Generate report after tests -->
+					<!-- Generate a report after tests -->
 					<execution>
 						<id>report</id>
 						<phase>test</phase>

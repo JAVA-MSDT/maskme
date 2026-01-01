@@ -6,9 +6,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -34,78 +31,73 @@ class MaskOnInputTest {
     class InputSettingTests {
 
         @Test
-        @DisplayName("Should set input values from map correctly")
-        void shouldSetInputValuesFromMapCorrectly() {
+        @DisplayName("Should set input value from String correctly")
+        void shouldSetInputValueFromStringCorrectly() {
             // Given
-            Map<String, Object> inputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_KEY, "testInput",
-                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "testConfirmation"
-            );
+            String input = "testInput";
 
             // When
-            condition.setInput(inputs);
+            condition.setInput(input);
+            condition.setExpectedInput("testInput");
 
             // Then - Verify by testing shouldMask behavior
-            assertThat(condition.shouldMask("anyValue", new Object())).isFalse();
+            assertThat(condition.shouldMask("anyValue", new Object())).isTrue();
         }
 
         @Test
-        @DisplayName("Should handle empty input map")
-        void shouldHandleEmptyInputMap() {
+        @DisplayName("Should handle null input")
+        void shouldHandleNullInput() {
             // Given
-            Map<String, Object> emptyInputs = Map.of();
+            Object input = null;
 
             // When
-            condition.setInput(emptyInputs);
+            condition.setInput(input);
+            condition.setExpectedInput("test");
 
             // Then - Should not throw exception and shouldMask should return false
             assertThat(condition.shouldMask("anyValue", new Object())).isFalse();
         }
 
         @Test
-        @DisplayName("Should handle map with only input key")
-        void shouldHandleMapWithOnlyInputKey() {
+        @DisplayName("Should handle non-string input")
+        void shouldHandleNonStringInput() {
             // Given
-            Map<String, Object> inputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_KEY, "testInput"
-            );
+            Integer input = 123;
 
             // When
-            condition.setInput(inputs);
+            condition.setInput(input);
+            condition.setExpectedInput("test");
 
-            // Then - Should handle gracefully
+            // Then - Should ignore non-string input
             assertThat(condition.shouldMask("anyValue", new Object())).isFalse();
         }
 
         @Test
-        @DisplayName("Should handle map with only confirmation key")
-        void shouldHandleMapWithOnlyConfirmationKey() {
+        @DisplayName("Should handle empty string input")
+        void shouldHandleEmptyStringInput() {
             // Given
-            Map<String, Object> inputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "testConfirmation"
-            );
+            String input = "";
 
             // When
-            condition.setInput(inputs);
+            condition.setInput(input);
+            condition.setExpectedInput("");
 
-            // Then - Should handle gracefully
-            assertThat(condition.shouldMask("anyValue", new Object())).isFalse();
+            // Then - Should handle empty strings
+            assertThat(condition.shouldMask("anyValue", new Object())).isTrue();
         }
 
         @Test
-        @DisplayName("Should handle map with irrelevant keys")
-        void shouldHandleMapWithIrrelevantKeys() {
+        @DisplayName("Should set expected input correctly")
+        void shouldSetExpectedInputCorrectly() {
             // Given
-            Map<String, Object> inputs = Map.of(
-                "irrelevantKey", "irrelevantValue",
-                "anotherKey", "anotherValue"
-            );
+            String expectedInput = "expectedValue";
 
             // When
-            condition.setInput(inputs);
+            condition.setExpectedInput(expectedInput);
+            condition.setInput("expectedValue");
 
-            // Then - Should ignore irrelevant keys
-            assertThat(condition.shouldMask("anyValue", new Object())).isFalse();
+            // Then - Should match when both are set correctly
+            assertThat(condition.shouldMask("anyValue", new Object())).isTrue();
         }
     }
 
@@ -117,11 +109,8 @@ class MaskOnInputTest {
         @DisplayName("Should return true when inputs match case-sensitively")
         void shouldReturnTrueWhenInputsMatchCaseSensitively() {
             // Given
-            Map<String, Object> inputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_KEY, "MASK",
-                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "MASK"
-            );
-            condition.setInput(inputs);
+            condition.setInput("MASK");
+            condition.setExpectedInput("MASK");
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
@@ -134,11 +123,8 @@ class MaskOnInputTest {
         @DisplayName("Should return true when inputs match case-insensitively")
         void shouldReturnTrueWhenInputsMatchCaseInsensitively() {
             // Given
-            Map<String, Object> inputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_KEY, "mask",
-                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "MASK"
-            );
-            condition.setInput(inputs);
+            condition.setInput("mask");
+            condition.setExpectedInput("MASK");
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
@@ -151,11 +137,8 @@ class MaskOnInputTest {
         @DisplayName("Should return false when inputs do not match")
         void shouldReturnFalseWhenInputsDoNotMatch() {
             // Given
-            Map<String, Object> inputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_KEY, "MASK",
-                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "NOMASK"
-            );
-            condition.setInput(inputs);
+            condition.setInput("MASK");
+            condition.setExpectedInput("NOMASK");
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
@@ -168,10 +151,8 @@ class MaskOnInputTest {
         @DisplayName("Should return false when input is null")
         void shouldReturnFalseWhenInputIsNull() {
             // Given
-            Map<String, Object> inputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "MASK"
-            );
-            condition.setInput(inputs);
+            condition.setInput(null);
+            condition.setExpectedInput("MASK");
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
@@ -184,10 +165,8 @@ class MaskOnInputTest {
         @DisplayName("Should return false when expected input is null")
         void shouldReturnFalseWhenExpectedInputIsNull() {
             // Given
-            Map<String, Object> inputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_KEY, "MASK"
-            );
-            condition.setInput(inputs);
+            condition.setInput("MASK");
+            condition.setExpectedInput(null);
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
@@ -200,11 +179,8 @@ class MaskOnInputTest {
         @DisplayName("Should ignore field value and containing object parameters")
         void shouldIgnoreFieldValueAndContainingObjectParameters() {
             // Given
-            Map<String, Object> inputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_KEY, "MATCH",
-                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "MATCH"
-            );
-            condition.setInput(inputs);
+            condition.setInput("MATCH");
+            condition.setExpectedInput("MATCH");
 
             // When
             boolean result1 = condition.shouldMask(null, null);
@@ -223,29 +199,11 @@ class MaskOnInputTest {
     class EdgeCasesTests {
 
         @Test
-        @DisplayName("Should handle null values in input map")
-        void shouldHandleNullValuesInInputMap() {
-            // Given
-            Map<String, Object> inputs = new HashMap<>();
-            inputs.put(MaskOnInput.MASK_ON_INPUT_ONE_KEY, null);
-            inputs.put(MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "MASK");
-
-            // When
-            condition.setInput(inputs);
-
-            // Then - Should handle null gracefully
-            assertThat(condition.shouldMask("fieldValue", new TestObject())).isFalse();
-        }
-
-        @Test
         @DisplayName("Should handle empty string inputs")
         void shouldHandleEmptyStringInputs() {
             // Given
-            Map<String, Object> inputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_KEY, "",
-                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, ""
-            );
-            condition.setInput(inputs);
+            condition.setInput("");
+            condition.setExpectedInput("");
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
@@ -258,11 +216,8 @@ class MaskOnInputTest {
         @DisplayName("Should handle whitespace-only inputs")
         void shouldHandleWhitespaceOnlyInputs() {
             // Given
-            Map<String, Object> inputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_KEY, "   ",
-                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, "   "
-            );
-            condition.setInput(inputs);
+            condition.setInput("   ");
+            condition.setExpectedInput("   ");
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
@@ -276,11 +231,8 @@ class MaskOnInputTest {
         void shouldHandleSpecialCharactersInInputs() {
             // Given
             String specialInput = "!@#$%^&*()_+-=[]{}|;':\",./<>?";
-            Map<String, Object> inputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_KEY, specialInput,
-                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, specialInput
-            );
-            condition.setInput(inputs);
+            condition.setInput(specialInput);
+            condition.setExpectedInput(specialInput);
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
@@ -294,17 +246,47 @@ class MaskOnInputTest {
         void shouldHandleUnicodeCharactersInInputs() {
             // Given
             String unicodeInput = "测试输入αβγδε🚀🎉";
-            Map<String, Object> inputs = Map.of(
-                MaskOnInput.MASK_ON_INPUT_ONE_KEY, unicodeInput,
-                MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY, unicodeInput
-            );
-            condition.setInput(inputs);
+            condition.setInput(unicodeInput);
+            condition.setExpectedInput(unicodeInput);
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
 
             // Then
             assertThat(result).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should handle case insensitive matching with mixed case")
+        void shouldHandleCaseInsensitiveMatchingWithMixedCase() {
+            // Given
+            condition.setInput("MiXeD cAsE");
+            condition.setExpectedInput("mixed CASE");
+
+            // When
+            boolean result = condition.shouldMask("fieldValue", new TestObject());
+
+            // Then
+            assertThat(result).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should handle object input types gracefully")
+        void shouldHandleObjectInputTypesGracefully() {
+            // Given - Various object types
+            condition.setInput(new TestObject());
+            condition.setExpectedInput("test");
+
+            // When
+            boolean result1 = condition.shouldMask("fieldValue", new TestObject());
+
+            // Given - Array input
+            condition.setInput(new String[]{"test"});
+            boolean result2 = condition.shouldMask("fieldValue", new TestObject());
+
+            // Then - Should return false for non-string inputs
+            assertThat(result1).isFalse();
+            assertThat(result2).isFalse();
         }
     }
 

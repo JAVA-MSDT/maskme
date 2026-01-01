@@ -288,6 +288,7 @@ public class ConverterRegistry {
             }
         }
 
+        // Unlikely to reach this part because we have default converters that cover almost all of those scenarios.
         return getDefaultValue(fieldType);
     }
 
