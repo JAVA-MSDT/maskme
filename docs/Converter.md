@@ -2,7 +2,7 @@
 
 # 🔄 Scoped Converter Registry – Safe Usage Guide
 
-The **Scoped Converter Registry** is an enhanced maskMeConverter management system that provides **multiple isolation levels** for safe and flexible maskMeConverter usage.
+The **Scoped Converter Registry** is maskMeConverter management system that provides **multiple isolation levels** for safe and flexible maskMeConverter usage.
 
 This system allows converters to be scoped to specific contexts, preventing cross-contamination and enabling safe testing, multi-tenant applications, and dynamic maskMeConverter management.
 

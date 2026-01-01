@@ -40,6 +40,28 @@ package com.javamsdt.maskme.api.condition;
  *         return new MaskMeProcessor();
  *     }
  *
+ *     // Add it to avoid Failed to get bean of type exception,
+ *     // they are pure java and they are belonging to the,
+ *     // library, when they are used in your application,
+ *     // the context will try load them, so it will fail,
+ *     // that is why you can declare them as beans or just use your
+ *     // custom conditions
+ *     @Bean
+ *     public AlwaysMaskMeCondition alwaysMaskMeCondition() {
+ *         return new AlwaysMaskMeCondition();
+ *     }
+ *
+ *     // Add it to avoid Failed to get bean of type exception,
+ *     // they are pure java and they are belonging to the,
+ *     // library, when they are used in your application,
+ *     // the context will try load them, so it will fail,
+ *     // that is why you can declare them as beans or just use your
+ *     // custom conditions
+ *     @Bean
+ *     public MaskMeOnInput maskMeOnInput() {
+ *         return new MaskMeOnInput();
+ *     }
+ *
  *     public void registerMaskConditionProvider() {
  *         // One-time registration at startup
  *         MaskConditionFactory.setFrameworkProvider(new MaskMeFrameworkProvider() {
