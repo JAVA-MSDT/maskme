@@ -8,11 +8,11 @@ package com.javamsdt.maskme.implementation.converter;
 
 
 import com.javamsdt.maskme.api.annotation.MaskMe;
-import com.javamsdt.maskme.api.converter.Converter;
-import com.javamsdt.maskme.api.utils.FieldAccessUtil;
+import com.javamsdt.maskme.api.converter.MaskMeConverter;
+import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
 
 /**
- * Converter specifically designed for String type fields with context-aware processing.
+ * MaskMeConverter specifically designed for String type fields with context-aware processing.
  * Handles string mask values with support for field placeholder replacement and
  * provides fallback behavior for blank mask values.
  * 
@@ -45,7 +45,7 @@ import com.javamsdt.maskme.api.utils.FieldAccessUtil;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskMeStringConverter implements Converter {
+public class MaskMeStringMaskMeConverter implements MaskMeConverter {
 
     /**
      * Determines if this converter can handle the specified type.
@@ -65,7 +65,7 @@ public class MaskMeStringConverter implements Converter {
      * for blank mask values using the default mask constant.
      * 
      * <p>Processing steps:
-     * 1. Replace field placeholders using FieldAccessUtil if present
+     * 1. Replace field placeholders using MaskMeFieldAccessUtil if present
      * 2. Return processed value if non-blank
      * 3. Return default mask value if blank
      * 4. Return null if a target type is not String
@@ -89,7 +89,7 @@ public class MaskMeStringConverter implements Converter {
             return targetType == String.class ? MaskMe.DEFAULT_MASK_VALUE : null;
         }
 
-        value = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
+        value = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
 
         if (targetType == String.class) {
            return value.isBlank() ? MaskMe.DEFAULT_MASK_VALUE : value;

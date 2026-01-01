@@ -2,14 +2,14 @@
 
 # 🔄 Scoped Converter Registry – Safe Usage Guide
 
-The **Scoped Converter Registry** is an enhanced converter management system that provides **multiple isolation levels** for safe and flexible converter usage.
+The **Scoped Converter Registry** is an enhanced maskMeConverter management system that provides **multiple isolation levels** for safe and flexible maskMeConverter usage.
 
-This system allows converters to be scoped to specific contexts, preventing cross-contamination and enabling safe testing, multi-tenant applications, and dynamic converter management.
+This system allows converters to be scoped to specific contexts, preventing cross-contamination and enabling safe testing, multi-tenant applications, and dynamic maskMeConverter management.
 
 
 ## 📋 Overview
 
-The Masking Library provides a flexible converter system that allows you to **override or extend** default type conversion behavior. You can create custom converters for specific field types or field names, giving you full control over how masked values are generated.
+The Masking Library provides a flexible maskMeConverter system that allows you to **override or extend** default type conversion behavior. You can create custom converters for specific field types or field names, giving you full control over how masked values are generated.
 
 ### 🎯 Why Use Custom Converters?
 - **Override default behavior** for specific field types
@@ -22,7 +22,7 @@ The Masking Library provides a flexible converter system that allows you to **ov
 - **Default converters**: Priority = 0
 - **User converters**: Should use priority > 0
 - **Higher priority executes first**
-- The first matching converter that returns non-null wins
+- The first matching maskMeConverter that returns non-null wins
 
 ## 🎯 Why Scoped Converters?
 
@@ -34,7 +34,7 @@ The Masking Library provides a flexible converter system that allows you to **ov
 
 ## Type Conversion System
 
-The library uses a modular converter architecture with specialized converters:
+The library uses a modular maskMeConverter architecture with specialized converters:
 
 - **Chain of Responsibility** – Tries converters in order until one succeeds
 - **Spring Integration** - Converters can access Spring-managed beans
@@ -132,7 +132,7 @@ public class SensitiveDataConverter implements Converter {
             case "creditCard" -> maskValue.substring(0, 4) + "-****-****-" +
                     maskValue.substring(12);
             case "password" -> "********";
-            default -> null; // Let the default converter handle others
+            default -> null; // Let the default maskMeConverter handle others
         };
     }
 }
@@ -166,7 +166,7 @@ public class FinancialConverter implements Converter {
             return new BigDecimal("0.00");
         }
         
-        return null; // Default converter handles other BigDecimal fields
+        return null; // Default maskMeConverter handles other BigDecimal fields
     }
 }
 ```
@@ -233,7 +233,7 @@ public class CustomDateConverter implements Converter {
 
 ### **1. Priority Matters**
 - **Higher priority** executes first
-- The first converter that returns **non-null** wins
+- The first maskMeConverter that returns **non-null** wins
 - Set priority > 0 to override defaults
 
 ### **2. Return null to Pass Control**
@@ -241,7 +241,7 @@ public class CustomDateConverter implements Converter {
 @Override
 public Object convert(...) {
     if (!shouldHandleThisField(fieldName)) {
-        return null; // Let the next converter handle it
+        return null; // Let the next maskMeConverter handle it
     }
     // Your logic here
 }
@@ -533,7 +533,7 @@ class UserServiceTest {
     
     @Test
     void testAnotherTest() {
-        // This test has a CLEAN converter state 
+        // This test has a CLEAN maskMeConverter state 
         // Previous test's converters don't affect this one
     }
 }
@@ -746,12 +746,12 @@ public class ConverterMonitoringAspect {
     @Around("execution(* com.yourpackage..*.*(..))")
     public Object monitorConverterUsage(ProceedingJoinPoint joinPoint) throws Throwable {
         String scopeInfo = ConverterRegistry.getCurrentScopeInfo();
-        LOG.debug("Converter scope before {}: {}", 
+        LOG.debug("MaskMeConverter scope before {}: {}", 
             joinPoint.getSignature().getName(), scopeInfo);
         
         Object result = joinPoint.proceed();
         
-        LOG.debug("Converter scope after {}: {}", 
+        LOG.debug("MaskMeConverter scope after {}: {}", 
             joinPoint.getSignature().getName(), 
             ConverterRegistry.getCurrentScopeInfo());
         
@@ -764,8 +764,8 @@ public class ConverterMonitoringAspect {
 
 | Problem                       | Solution                                                                |
 |-------------------------------|-------------------------------------------------------------------------|
-| **Converter not executing**   | Check scope: Is converter registered in correct scope?                  |
-| **Wrong converter executing** | Check priority: Higher priority converters execute first                |
+| **Converter not executing**   | Check scope: Is maskMeConverter registered in correct scope?                  |
+| **Wrong maskMeConverter executing** | Check priority: Higher priority converters execute first                |
 | **Memory leak**               | Always call `clearThreadLocal()` in finally block                       |
 | **Test contamination**        | Use `@BeforeEach` to clear thread-local converters                      |
 | **Request scope not working** | Ensure `startRequestScope()` is called before `registerRequestScoped()` |
@@ -777,7 +777,7 @@ public class ConverterMonitoringAspect {
                            Start
                              │
                     ┌────────┴────────┐
-                    │ Need converter? │
+                    │ Need maskMeConverter? │
                     └────────┬────────┘
                              │
         ┌────────────────────┼────────────────────┐

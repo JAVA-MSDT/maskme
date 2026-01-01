@@ -6,15 +6,15 @@
  */
 package com.javamsdt.maskme.implementation.converter;
 
-import com.javamsdt.maskme.api.converter.Converter;
-import com.javamsdt.maskme.api.utils.FieldAccessUtil;
+import com.javamsdt.maskme.api.converter.MaskMeConverter;
+import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Set;
 
 /**
- * Converter for all numeric types, including primitives, wrappers, and arbitrary precision numbers.
+ * MaskMeConverter for all numeric types, including primitives, wrappers, and arbitrary precision numbers.
  * Handles conversion from string mask values to appropriate numeric types with
  * comprehensive error handling and fallback to zero values.
  *
@@ -48,7 +48,7 @@ import java.util.Set;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskMeNumberConverter implements Converter {
+public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
 
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
             Byte.class, byte.class,
@@ -79,7 +79,7 @@ public class MaskMeNumberConverter implements Converter {
      * fallback to zero values for invalid input.
      * 
      * <p>Conversion process:
-     * 1. Replace field placeholders using FieldAccessUtil if present
+     * 1. Replace field placeholders using MaskMeFieldAccessUtil if present
      * 2. Route to the appropriate type-specific handler based on a target type
      * 3. Parse string to numeric value with error handling
      * 4. Return zero value if parsing fails
@@ -99,7 +99,7 @@ public class MaskMeNumberConverter implements Converter {
     @Override
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
 
-        value = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
+        value = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
 
         return switch (targetType.getName()) {
             case "java.lang.Byte", "byte" -> handleByte(value);

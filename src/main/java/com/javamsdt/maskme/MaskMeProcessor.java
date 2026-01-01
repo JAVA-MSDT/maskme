@@ -1,9 +1,9 @@
 package com.javamsdt.maskme;
 
 import com.javamsdt.maskme.api.annotation.MaskMe;
-import com.javamsdt.maskme.api.condition.MaskCondition;
 import com.javamsdt.maskme.api.condition.MaskConditionFactory;
-import com.javamsdt.maskme.api.converter.ConverterRegistry;
+import com.javamsdt.maskme.api.condition.MaskMeCondition;
+import com.javamsdt.maskme.api.converter.MaskMeConverterRegistry;
 import com.javamsdt.maskme.api.exception.MaskMeException;
 
 import java.lang.reflect.Constructor;
@@ -52,7 +52,7 @@ public final class MaskMeProcessor {
      * @param conditionClass the condition class to receive the input
      * @param input the runtime input for the condition
      */
-    public void setConditionInput(Class<? extends MaskCondition> conditionClass, Object input) {
+    public void setConditionInput(Class<? extends MaskMeCondition> conditionClass, Object input) {
         Map<Class<?>, Object> inputs = conditionInputs.get();
         if (inputs == null) {
             inputs = new HashMap<>();
@@ -368,9 +368,9 @@ public final class MaskMeProcessor {
      * @return true if the field should be masked
      */
     private boolean shouldMask(MaskMe annotation, Object fieldValue, Object containingObject) {
-        for (Class<? extends MaskCondition> conditionClass : annotation.conditions()) {
+        for (Class<? extends MaskMeCondition> conditionClass : annotation.conditions()) {
             try {
-                MaskCondition condition = MaskConditionFactory.createCondition(conditionClass);
+                MaskMeCondition condition = MaskConditionFactory.createCondition(conditionClass);
 
                 // Apply input if available
                 Map<Class<?>, Object> inputs = conditionInputs.get();
@@ -390,6 +390,6 @@ public final class MaskMeProcessor {
     }
     
     private Object convertToFieldType(String maskValue, Class<?> fieldType, Object originalValue, Object containingObject, String fieldName) {
-        return ConverterRegistry.convertToFieldType(maskValue, fieldType, originalValue, containingObject, fieldName);
+        return MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, originalValue, containingObject, fieldName);
     }
 }

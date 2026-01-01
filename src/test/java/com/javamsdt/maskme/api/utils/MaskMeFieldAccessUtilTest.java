@@ -12,15 +12,15 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Comprehensive test suite for FieldAccessUtil class.
+ * Comprehensive test suite for MaskMeFieldAccessUtil class.
  * Tests field access, placeholder replacement, and edge cases
  * for both regular classes and records.
  * 
  * @author Ahmed Samy
  * @since 1.0.0
  */
-@DisplayName("FieldAccessUtil Tests")
-class FieldAccessUtilTest {
+@DisplayName("MaskMeFieldAccessUtil Tests")
+class MaskMeFieldAccessUtilTest {
 
     @Nested
     @DisplayName("Placeholder Detection Tests")
@@ -33,7 +33,7 @@ class FieldAccessUtilTest {
             String value = "[name]@company.com";
 
             // When
-            boolean result = FieldAccessUtil.hasFieldPlaceholders(value);
+            boolean result = MaskMeFieldAccessUtil.hasFieldPlaceholders(value);
 
             // Then
             assertThat(result).isTrue();
@@ -52,7 +52,7 @@ class FieldAccessUtilTest {
 
             for (String testValue : testValues) {
                 // When
-                boolean result = FieldAccessUtil.hasFieldPlaceholders(testValue);
+                boolean result = MaskMeFieldAccessUtil.hasFieldPlaceholders(testValue);
 
                 // Then
                 assertThat(result).isTrue();
@@ -74,7 +74,7 @@ class FieldAccessUtilTest {
 
             for (String testValue : testValues) {
                 // When
-                boolean result = FieldAccessUtil.hasFieldPlaceholders(testValue);
+                boolean result = MaskMeFieldAccessUtil.hasFieldPlaceholders(testValue);
 
                 // Then
                 assertThat(result).isFalse();
@@ -85,7 +85,7 @@ class FieldAccessUtilTest {
         @DisplayName("Should return false when value is null")
         void shouldReturnFalseWhenValueIsNull() {
             // When
-            boolean result = FieldAccessUtil.hasFieldPlaceholders(null);
+            boolean result = MaskMeFieldAccessUtil.hasFieldPlaceholders(null);
 
             // Then
             assertThat(result).isFalse();
@@ -106,7 +106,7 @@ class FieldAccessUtilTest {
 
             for (String malformedValue : malformedValues) {
                 // When
-                boolean result = FieldAccessUtil.hasFieldPlaceholders(malformedValue);
+                boolean result = MaskMeFieldAccessUtil.hasFieldPlaceholders(malformedValue);
 
                 // Then - Should handle gracefully
                 assertThat(result).isIn(true, false); // Either is acceptable
@@ -126,7 +126,7 @@ class FieldAccessUtilTest {
             TestObject containingObject = new TestObject("John", "john@test.com", 25);
 
             // When
-            String result = FieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
 
             // Then
             assertThat(result).isEqualTo("John@company.com");
@@ -140,7 +140,7 @@ class FieldAccessUtilTest {
             TestObject containingObject = new TestObject("Jane", "jane@test.com", 30);
 
             // When
-            String result = FieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
 
             // Then
             assertThat(result).isEqualTo("User: Jane, Email: jane@test.com, Age: 30");
@@ -154,7 +154,7 @@ class FieldAccessUtilTest {
             TestObject containingObject = new TestObject("Echo", "echo@test.com", 1);
 
             // When
-            String result = FieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
 
             // Then
             assertThat(result).isEqualTo("Echo Echo Echo");
@@ -168,7 +168,7 @@ class FieldAccessUtilTest {
             TestObject containingObject = new TestObject("John", "john@test.com", 25);
 
             // When
-            String result = FieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
 
             // Then
             assertThat(result).isEqualTo("***");
@@ -181,7 +181,7 @@ class FieldAccessUtilTest {
             String maskValue = "[name]@company.com";
 
             // When
-            String result = FieldAccessUtil.replaceFieldPlaceholders(maskValue, null);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, null);
 
             // Then
             assertThat(result).isEqualTo("[name]@company.com");
@@ -194,7 +194,7 @@ class FieldAccessUtilTest {
             TestObject containingObject = new TestObject("John", "john@test.com", 25);
 
             // When
-            String result = FieldAccessUtil.replaceFieldPlaceholders(null, containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(null, containingObject);
 
             // Then
             assertThat(result).isNull();
@@ -208,7 +208,7 @@ class FieldAccessUtilTest {
             TestObject containingObject = new TestObject("John", "john@test.com", 25);
 
             // When
-            String result = FieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
 
             // Then
             assertThat(result).isEqualTo("John - [nonExistentField] - john@test.com");
@@ -226,9 +226,9 @@ class FieldAccessUtilTest {
             TestObject containingObject = new TestObject("John", "john@test.com", 25);
 
             // When
-            Object nameResult = FieldAccessUtil.getFieldValue(containingObject, "name");
-            Object emailResult = FieldAccessUtil.getFieldValue(containingObject, "email");
-            Object ageResult = FieldAccessUtil.getFieldValue(containingObject, "age");
+            Object nameResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "name");
+            Object emailResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "email");
+            Object ageResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "age");
 
             // Then
             assertThat(nameResult).isEqualTo("John");
@@ -243,9 +243,9 @@ class FieldAccessUtilTest {
             TestRecord containingObject = new TestRecord("Jane", "jane@test.com", 30);
 
             // When
-            Object nameResult = FieldAccessUtil.getFieldValue(containingObject, "name");
-            Object emailResult = FieldAccessUtil.getFieldValue(containingObject, "email");
-            Object ageResult = FieldAccessUtil.getFieldValue(containingObject, "age");
+            Object nameResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "name");
+            Object emailResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "email");
+            Object ageResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "age");
 
             // Then
             assertThat(nameResult).isEqualTo("Jane");
@@ -264,9 +264,9 @@ class FieldAccessUtilTest {
             );
 
             // When
-            Object nameResult = FieldAccessUtil.getFieldValue(containingObject, "name");
-            Object dateResult = FieldAccessUtil.getFieldValue(containingObject, "birthDate");
-            Object amountResult = FieldAccessUtil.getFieldValue(containingObject, "amount");
+            Object nameResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "name");
+            Object dateResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "birthDate");
+            Object amountResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "amount");
 
             // Then
             assertThat(nameResult).isEqualTo("Complex");
@@ -281,7 +281,7 @@ class FieldAccessUtilTest {
             TestObject containingObject = new TestObject("John", "john@test.com", 25);
 
             // When
-            Object result = FieldAccessUtil.getFieldValue(containingObject, "nonExistentField");
+            Object result = MaskMeFieldAccessUtil.getFieldValue(containingObject, "nonExistentField");
 
             // Then
             assertThat(result).isNull();
@@ -291,7 +291,7 @@ class FieldAccessUtilTest {
         @DisplayName("Should return null when containing object is null")
         void shouldReturnNullWhenContainingObjectIsNull() {
             // When
-            Object result = FieldAccessUtil.getFieldValue(null, "name");
+            Object result = MaskMeFieldAccessUtil.getFieldValue(null, "name");
 
             // Then
             assertThat(result).isNull();
@@ -304,7 +304,7 @@ class FieldAccessUtilTest {
             TestObject containingObject = new TestObject("John", "john@test.com", 25);
 
             // When
-            Object result = FieldAccessUtil.getFieldValue(containingObject, null);
+            Object result = MaskMeFieldAccessUtil.getFieldValue(containingObject, null);
 
             // Then
             assertThat(result).isNull();
@@ -317,8 +317,8 @@ class FieldAccessUtilTest {
             ChildObject childObject = new ChildObject("Parent Name", "Child Value");
 
             // When
-            Object parentFieldResult = FieldAccessUtil.getFieldValue(childObject, "parentField");
-            Object childFieldResult = FieldAccessUtil.getFieldValue(childObject, "childField");
+            Object parentFieldResult = MaskMeFieldAccessUtil.getFieldValue(childObject, "parentField");
+            Object childFieldResult = MaskMeFieldAccessUtil.getFieldValue(childObject, "childField");
 
             // Then
             assertThat(parentFieldResult).isEqualTo("Parent Name");
@@ -337,8 +337,8 @@ class FieldAccessUtilTest {
             TestObject containingObject = new TestObject("John", "john@test.com", 25);
 
             // When
-            String result1 = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("[name]", containingObject);
-            String result2 = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("***", containingObject);
+            String result1 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("[name]", containingObject);
+            String result2 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("***", containingObject);
 
             // Then
             assertThat(result1).isEqualTo("John");
@@ -349,9 +349,9 @@ class FieldAccessUtilTest {
         @DisplayName("Should handle null inputs gracefully")
         void shouldHandleNullInputsGracefully() {
             // When
-            String result1 = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(null, new TestObject("John", "john@test.com", 25));
-            String result2 = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("[name]", null);
-            String result3 = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(null, null);
+            String result1 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(null, new TestObject("John", "john@test.com", 25));
+            String result2 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("[name]", null);
+            String result3 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(null, null);
 
             // Then
             assertThat(result1).isNull();

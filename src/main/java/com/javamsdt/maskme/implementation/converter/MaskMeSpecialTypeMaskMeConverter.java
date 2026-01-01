@@ -6,8 +6,8 @@
  */
 package com.javamsdt.maskme.implementation.converter;
 
-import com.javamsdt.maskme.api.converter.Converter;
-import com.javamsdt.maskme.api.utils.FieldAccessUtil;
+import com.javamsdt.maskme.api.converter.MaskMeConverter;
+import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
 
 import java.io.File;
 import java.nio.file.InvalidPathException;
@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Converter for special types including UUIDs, URLs, and enums.
+ * MaskMeConverter for special types including UUIDs, URLs, and enums.
  * Handles various Java API types that require specialized parsing logic
  * beyond basic primitives and numbers.
  *
@@ -39,7 +39,7 @@ import java.util.UUID;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskMeSpecialTypeConverter implements Converter {
+public class MaskMeSpecialTypeMaskMeConverter implements MaskMeConverter {
 
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
             UUID.class, File.class, Path.class
@@ -53,7 +53,7 @@ public class MaskMeSpecialTypeConverter implements Converter {
     @Override
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
 
-        value = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
+        value = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
         try {
 
             if (targetType.isEnum()) {

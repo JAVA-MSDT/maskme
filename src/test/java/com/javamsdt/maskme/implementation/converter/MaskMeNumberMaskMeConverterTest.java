@@ -9,10 +9,10 @@ import java.math.BigInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("MaskMeNumberConverter Tests")
-class MaskMeNumberConverterTest {
+@DisplayName("MaskMeNumberMaskMeConverter Tests")
+class MaskMeNumberMaskMeConverterTest {
 
-    private final MaskMeNumberConverter converter = new MaskMeNumberConverter();
+    private final MaskMeNumberMaskMeConverter converter = new MaskMeNumberMaskMeConverter();
 
     @Nested
     @DisplayName("canConvert method")

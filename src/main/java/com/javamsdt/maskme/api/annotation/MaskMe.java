@@ -6,7 +6,7 @@
  */
 package com.javamsdt.maskme.api.annotation;
 
-import com.javamsdt.maskme.api.condition.MaskCondition;
+import com.javamsdt.maskme.api.condition.MaskMeCondition;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -33,10 +33,10 @@ import java.lang.annotation.Target;
  * private String email;
  * private String name;
  *
- * @Mask(conditions = {AlwaysMaskCondition.class}, maskValue = "1900-01-01T00:00:00")
+ * @Mask(conditions = {AlwaysMaskMeCondition.class}, maskValue = "1900-01-01T00:00:00")
  * private LocalDateTime localDateTime;
  *
- * @Mask(conditions = {AlwaysMaskCondition.class})
+ * @Mask(conditions = {AlwaysMaskMeCondition.class})
  * private BigInteger bigInteger;
  * }</pre>
  * 
@@ -54,9 +54,9 @@ public @interface MaskMe {
      * All conditions are evaluated, and masking happens if any condition returns true.
      * Conditions can be Spring-managed beans for dependency injection support.
      * 
-     * @return array of MaskCondition classes
+     * @return array of MaskMeCondition classes
      */
-    Class<? extends MaskCondition>[] conditions();
+    Class<? extends MaskMeCondition>[] conditions();
 
     /**
      * The value to use when masking the field.

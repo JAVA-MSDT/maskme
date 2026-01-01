@@ -13,13 +13,13 @@ package com.javamsdt.maskme.api.condition;
  * such as Spring, Quarkus, CDI, or other IoC containers.
  * 
  * <p>This interface allows the masking library to leverage framework-managed beans
- * for MaskCondition instances, enabling dependency injection capabilities while
+ * for MaskMeCondition instances, enabling dependency injection capabilities while
  * maintaining framework independence.
  * 
  * <p>Implementation examples:
  * <pre>{@code
  * // Spring Framework implementation
- * public class SpringFrameworkProvider implements FrameworkProvider {
+ * public class SpringFrameworkProvider implements MaskMeFrameworkProvider {
  *     private final ApplicationContext context;
  *     
  *     @Override
@@ -29,7 +29,7 @@ package com.javamsdt.maskme.api.condition;
  * }
  * 
  * // Quarkus CDI implementation
- * public class QuarkusFrameworkProvider implements FrameworkProvider {
+ * public class QuarkusFrameworkProvider implements MaskMeFrameworkProvider {
  *     @Override
  *     public <T> T getInstance(Class<T> type) {
  *         return CDI.current().select(type).get();
@@ -41,7 +41,7 @@ package com.javamsdt.maskme.api.condition;
  * @since 1.0.0
  */
 @FunctionalInterface
-public interface FrameworkProvider {
+public interface MaskMeFrameworkProvider {
     /**
      * Creates or retrieves a managed instance of the specified class type.
      * This method is called by the MaskConditionFactory to get condition instances

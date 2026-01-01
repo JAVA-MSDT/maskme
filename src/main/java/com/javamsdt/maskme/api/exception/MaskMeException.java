@@ -6,7 +6,7 @@ package com.javamsdt.maskme.api.exception;
  * to provide consistent error handling across the masking library.
  * 
  * <p>Common scenarios:
- * - Failed to create MaskCondition instances
+ * - Failed to create MaskMeCondition instances
  * - Field access errors during processing
  * - Type conversion failures in converters
  * - Missing required fields or methods

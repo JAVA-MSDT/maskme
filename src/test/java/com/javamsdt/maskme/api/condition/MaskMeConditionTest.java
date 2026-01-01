@@ -5,14 +5,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DisplayName("MaskCondition interface")
-class MaskConditionTest {
+@DisplayName("MaskMeCondition interface")
+class MaskMeConditionTest {
 
     @Test
     @DisplayName("should provide default setInput implementation that does nothing")
     void shouldProvideDefaultSetInputImplementation() {
         // Given
-        MaskCondition condition = new TestMaskCondition();
+        MaskMeCondition condition = new TestMaskMeCondition();
         Object input = "test input";
         
         // When - should not throw exception
@@ -22,7 +22,7 @@ class MaskConditionTest {
         assertThat(condition).isNotNull();
     }
 
-    private static class TestMaskCondition implements MaskCondition {
+    private static class TestMaskMeCondition implements MaskMeCondition {
         @Override
         public boolean shouldMask(Object fieldValue, Object containingObject) {
             return false;

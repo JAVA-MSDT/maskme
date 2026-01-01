@@ -39,10 +39,10 @@ import java.util.regex.Pattern;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class FieldAccessUtil {
+public class MaskMeFieldAccessUtil {
 
-    private FieldAccessUtil() {
-        throw new MaskMeException("FieldAccessUtil is not to be initialized");
+    private MaskMeFieldAccessUtil() {
+        throw new MaskMeException("MaskMeFieldAccessUtil is not to be initialized");
     }
     
     private static final Pattern CONTEXT_PATTERN = Pattern.compile("\\[([^]]+)]");
@@ -132,8 +132,8 @@ public class FieldAccessUtil {
     }
 
     public static String getMaskedValueFromAnotherFieldOrMaskedValue(String value, Object containingObject) {
-        return FieldAccessUtil.hasFieldPlaceholders(value) ?
-                FieldAccessUtil.replaceFieldPlaceholders(value, containingObject) : value;
+        return MaskMeFieldAccessUtil.hasFieldPlaceholders(value) ?
+                MaskMeFieldAccessUtil.replaceFieldPlaceholders(value, containingObject) : value;
     }
 
     private static Object getRecordFieldValue(Object recordToProcess, String fieldName) throws InvocationTargetException, IllegalAccessException {

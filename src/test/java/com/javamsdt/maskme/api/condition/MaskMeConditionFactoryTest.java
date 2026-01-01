@@ -1,15 +1,9 @@
 package com.javamsdt.maskme.api.condition;
 
 import com.javamsdt.maskme.api.exception.MaskMeException;
-import com.javamsdt.maskme.implementation.condition.AlwaysMaskCondition;
-import com.javamsdt.maskme.implementation.condition.MaskOnInput;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-
-import java.util.Map;
+import com.javamsdt.maskme.implementation.condition.AlwaysMaskMeCondition;
+import com.javamsdt.maskme.implementation.condition.MaskMeOnInput;
+import org.junit.jupiter.api.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -23,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * @since 1.0.0
  */
 @DisplayName("MaskConditionFactory Tests")
-class MaskConditionFactoryTest {
+class MaskMeConditionFactoryTest {
 
     @BeforeEach
     void setUp() {
@@ -39,27 +33,27 @@ class MaskConditionFactoryTest {
 
     @Nested
     @DisplayName("Framework Provider Management Tests")
-    class FrameworkProviderManagementTests {
+    class MaskMeFrameworkProviderManagementTests {
 
         @Test
         @DisplayName("Should set and retrieve framework provider")
         void shouldSetAndRetrieveFrameworkProvider() {
             // Given
-            TestFrameworkProvider provider = new TestFrameworkProvider();
+            TestMaskMeFrameworkProvider provider = new TestMaskMeFrameworkProvider();
 
             // When
             MaskConditionFactory.setFrameworkProvider(provider);
 
             // Then
             assertThat(MaskConditionFactory.getCurrentProvider())
-                .isEqualTo("TestFrameworkProvider");
+                .isEqualTo("TestMaskMeFrameworkProvider");
         }
 
         @Test
         @DisplayName("Should clear framework provider")
         void shouldClearFrameworkProvider() {
             // Given
-            TestFrameworkProvider provider = new TestFrameworkProvider();
+            TestMaskMeFrameworkProvider provider = new TestMaskMeFrameworkProvider();
             MaskConditionFactory.setFrameworkProvider(provider);
 
             // When
@@ -87,11 +81,11 @@ class MaskConditionFactoryTest {
         @DisplayName("Should create condition using reflection when no framework provider")
         void shouldCreateConditionUsingReflectionWhenNoFrameworkProvider() {
             // When
-            MaskCondition condition = MaskConditionFactory.createCondition(AlwaysMaskCondition.class);
+            MaskMeCondition condition = MaskConditionFactory.createCondition(AlwaysMaskMeCondition.class);
 
             // Then
             assertThat(condition).isNotNull();
-            assertThat(condition).isInstanceOf(AlwaysMaskCondition.class);
+            assertThat(condition).isInstanceOf(AlwaysMaskMeCondition.class);
             assertThat(condition.shouldMask("test", new Object())).isTrue();
         }
 
@@ -99,15 +93,15 @@ class MaskConditionFactoryTest {
         @DisplayName("Should create condition using framework provider when available")
         void shouldCreateConditionUsingFrameworkProviderWhenAvailable() {
             // Given
-            TestFrameworkProvider provider = new TestFrameworkProvider();
+            TestMaskMeFrameworkProvider provider = new TestMaskMeFrameworkProvider();
             MaskConditionFactory.setFrameworkProvider(provider);
 
             // When
-            MaskCondition condition = MaskConditionFactory.createCondition(AlwaysMaskCondition.class);
+            MaskMeCondition condition = MaskConditionFactory.createCondition(AlwaysMaskMeCondition.class);
 
             // Then
             assertThat(condition).isNotNull();
-            assertThat(condition).isInstanceOf(AlwaysMaskCondition.class);
+            assertThat(condition).isInstanceOf(AlwaysMaskMeCondition.class);
             assertThat(provider.wasGetInstanceCalled()).isTrue();
         }
 
@@ -115,7 +109,7 @@ class MaskConditionFactoryTest {
         @DisplayName("Should fallback to reflection when framework provider returns null")
         void shouldFallbackToReflectionWhenFrameworkProviderReturnsNull() {
             // Given
-            FrameworkProvider nullProvider = new FrameworkProvider() {
+            MaskMeFrameworkProvider nullProvider = new MaskMeFrameworkProvider() {
                 @Override
                 public <T> T getInstance(Class<T> type) {
                     return null;
@@ -124,18 +118,18 @@ class MaskConditionFactoryTest {
             MaskConditionFactory.setFrameworkProvider(nullProvider);
 
             // When
-            MaskCondition condition = MaskConditionFactory.createCondition(AlwaysMaskCondition.class);
+            MaskMeCondition condition = MaskConditionFactory.createCondition(AlwaysMaskMeCondition.class);
 
             // Then
             assertThat(condition).isNotNull();
-            assertThat(condition).isInstanceOf(AlwaysMaskCondition.class);
+            assertThat(condition).isInstanceOf(AlwaysMaskMeCondition.class);
         }
 
         @Test
         @DisplayName("Should fallback to reflection when framework provider throws exception")
         void shouldFallbackToReflectionWhenFrameworkProviderThrowsException() {
             // Given
-            FrameworkProvider failingProvider = new FrameworkProvider() {
+            MaskMeFrameworkProvider failingProvider = new MaskMeFrameworkProvider() {
                 @Override
                 public <T> T getInstance(Class<T> type) {
                     throw new RuntimeException("Framework unavailable");
@@ -144,23 +138,23 @@ class MaskConditionFactoryTest {
             MaskConditionFactory.setFrameworkProvider(failingProvider);
 
             // When
-            MaskCondition condition = MaskConditionFactory.createCondition(AlwaysMaskCondition.class);
+            MaskMeCondition condition = MaskConditionFactory.createCondition(AlwaysMaskMeCondition.class);
 
             // Then
             assertThat(condition).isNotNull();
-            assertThat(condition).isInstanceOf(AlwaysMaskCondition.class);
+            assertThat(condition).isInstanceOf(AlwaysMaskMeCondition.class);
         }
 
         @Test
         @DisplayName("Should create different condition types")
         void shouldCreateDifferentConditionTypes() {
             // When
-            MaskCondition alwaysCondition = MaskConditionFactory.createCondition(AlwaysMaskCondition.class);
-            MaskCondition inputCondition = MaskConditionFactory.createCondition(MaskOnInput.class);
+            MaskMeCondition alwaysCondition = MaskConditionFactory.createCondition(AlwaysMaskMeCondition.class);
+            MaskMeCondition inputCondition = MaskConditionFactory.createCondition(MaskMeOnInput.class);
 
             // Then
-            assertThat(alwaysCondition).isInstanceOf(AlwaysMaskCondition.class);
-            assertThat(inputCondition).isInstanceOf(MaskOnInput.class);
+            assertThat(alwaysCondition).isInstanceOf(AlwaysMaskMeCondition.class);
+            assertThat(inputCondition).isInstanceOf(MaskMeOnInput.class);
             assertThat(alwaysCondition).isNotSameAs(inputCondition);
         }
     }
@@ -173,17 +167,17 @@ class MaskConditionFactoryTest {
         @DisplayName("Should throw MaskMeException for condition without default constructor")
         void shouldThrowMaskMeExceptionForConditionWithoutDefaultConstructor() {
             // When & Then
-            assertThatThrownBy(() -> MaskConditionFactory.createCondition(InvalidCondition.class))
+            assertThatThrownBy(() -> MaskConditionFactory.createCondition(InvalidMeCondition.class))
                 .isInstanceOf(MaskMeException.class)
                 .hasMessageContaining("Failed to create condition")
-                .hasMessageContaining("InvalidCondition");
+                .hasMessageContaining("InvalidMeCondition");
         }
 
         @Test
         @DisplayName("Should throw MaskMeException for abstract condition class")
         void shouldThrowMaskMeExceptionForAbstractConditionClass() {
             // When & Then
-            assertThatThrownBy(() -> MaskConditionFactory.createCondition(AbstractCondition.class))
+            assertThatThrownBy(() -> MaskConditionFactory.createCondition(AbstractMeCondition.class))
                 .isInstanceOf(MaskMeException.class)
                 .hasMessageContaining("Failed to create condition");
         }
@@ -199,7 +193,7 @@ class MaskConditionFactoryTest {
     }
 
     // Test helper classes
-    private static class TestFrameworkProvider implements FrameworkProvider {
+    private static class TestMaskMeFrameworkProvider implements MaskMeFrameworkProvider {
         private boolean getInstanceCalled = false;
 
         @Override
@@ -217,9 +211,9 @@ class MaskConditionFactoryTest {
         }
     }
 
-    private static class InvalidCondition implements MaskCondition {
+    private static class InvalidMeCondition implements MaskMeCondition {
         // No default constructor
-        public InvalidCondition(String param) {}
+        public InvalidMeCondition(String param) {}
 
         @Override
         public boolean shouldMask(Object fieldValue, Object containingObject) {
@@ -227,7 +221,7 @@ class MaskConditionFactoryTest {
         }
     }
 
-    private abstract static class AbstractCondition implements MaskCondition {
+    private abstract static class AbstractMeCondition implements MaskMeCondition {
         // Abstract class cannot be instantiated
     }
 }

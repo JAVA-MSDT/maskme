@@ -1,10 +1,10 @@
 package com.javamsdt.maskme;
 
 import com.javamsdt.maskme.api.annotation.MaskMe;
-import com.javamsdt.maskme.api.condition.MaskCondition;
+import com.javamsdt.maskme.api.condition.MaskMeCondition;
 import com.javamsdt.maskme.api.exception.MaskMeException;
-import com.javamsdt.maskme.implementation.condition.AlwaysMaskCondition;
-import com.javamsdt.maskme.implementation.condition.MaskOnInput;
+import com.javamsdt.maskme.implementation.condition.AlwaysMaskMeCondition;
+import com.javamsdt.maskme.implementation.condition.MaskMeOnInput;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -15,7 +15,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -58,7 +61,7 @@ class MaskMeProcessorTest {
         void shouldSetConditionInputForFirstTime() {
             String input = "testValue";
             
-            assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskCondition.class, input));
+            assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskMeCondition.class, input));
         }
 
         @Test
@@ -67,8 +70,8 @@ class MaskMeProcessorTest {
             String input1 = "value1";
             Integer input2 = 42;
             
-            processor.setConditionInput(AlwaysMaskCondition.class, input1);
-            processor.setConditionInput(MaskOnInput.class, input2);
+            processor.setConditionInput(AlwaysMaskMeCondition.class, input1);
+            processor.setConditionInput(MaskMeOnInput.class, input2);
             
             assertDoesNotThrow(() -> processor.clearInputs());
         }
@@ -79,8 +82,8 @@ class MaskMeProcessorTest {
             String input1 = "value1";
             String input2 = "value2";
             
-            processor.setConditionInput(AlwaysMaskCondition.class, input1);
-            processor.setConditionInput(AlwaysMaskCondition.class, input2);
+            processor.setConditionInput(AlwaysMaskMeCondition.class, input1);
+            processor.setConditionInput(AlwaysMaskMeCondition.class, input2);
             
             assertDoesNotThrow(() -> processor.clearInputs());
         }
@@ -88,7 +91,7 @@ class MaskMeProcessorTest {
         @Test
         @DisplayName("should handle null input")
         void shouldHandleNullInput() {
-            assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskCondition.class, null));
+            assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskMeCondition.class, null));
         }
 
         @Test
@@ -96,7 +99,7 @@ class MaskMeProcessorTest {
         void shouldHandleEmptyStringInput() {
             String emptyInput = "";
             
-            assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskCondition.class, emptyInput));
+            assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskMeCondition.class, emptyInput));
         }
     }
 
@@ -108,7 +111,7 @@ class MaskMeProcessorTest {
         @DisplayName("should clear inputs when inputs exist")
         void shouldClearInputsWhenInputsExist() {
             String input = "testValue";
-            processor.setConditionInput(AlwaysMaskCondition.class, input);
+            processor.setConditionInput(AlwaysMaskMeCondition.class, input);
             
             assertDoesNotThrow(() -> processor.clearInputs());
         }
@@ -123,7 +126,7 @@ class MaskMeProcessorTest {
         @DisplayName("should clear inputs multiple times safely")
         void shouldClearInputsMultipleTimesSafely() {
             String input = "testValue";
-            processor.setConditionInput(AlwaysMaskCondition.class, input);
+            processor.setConditionInput(AlwaysMaskMeCondition.class, input);
             
             processor.clearInputs();
             processor.clearInputs();
@@ -411,12 +414,12 @@ class MaskMeProcessorTest {
             ConditionalMaskClass obj = new ConditionalMaskClass("Sensitive Data", "Public Data");
             
             try {
-                processor.setConditionInput(MaskOnInput.class, maskInput);
-                // Set expected input for MaskOnInput condition
+                processor.setConditionInput(MaskMeOnInput.class, maskInput);
+                // Set expected input for MaskMeOnInput condition
                 ConditionalMaskClass result = processor.process(obj);
                 
                 assertThat(result).isNotNull();
-                // Note: This test may need adjustment based on how MaskOnInput now works
+                // Note: This test may need adjustment based on how MaskMeOnInput now works
                 assertThat(result.getPublicField()).isEqualTo("Public Data");
             } finally {
                 processor.clearInputs();
@@ -431,7 +434,7 @@ class MaskMeProcessorTest {
             ConditionalMaskClass obj = new ConditionalMaskClass("Sensitive Data", "Public Data");
             
             try {
-                processor.setConditionInput(MaskOnInput.class, noMaskInput);
+                processor.setConditionInput(MaskMeOnInput.class, noMaskInput);
                 ConditionalMaskClass result = processor.process(obj);
                 
                 assertThat(result).isNotNull();
@@ -536,7 +539,7 @@ class MaskMeProcessorTest {
                 final int index = i;
                 CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                     String input = "value" + index;
-                    processor.setConditionInput(AlwaysMaskCondition.class, input);
+                    processor.setConditionInput(AlwaysMaskMeCondition.class, input);
                     processor.clearInputs();
                 }, executor);
                 futures.add(future);
@@ -629,7 +632,7 @@ class MaskMeProcessorTest {
         }
     }
     private static class TestClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private String email;
 
@@ -647,13 +650,13 @@ class MaskMeProcessorTest {
     }
 
     public record TestRecord(
-        @MaskMe(conditions = {AlwaysMaskCondition.class}) String name,
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String name,
         String email
     ) {}
 
     // Records for checkRecordComponents testing
     public record RecordWithMaskAnnotations(
-        @MaskMe(conditions = {AlwaysMaskCondition.class}) String name,
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String name,
         String email
     ) {}
 
@@ -665,19 +668,19 @@ class MaskMeProcessorTest {
     public record EmptyRecord() {}
 
     public record MixedAnnotationRecord(
-        @MaskMe(conditions = {AlwaysMaskCondition.class}) String sensitiveData,
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String sensitiveData,
         String publicData,
         Integer count
     ) {}
 
     public record NestedRecordWithAnnotations(
-        @MaskMe(conditions = {AlwaysMaskCondition.class}) String data,
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String data,
         RecordWithMaskAnnotations innerRecord
     ) {}
 
     // Classes that contain records for testing
     private static class NestedRecordClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private Object nestedRecord; // Using Object to test both types
 
@@ -695,7 +698,7 @@ class MaskMeProcessorTest {
     }
 
     private static class NestedEmptyRecordClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private EmptyRecord emptyRecord;
 
@@ -713,7 +716,7 @@ class MaskMeProcessorTest {
     }
 
     private static class NestedMixedRecordClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private MixedAnnotationRecord mixedRecord;
 
@@ -731,7 +734,7 @@ class MaskMeProcessorTest {
     }
 
     private static class DeeplyNestedRecordClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private NestedRecordWithAnnotations nestedRecord;
 
@@ -749,7 +752,7 @@ class MaskMeProcessorTest {
     }
 
     private static class NestedTestClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private TestClass testClass;
 
@@ -767,7 +770,7 @@ class MaskMeProcessorTest {
     }
 
     private static class CircularTestClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private CircularTestClass reference;
 
@@ -801,7 +804,7 @@ class MaskMeProcessorTest {
     }
 
     private static class ParentClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         protected String name;
         protected String email;
 
@@ -819,7 +822,7 @@ class MaskMeProcessorTest {
     }
 
     private static class ChildClass extends ParentClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String childField;
 
         public ChildClass() {}
@@ -834,7 +837,7 @@ class MaskMeProcessorTest {
     }
 
     private static class GrandChildClass extends ChildClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String grandChildField;
 
         public GrandChildClass() {}
@@ -849,7 +852,7 @@ class MaskMeProcessorTest {
     }
 
     private static class PrimitiveFieldsClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private int age;
         private boolean active;
@@ -875,7 +878,7 @@ class MaskMeProcessorTest {
     }
 
     private static class JavaLangTypesClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private String stringField;
         private Integer integerField;
@@ -901,7 +904,7 @@ class MaskMeProcessorTest {
     }
 
     private static class JavaTimeTypesClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private LocalDate localDate;
         private LocalDateTime localDateTime;
@@ -923,7 +926,7 @@ class MaskMeProcessorTest {
     }
 
     private static class CommonJavaTypesClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private BigDecimal bigDecimal;
         private UUID uuid;
@@ -949,7 +952,7 @@ class MaskMeProcessorTest {
     }
 
     private static class EnumFieldClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private TestEnum status;
 
@@ -967,7 +970,7 @@ class MaskMeProcessorTest {
     }
 
     private static class CollectionFieldClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private List<String> items;
 
@@ -985,7 +988,7 @@ class MaskMeProcessorTest {
     }
 
     private static class ConditionalMaskClass {
-        @MaskMe(conditions = {MaskOnInput.class})
+        @MaskMe(conditions = {MaskMeOnInput.class})
         private String sensitiveField;
         private String publicField;
 
@@ -1003,9 +1006,9 @@ class MaskMeProcessorTest {
     }
 
     public record ComplexTypeRecord(
-        @MaskMe(conditions = {AlwaysMaskCondition.class}) String name,
-        @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "1900-01-01") LocalDate birthDate,
-        @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "0") BigDecimal amount
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String name,
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "1900-01-01") LocalDate birthDate,
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "0") BigDecimal amount
     ) {}
 
     private static class EmptyClass {
@@ -1013,7 +1016,7 @@ class MaskMeProcessorTest {
     }
 
     private static class NoDefaultConstructorClass {
-        @MaskMe(conditions = {AlwaysMaskCondition.class})
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
 
         public NoDefaultConstructorClass(String name) {
@@ -1024,8 +1027,8 @@ class MaskMeProcessorTest {
         public void setName(String name) { this.name = name; }
     }
 
-    private static class InvalidCondition implements MaskCondition {
-        public InvalidCondition(String param) {}
+    private static class InvalidMeCondition implements MaskMeCondition {
+        public InvalidMeCondition(String param) {}
         
         @Override
         public boolean shouldMask(Object fieldValue, Object containingObject) {
@@ -1034,6 +1037,6 @@ class MaskMeProcessorTest {
     }
 
     public record InvalidConditionRecord(
-        @MaskMe(conditions = {InvalidCondition.class}) String name
+        @MaskMe(conditions = {InvalidMeCondition.class}) String name
     ) {}
 }

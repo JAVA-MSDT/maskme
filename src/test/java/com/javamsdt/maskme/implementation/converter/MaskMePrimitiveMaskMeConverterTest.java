@@ -6,10 +6,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("MaskMePrimitiveConverter Tests")
-class MaskMePrimitiveConverterTest {
+@DisplayName("MaskMePrimitiveMaskMeConverter Tests")
+class MaskMePrimitiveMaskMeConverterTest {
 
-    private final MaskMePrimitiveConverter converter = new MaskMePrimitiveConverter();
+    private final MaskMePrimitiveMaskMeConverter converter = new MaskMePrimitiveMaskMeConverter();
 
     @Nested
     @DisplayName("canConvert method")

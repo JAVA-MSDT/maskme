@@ -13,23 +13,23 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
-@DisplayName("ConverterRegistry Tests")
+@DisplayName("MaskMeConverterRegistry Tests")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class ConverterRegistryTest {
+class MaskMeMaskMeConverterRegistryTest {
 
-    private TestConverter testConverter;
-    private TestConverter anotherTestConverter;
+    private TestMaskMeConverter testConverter;
+    private TestMaskMeConverter anotherTestConverter;
 
     @BeforeEach
     void setUp() {
         // Clean up all scopes before each test
         cleanupAllScopes();
         
-        testConverter = new TestConverter();
-        anotherTestConverter = new TestConverter();
+        testConverter = new TestMaskMeConverter();
+        anotherTestConverter = new TestMaskMeConverter();
     }
 
     @AfterEach
@@ -39,17 +39,17 @@ class ConverterRegistryTest {
     }
     
     private void cleanupAllScopes() {
-        ConverterRegistry.clearGlobal();
-        ConverterRegistry.clearThreadLocal();
-        ConverterRegistry.clearRequestScope();
-        ConverterRegistry.endRequestScope();
+        MaskMeConverterRegistry.clearGlobal();
+        MaskMeConverterRegistry.clearThreadLocal();
+        MaskMeConverterRegistry.clearRequestScope();
+        MaskMeConverterRegistry.endRequestScope();
         
         // Clear test scopes - use reflection to access the private field
         try {
-            var testConvertersField = ConverterRegistry.class.getDeclaredField("TEST_CONVERTERS");
+            var testConvertersField = MaskMeConverterRegistry.class.getDeclaredField("TEST_CONVERTERS");
             testConvertersField.setAccessible(true);
             @SuppressWarnings("unchecked")
-            var testConverters = (Map<String, List<Converter>>) testConvertersField.get(null);
+            var testConverters = (Map<String, List<MaskMeConverter>>) testConvertersField.get(null);
             testConverters.clear();
         } catch (Exception e) {
             // Ignore - fallback cleanup
@@ -64,7 +64,7 @@ class ConverterRegistryTest {
         @DisplayName("should throw MaskMeException when trying to instantiate via reflection")
         void shouldThrowExceptionWhenTryingToInstantiateViaReflection() throws Exception {
             // Given
-            var constructor = ConverterRegistry.class.getDeclaredConstructor();
+            var constructor = MaskMeConverterRegistry.class.getDeclaredConstructor();
             constructor.setAccessible(true);
             
             // When & Then
@@ -73,7 +73,7 @@ class ConverterRegistryTest {
             });
             
             assertThat(exception.getCause()).isInstanceOf(MaskMeException.class);
-            assertThat(exception.getCause().getMessage()).isEqualTo("ConverterRegistry is not to be initialized");
+            assertThat(exception.getCause().getMessage()).isEqualTo("MaskMeConverterRegistry is not to be initialized");
         }
     }
 
@@ -85,22 +85,22 @@ class ConverterRegistryTest {
         @DisplayName("should register converter globally")
         void shouldRegisterConverterGlobally() {
             // When
-            ConverterRegistry.registerGlobal(testConverter);
+            MaskMeConverterRegistry.registerGlobal(testConverter);
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("GLOBAL")).hasSize(1);
-            assertThat(converters.get("GLOBAL").get(0)).contains("TestConverter");
+            assertThat(converters.get("GLOBAL").get(0)).contains("TestMaskMeConverter");
         }
 
         @Test
         @DisplayName("should not register null converter globally")
         void shouldNotRegisterNullConverterGlobally() {
             // When
-            ConverterRegistry.registerGlobal(null);
+            MaskMeConverterRegistry.registerGlobal(null);
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("GLOBAL")).isEmpty();
         }
 
@@ -108,11 +108,11 @@ class ConverterRegistryTest {
         @DisplayName("should register multiple converters globally")
         void shouldRegisterMultipleConvertersGlobally() {
             // When
-            ConverterRegistry.registerGlobal(testConverter);
-            ConverterRegistry.registerGlobal(anotherTestConverter);
+            MaskMeConverterRegistry.registerGlobal(testConverter);
+            MaskMeConverterRegistry.registerGlobal(anotherTestConverter);
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("GLOBAL")).hasSize(2);
         }
 
@@ -120,14 +120,14 @@ class ConverterRegistryTest {
         @DisplayName("should unregister converter globally")
         void shouldUnregisterConverterGlobally() {
             // Given
-            ConverterRegistry.registerGlobal(testConverter);
+            MaskMeConverterRegistry.registerGlobal(testConverter);
             
             // When
-            boolean removed = ConverterRegistry.unregisterGlobal(testConverter);
+            boolean removed = MaskMeConverterRegistry.unregisterGlobal(testConverter);
             
             // Then
             assertThat(removed).isTrue();
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("GLOBAL")).isEmpty();
         }
 
@@ -135,7 +135,7 @@ class ConverterRegistryTest {
         @DisplayName("should return false when unregistering non-existent converter")
         void shouldReturnFalseWhenUnregisteringNonExistentConverter() {
             // When
-            boolean removed = ConverterRegistry.unregisterGlobal(testConverter);
+            boolean removed = MaskMeConverterRegistry.unregisterGlobal(testConverter);
             
             // Then
             assertThat(removed).isFalse();
@@ -145,7 +145,7 @@ class ConverterRegistryTest {
         @DisplayName("should return false when unregistering null converter")
         void shouldReturnFalseWhenUnregisteringNullConverter() {
             // When
-            boolean removed = ConverterRegistry.unregisterGlobal(null);
+            boolean removed = MaskMeConverterRegistry.unregisterGlobal(null);
             
             // Then
             assertThat(removed).isFalse();
@@ -155,14 +155,14 @@ class ConverterRegistryTest {
         @DisplayName("should clear all global converters")
         void shouldClearAllGlobalConverters() {
             // Given
-            ConverterRegistry.registerGlobal(testConverter);
-            ConverterRegistry.registerGlobal(anotherTestConverter);
+            MaskMeConverterRegistry.registerGlobal(testConverter);
+            MaskMeConverterRegistry.registerGlobal(anotherTestConverter);
             
             // When
-            ConverterRegistry.clearGlobal();
+            MaskMeConverterRegistry.clearGlobal();
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("GLOBAL")).isEmpty();
         }
     }
@@ -175,22 +175,22 @@ class ConverterRegistryTest {
         @DisplayName("should register converter thread locally")
         void shouldRegisterConverterThreadLocally() {
             // When
-            ConverterRegistry.registerThreadLocal(testConverter);
+            MaskMeConverterRegistry.registerThreadLocal(testConverter);
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("THREAD")).hasSize(1);
-            assertThat(converters.get("THREAD").get(0)).contains("TestConverter");
+            assertThat(converters.get("THREAD").get(0)).contains("TestMaskMeConverter");
         }
 
         @Test
         @DisplayName("should not register null converter thread locally")
         void shouldNotRegisterNullConverterThreadLocally() {
             // When
-            ConverterRegistry.registerThreadLocal(null);
+            MaskMeConverterRegistry.registerThreadLocal(null);
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("THREAD")).isEmpty();
         }
 
@@ -203,8 +203,8 @@ class ConverterRegistryTest {
             // Thread 1
             executor.submit(() -> {
                 try {
-                    ConverterRegistry.registerThreadLocal(testConverter);
-                    Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+                    MaskMeConverterRegistry.registerThreadLocal(testConverter);
+                    Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
                     assertThat(converters.get("THREAD")).hasSize(1);
                 } finally {
                     latch.countDown();
@@ -214,7 +214,7 @@ class ConverterRegistryTest {
             // Thread 2
             executor.submit(() -> {
                 try {
-                    Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+                    Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
                     assertThat(converters.get("THREAD")).isEmpty();
                 } finally {
                     latch.countDown();
@@ -229,14 +229,14 @@ class ConverterRegistryTest {
         @DisplayName("should unregister converter thread locally")
         void shouldUnregisterConverterThreadLocally() {
             // Given
-            ConverterRegistry.registerThreadLocal(testConverter);
+            MaskMeConverterRegistry.registerThreadLocal(testConverter);
             
             // When
-            boolean removed = ConverterRegistry.unregisterThreadLocal(testConverter);
+            boolean removed = MaskMeConverterRegistry.unregisterThreadLocal(testConverter);
             
             // Then
             assertThat(removed).isTrue();
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("THREAD")).isEmpty();
         }
 
@@ -244,7 +244,7 @@ class ConverterRegistryTest {
         @DisplayName("should return false when unregistering non-existent thread local converter")
         void shouldReturnFalseWhenUnregisteringNonExistentThreadLocalConverter() {
             // When
-            boolean removed = ConverterRegistry.unregisterThreadLocal(testConverter);
+            boolean removed = MaskMeConverterRegistry.unregisterThreadLocal(testConverter);
             
             // Then
             assertThat(removed).isFalse();
@@ -254,14 +254,14 @@ class ConverterRegistryTest {
         @DisplayName("should clear all thread local converters")
         void shouldClearAllThreadLocalConverters() {
             // Given
-            ConverterRegistry.registerThreadLocal(testConverter);
-            ConverterRegistry.registerThreadLocal(anotherTestConverter);
+            MaskMeConverterRegistry.registerThreadLocal(testConverter);
+            MaskMeConverterRegistry.registerThreadLocal(anotherTestConverter);
             
             // When
-            ConverterRegistry.clearThreadLocal();
+            MaskMeConverterRegistry.clearThreadLocal();
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("THREAD")).isEmpty();
         }
     }
@@ -274,11 +274,11 @@ class ConverterRegistryTest {
         @DisplayName("should start request scope")
         void shouldStartRequestScope() {
             // When
-            ConverterRegistry.startRequestScope("request-123");
+            MaskMeConverterRegistry.startRequestScope("request-123");
             
             // Then - should be able to register request scoped converters
-            ConverterRegistry.registerRequestScoped(testConverter);
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            MaskMeConverterRegistry.registerRequestScoped(testConverter);
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("REQUEST")).hasSize(1);
         }
 
@@ -286,14 +286,14 @@ class ConverterRegistryTest {
         @DisplayName("should clear previous converters when starting new request scope")
         void shouldClearPreviousConvertersWhenStartingNewRequestScope() {
             // Given
-            ConverterRegistry.startRequestScope("request-1");
-            ConverterRegistry.registerRequestScoped(testConverter);
+            MaskMeConverterRegistry.startRequestScope("request-1");
+            MaskMeConverterRegistry.registerRequestScoped(testConverter);
             
             // When
-            ConverterRegistry.startRequestScope("request-2");
+            MaskMeConverterRegistry.startRequestScope("request-2");
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("REQUEST")).isEmpty();
         }
 
@@ -301,14 +301,14 @@ class ConverterRegistryTest {
         @DisplayName("should end request scope")
         void shouldEndRequestScope() {
             // Given
-            ConverterRegistry.startRequestScope("request-123");
-            ConverterRegistry.registerRequestScoped(testConverter);
+            MaskMeConverterRegistry.startRequestScope("request-123");
+            MaskMeConverterRegistry.registerRequestScoped(testConverter);
             
             // When
-            ConverterRegistry.endRequestScope();
+            MaskMeConverterRegistry.endRequestScope();
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("REQUEST")).isEmpty();
         }
 
@@ -316,25 +316,25 @@ class ConverterRegistryTest {
         @DisplayName("should register converter in request scope")
         void shouldRegisterConverterInRequestScope() {
             // Given
-            ConverterRegistry.startRequestScope("request-123");
+            MaskMeConverterRegistry.startRequestScope("request-123");
             
             // When
-            ConverterRegistry.registerRequestScoped(testConverter);
+            MaskMeConverterRegistry.registerRequestScoped(testConverter);
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("REQUEST")).hasSize(1);
-            assertThat(converters.get("REQUEST").get(0)).contains("TestConverter");
+            assertThat(converters.get("REQUEST").get(0)).contains("TestMaskMeConverter");
         }
 
         @Test
         @DisplayName("should not register converter when no request scope is active")
         void shouldNotRegisterConverterWhenNoRequestScopeIsActive() {
             // When
-            ConverterRegistry.registerRequestScoped(testConverter);
+            MaskMeConverterRegistry.registerRequestScoped(testConverter);
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("REQUEST")).isEmpty();
         }
 
@@ -342,13 +342,13 @@ class ConverterRegistryTest {
         @DisplayName("should not register null converter in request scope")
         void shouldNotRegisterNullConverterInRequestScope() {
             // Given
-            ConverterRegistry.startRequestScope("request-123");
+            MaskMeConverterRegistry.startRequestScope("request-123");
             
             // When
-            ConverterRegistry.registerRequestScoped(null);
+            MaskMeConverterRegistry.registerRequestScoped(null);
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("REQUEST")).isEmpty();
         }
 
@@ -356,15 +356,15 @@ class ConverterRegistryTest {
         @DisplayName("should clear request scope converters")
         void shouldClearRequestScopeConverters() {
             // Given
-            ConverterRegistry.startRequestScope("request-123");
-            ConverterRegistry.registerRequestScoped(testConverter);
-            ConverterRegistry.registerRequestScoped(anotherTestConverter);
+            MaskMeConverterRegistry.startRequestScope("request-123");
+            MaskMeConverterRegistry.registerRequestScoped(testConverter);
+            MaskMeConverterRegistry.registerRequestScoped(anotherTestConverter);
             
             // When
-            ConverterRegistry.clearRequestScope();
+            MaskMeConverterRegistry.clearRequestScope();
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("REQUEST")).isEmpty();
         }
     }
@@ -380,12 +380,12 @@ class ConverterRegistryTest {
             String testId = "test-register-" + System.nanoTime();
             
             // When
-            ConverterRegistry.registerForTest(testId, testConverter);
+            MaskMeConverterRegistry.registerForTest(testId, testConverter);
             
             // Then
-            List<Converter> testConverters = ConverterRegistry.getTestConverters(testId);
-            assertThat(testConverters).hasSize(1);
-            assertThat(testConverters.get(0)).isEqualTo(testConverter);
+            List<MaskMeConverter> testMaskMeConverters = MaskMeConverterRegistry.getTestConverters(testId);
+            assertThat(testMaskMeConverters).hasSize(1);
+            assertThat(testMaskMeConverters.get(0)).isEqualTo(testConverter);
         }
 
         @Test
@@ -395,22 +395,22 @@ class ConverterRegistryTest {
             String testId = "test-null-" + System.nanoTime();
             
             // When
-            ConverterRegistry.registerForTest(testId, null);
+            MaskMeConverterRegistry.registerForTest(testId, null);
             
             // Then
-            List<Converter> testConverters = ConverterRegistry.getTestConverters(testId);
-            assertThat(testConverters).isEmpty();
+            List<MaskMeConverter> testMaskMeConverters = MaskMeConverterRegistry.getTestConverters(testId);
+            assertThat(testMaskMeConverters).isEmpty();
         }
 
         @Test
         @DisplayName("should not register converter for null test ID")
         void shouldNotRegisterConverterForNullTestId() {
             // When
-            ConverterRegistry.registerForTest(null, testConverter);
+            MaskMeConverterRegistry.registerForTest(null, testConverter);
             
             // Then - should handle null gracefully and return empty list
-            List<Converter> testConverters = ConverterRegistry.getTestConverters("some-test");
-            assertThat(testConverters).isEmpty();
+            List<MaskMeConverter> testMaskMeConverters = MaskMeConverterRegistry.getTestConverters("some-test");
+            assertThat(testMaskMeConverters).isEmpty();
         }
 
         @Test
@@ -420,12 +420,12 @@ class ConverterRegistryTest {
             String testId = "test-multiple-" + System.nanoTime();
             
             // When
-            ConverterRegistry.registerForTest(testId, testConverter);
-            ConverterRegistry.registerForTest(testId, anotherTestConverter);
+            MaskMeConverterRegistry.registerForTest(testId, testConverter);
+            MaskMeConverterRegistry.registerForTest(testId, anotherTestConverter);
             
             // Then
-            List<Converter> testConverters = ConverterRegistry.getTestConverters(testId);
-            assertThat(testConverters).hasSize(2);
+            List<MaskMeConverter> testMaskMeConverters = MaskMeConverterRegistry.getTestConverters(testId);
+            assertThat(testMaskMeConverters).hasSize(2);
         }
 
         @Test
@@ -436,17 +436,17 @@ class ConverterRegistryTest {
             String testId2 = "test-isolate-2-" + System.nanoTime();
             
             // When
-            ConverterRegistry.registerForTest(testId1, testConverter);
-            ConverterRegistry.registerForTest(testId2, anotherTestConverter);
+            MaskMeConverterRegistry.registerForTest(testId1, testConverter);
+            MaskMeConverterRegistry.registerForTest(testId2, anotherTestConverter);
             
             // Then
-            List<Converter> test1Converters = ConverterRegistry.getTestConverters(testId1);
-            List<Converter> test2Converters = ConverterRegistry.getTestConverters(testId2);
+            List<MaskMeConverter> test1MaskMeConverters = MaskMeConverterRegistry.getTestConverters(testId1);
+            List<MaskMeConverter> test2MaskMeConverters = MaskMeConverterRegistry.getTestConverters(testId2);
             
-            assertThat(test1Converters).hasSize(1);
-            assertThat(test2Converters).hasSize(1);
-            assertThat(test1Converters.get(0)).isEqualTo(testConverter);
-            assertThat(test2Converters.get(0)).isEqualTo(anotherTestConverter);
+            assertThat(test1MaskMeConverters).hasSize(1);
+            assertThat(test2MaskMeConverters).hasSize(1);
+            assertThat(test1MaskMeConverters.get(0)).isEqualTo(testConverter);
+            assertThat(test2MaskMeConverters.get(0)).isEqualTo(anotherTestConverter);
         }
 
         @Test
@@ -454,25 +454,25 @@ class ConverterRegistryTest {
         void shouldClearTestScope() {
             // Given
             String testId = "test-clear-" + System.nanoTime();
-            ConverterRegistry.registerForTest(testId, testConverter);
-            ConverterRegistry.registerForTest(testId, anotherTestConverter);
+            MaskMeConverterRegistry.registerForTest(testId, testConverter);
+            MaskMeConverterRegistry.registerForTest(testId, anotherTestConverter);
             
             // When
-            ConverterRegistry.clearTestScope(testId);
+            MaskMeConverterRegistry.clearTestScope(testId);
             
             // Then
-            List<Converter> testConverters = ConverterRegistry.getTestConverters(testId);
-            assertThat(testConverters).isEmpty();
+            List<MaskMeConverter> testMaskMeConverters = MaskMeConverterRegistry.getTestConverters(testId);
+            assertThat(testMaskMeConverters).isEmpty();
         }
 
         @Test
         @DisplayName("should return empty list for non-existent test")
         void shouldReturnEmptyListForNonExistentTest() {
             // When
-            List<Converter> testConverters = ConverterRegistry.getTestConverters("non-existent-" + System.nanoTime());
+            List<MaskMeConverter> testMaskMeConverters = MaskMeConverterRegistry.getTestConverters("non-existent-" + System.nanoTime());
             
             // Then
-            assertThat(testConverters).isEmpty();
+            assertThat(testMaskMeConverters).isEmpty();
         }
 
         @Test
@@ -480,13 +480,13 @@ class ConverterRegistryTest {
         void shouldActivateTestConverters() {
             // Given
             String testId = "test-activate-" + System.nanoTime();
-            ConverterRegistry.registerForTest(testId, testConverter);
+            MaskMeConverterRegistry.registerForTest(testId, testConverter);
             
             // When
-            ConverterRegistry.activateTestConverters(testId);
+            MaskMeConverterRegistry.activateTestConverters(testId);
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("THREAD")).hasSize(1);
         }
 
@@ -495,14 +495,14 @@ class ConverterRegistryTest {
         void shouldDeactivateTestConverters() {
             // Given
             String testId = "test-deactivate-" + System.nanoTime();
-            ConverterRegistry.registerForTest(testId, testConverter);
-            ConverterRegistry.activateTestConverters(testId);
+            MaskMeConverterRegistry.registerForTest(testId, testConverter);
+            MaskMeConverterRegistry.activateTestConverters(testId);
             
             // When
-            ConverterRegistry.deactivateTestConverters();
+            MaskMeConverterRegistry.deactivateTestConverters();
             
             // Then
-            Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> converters = MaskMeConverterRegistry.getRegisteredConvertersByScope();
             assertThat(converters.get("THREAD")).isEmpty();
         }
     }
@@ -519,7 +519,7 @@ class ConverterRegistryTest {
             Class<?> fieldType = String.class;
 
             // When
-            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
 
             // Then
             assertThat(result).isEqualTo("***");
@@ -533,7 +533,7 @@ class ConverterRegistryTest {
             Class<?> fieldType = Integer.class;
 
             // When
-            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
 
             // Then
             assertThat(result).isEqualTo(123);
@@ -547,7 +547,7 @@ class ConverterRegistryTest {
             Class<?> fieldType = LocalDate.class;
 
             // When
-            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
 
             // Then
             assertThat(result).isEqualTo(LocalDate.of(1900, 1, 1));
@@ -561,7 +561,7 @@ class ConverterRegistryTest {
             Class<?> fieldType = int.class;
 
             // When
-            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
 
             // Then
             assertThat(result).isEqualTo(0);
@@ -575,7 +575,7 @@ class ConverterRegistryTest {
             Class<?> fieldType = String.class;
 
             // When
-            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
 
             // Then
             assertThat(result).isEqualTo("****");
@@ -590,7 +590,7 @@ class ConverterRegistryTest {
             BigDecimal originalValue = new BigDecimal("123.45");
 
             // When
-            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, originalValue, new Object(), "amount");
+            Object result = MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, originalValue, new Object(), "amount");
 
             // Then
             assertThat(result).isEqualTo(new BigDecimal("0"));
@@ -604,7 +604,7 @@ class ConverterRegistryTest {
             Class<?> fieldType = CustomType.class;
 
             // When
-            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
 
             // Then
             assertThat(result).isNull();
@@ -619,7 +619,7 @@ class ConverterRegistryTest {
             String fieldName = "name";
 
             // When
-            Object result = ConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), fieldName);
+            Object result = MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), fieldName);
 
             // Then
             assertThat(result).isEqualTo("John");
@@ -629,14 +629,14 @@ class ConverterRegistryTest {
         @DisplayName("should use thread local converters with highest priority")
         void shouldUseThreadLocalConvertersWithHighestPriority() {
             // Given
-            TestConverter threadConverter = new TestConverter("THREAD_RESULT", 100);
-            TestConverter globalConverter = new TestConverter("GLOBAL_RESULT", 50);
+            TestMaskMeConverter threadConverter = new TestMaskMeConverter("THREAD_RESULT", 100);
+            TestMaskMeConverter globalConverter = new TestMaskMeConverter("GLOBAL_RESULT", 50);
             
-            ConverterRegistry.registerGlobal(globalConverter);
-            ConverterRegistry.registerThreadLocal(threadConverter);
+            MaskMeConverterRegistry.registerGlobal(globalConverter);
+            MaskMeConverterRegistry.registerThreadLocal(threadConverter);
 
             // When
-            Object result = ConverterRegistry.convertToFieldType("test", String.class, null, new Object(), "field");
+            Object result = MaskMeConverterRegistry.convertToFieldType("test", String.class, null, new Object(), "field");
 
             // Then
             assertThat(result).isEqualTo("THREAD_RESULT");
@@ -646,15 +646,15 @@ class ConverterRegistryTest {
         @DisplayName("should use request scoped converters over global")
         void shouldUseRequestScopedConvertersOverGlobal() {
             // Given
-            TestConverter requestConverter = new TestConverter("REQUEST_RESULT", 75);
-            TestConverter globalConverter = new TestConverter("GLOBAL_RESULT", 50);
+            TestMaskMeConverter requestConverter = new TestMaskMeConverter("REQUEST_RESULT", 75);
+            TestMaskMeConverter globalConverter = new TestMaskMeConverter("GLOBAL_RESULT", 50);
             
-            ConverterRegistry.registerGlobal(globalConverter);
-            ConverterRegistry.startRequestScope("test-request");
-            ConverterRegistry.registerRequestScoped(requestConverter);
+            MaskMeConverterRegistry.registerGlobal(globalConverter);
+            MaskMeConverterRegistry.startRequestScope("test-request");
+            MaskMeConverterRegistry.registerRequestScoped(requestConverter);
 
             // When
-            Object result = ConverterRegistry.convertToFieldType("test", String.class, null, new Object(), "field");
+            Object result = MaskMeConverterRegistry.convertToFieldType("test", String.class, null, new Object(), "field");
 
             // Then
             assertThat(result).isEqualTo("REQUEST_RESULT");
@@ -671,7 +671,7 @@ class ConverterRegistryTest {
             // Test with a type that forces fallback to getDefaultValue
             // We need to use reflection to test getDefaultValue directly
             try {
-                var method = ConverterRegistry.class.getDeclaredMethod("getDefaultValue", Class.class);
+                var method = MaskMeConverterRegistry.class.getDeclaredMethod("getDefaultValue", Class.class);
                 method.setAccessible(true);
                 
                 // Test all primitive types
@@ -710,14 +710,14 @@ class ConverterRegistryTest {
         void shouldReturnRegisteredConvertersByScope() {
             // Given
             String testId = "test-debug-" + System.nanoTime();
-            ConverterRegistry.registerGlobal(testConverter);
-            ConverterRegistry.registerThreadLocal(anotherTestConverter);
-            ConverterRegistry.startRequestScope("test-request");
-            ConverterRegistry.registerRequestScoped(testConverter);
-            ConverterRegistry.registerForTest(testId, anotherTestConverter);
+            MaskMeConverterRegistry.registerGlobal(testConverter);
+            MaskMeConverterRegistry.registerThreadLocal(anotherTestConverter);
+            MaskMeConverterRegistry.startRequestScope("test-request");
+            MaskMeConverterRegistry.registerRequestScoped(testConverter);
+            MaskMeConverterRegistry.registerForTest(testId, anotherTestConverter);
 
             // When
-            Map<String, List<String>> result = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> result = MaskMeConverterRegistry.getRegisteredConvertersByScope();
 
             // Then
             assertThat(result).containsKeys("GLOBAL", "THREAD", "REQUEST", "TESTS");
@@ -727,14 +727,14 @@ class ConverterRegistryTest {
             assertThat(result.get("TESTS")).hasSize(1);
             
             // Verify content format
-            assertThat(result.get("GLOBAL").get(0)).contains("TestConverter").contains("Priority:");
+            assertThat(result.get("GLOBAL").get(0)).contains("TestMaskMeConverter").contains("Priority:");
         }
 
         @Test
         @DisplayName("should return empty lists for scopes with no converters")
         void shouldReturnEmptyListsForScopesWithNoConverters() {
             // When
-            Map<String, List<String>> result = ConverterRegistry.getRegisteredConvertersByScope();
+            Map<String, List<String>> result = MaskMeConverterRegistry.getRegisteredConvertersByScope();
 
             // Then
             assertThat(result.get("GLOBAL")).isEmpty();
@@ -745,15 +745,15 @@ class ConverterRegistryTest {
     }
 
     // Test helper classes
-    private static class TestConverter implements Converter {
+    private static class TestMaskMeConverter implements MaskMeConverter {
         private final String result;
         private final int priority;
 
-        public TestConverter() {
+        public TestMaskMeConverter() {
             this("TEST_RESULT", 50);
         }
 
-        public TestConverter(String result, int priority) {
+        public TestMaskMeConverter(String result, int priority) {
             this.result = result;
             this.priority = priority;
         }

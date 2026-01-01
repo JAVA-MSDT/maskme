@@ -1,6 +1,5 @@
 package com.javamsdt.maskme.implementation.condition;
 
-import com.javamsdt.maskme.api.condition.MaskCondition;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -9,21 +8,22 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Comprehensive test suite for MaskOnInput condition class.
+ * Comprehensive test suite for MaskMeOnInput condition class.
  * Tests input comparison logic, runtime configuration scenarios,
  * and edge cases for conditional masking behavior.
  * 
  * @author Ahmed Samy
  * @since 1.0.0
  */
-@DisplayName("MaskOnInput Tests")
+@DisplayName("MaskMeOnInput Tests")
 class MaskOnInputTest {
 
-    private MaskOnInput condition;
+    private static final String EXPECTED_INPUT = "maskMe";
+    private MaskMeOnInput condition;
 
     @BeforeEach
     void setUp() {
-        condition = new MaskOnInput();
+        condition = new MaskMeOnInput();
     }
 
     @Nested
@@ -34,11 +34,8 @@ class MaskOnInputTest {
         @DisplayName("Should set input value from String correctly")
         void shouldSetInputValueFromStringCorrectly() {
             // Given
-            String input = "testInput";
-
             // When
-            condition.setInput(input);
-            condition.setExpectedInput("testInput");
+            condition.setInput(EXPECTED_INPUT);
 
             // Then - Verify by testing shouldMask behavior
             assertThat(condition.shouldMask("anyValue", new Object())).isTrue();
@@ -52,7 +49,6 @@ class MaskOnInputTest {
 
             // When
             condition.setInput(input);
-            condition.setExpectedInput("test");
 
             // Then - Should not throw exception and shouldMask should return false
             assertThat(condition.shouldMask("anyValue", new Object())).isFalse();
@@ -66,7 +62,6 @@ class MaskOnInputTest {
 
             // When
             condition.setInput(input);
-            condition.setExpectedInput("test");
 
             // Then - Should ignore non-string input
             assertThat(condition.shouldMask("anyValue", new Object())).isFalse();
@@ -80,24 +75,9 @@ class MaskOnInputTest {
 
             // When
             condition.setInput(input);
-            condition.setExpectedInput("");
 
             // Then - Should handle empty strings
-            assertThat(condition.shouldMask("anyValue", new Object())).isTrue();
-        }
-
-        @Test
-        @DisplayName("Should set expected input correctly")
-        void shouldSetExpectedInputCorrectly() {
-            // Given
-            String expectedInput = "expectedValue";
-
-            // When
-            condition.setExpectedInput(expectedInput);
-            condition.setInput("expectedValue");
-
-            // Then - Should match when both are set correctly
-            assertThat(condition.shouldMask("anyValue", new Object())).isTrue();
+            assertThat(condition.shouldMask("anyValue", new Object())).isFalse();
         }
     }
 
@@ -109,8 +89,7 @@ class MaskOnInputTest {
         @DisplayName("Should return true when inputs match case-sensitively")
         void shouldReturnTrueWhenInputsMatchCaseSensitively() {
             // Given
-            condition.setInput("MASK");
-            condition.setExpectedInput("MASK");
+            condition.setInput(EXPECTED_INPUT);
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
@@ -123,8 +102,7 @@ class MaskOnInputTest {
         @DisplayName("Should return true when inputs match case-insensitively")
         void shouldReturnTrueWhenInputsMatchCaseInsensitively() {
             // Given
-            condition.setInput("mask");
-            condition.setExpectedInput("MASK");
+            condition.setInput("MaskME");
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
@@ -138,7 +116,6 @@ class MaskOnInputTest {
         void shouldReturnFalseWhenInputsDoNotMatch() {
             // Given
             condition.setInput("MASK");
-            condition.setExpectedInput("NOMASK");
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
@@ -152,7 +129,6 @@ class MaskOnInputTest {
         void shouldReturnFalseWhenInputIsNull() {
             // Given
             condition.setInput(null);
-            condition.setExpectedInput("MASK");
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
@@ -166,7 +142,6 @@ class MaskOnInputTest {
         void shouldReturnFalseWhenExpectedInputIsNull() {
             // Given
             condition.setInput("MASK");
-            condition.setExpectedInput(null);
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
@@ -179,8 +154,7 @@ class MaskOnInputTest {
         @DisplayName("Should ignore field value and containing object parameters")
         void shouldIgnoreFieldValueAndContainingObjectParameters() {
             // Given
-            condition.setInput("MATCH");
-            condition.setExpectedInput("MATCH");
+            condition.setInput(EXPECTED_INPUT);
 
             // When
             boolean result1 = condition.shouldMask(null, null);
@@ -203,27 +177,12 @@ class MaskOnInputTest {
         void shouldHandleEmptyStringInputs() {
             // Given
             condition.setInput("");
-            condition.setExpectedInput("");
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
 
             // Then
-            assertThat(result).isTrue(); // Empty strings should match
-        }
-
-        @Test
-        @DisplayName("Should handle whitespace-only inputs")
-        void shouldHandleWhitespaceOnlyInputs() {
-            // Given
-            condition.setInput("   ");
-            condition.setExpectedInput("   ");
-
-            // When
-            boolean result = condition.shouldMask("fieldValue", new TestObject());
-
-            // Then
-            assertThat(result).isTrue(); // Whitespace strings should match
+            assertThat(result).isFalse();
         }
 
         @Test
@@ -232,13 +191,12 @@ class MaskOnInputTest {
             // Given
             String specialInput = "!@#$%^&*()_+-=[]{}|;':\",./<>?";
             condition.setInput(specialInput);
-            condition.setExpectedInput(specialInput);
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
 
             // Then
-            assertThat(result).isTrue();
+            assertThat(result).isFalse();
         }
 
         @Test
@@ -247,27 +205,12 @@ class MaskOnInputTest {
             // Given
             String unicodeInput = "测试输入αβγδε🚀🎉";
             condition.setInput(unicodeInput);
-            condition.setExpectedInput(unicodeInput);
 
             // When
             boolean result = condition.shouldMask("fieldValue", new TestObject());
 
             // Then
-            assertThat(result).isTrue();
-        }
-
-        @Test
-        @DisplayName("Should handle case insensitive matching with mixed case")
-        void shouldHandleCaseInsensitiveMatchingWithMixedCase() {
-            // Given
-            condition.setInput("MiXeD cAsE");
-            condition.setExpectedInput("mixed CASE");
-
-            // When
-            boolean result = condition.shouldMask("fieldValue", new TestObject());
-
-            // Then
-            assertThat(result).isTrue();
+            assertThat(result).isFalse();
         }
 
         @Test
@@ -275,7 +218,6 @@ class MaskOnInputTest {
         void shouldHandleObjectInputTypesGracefully() {
             // Given - Various object types
             condition.setInput(new TestObject());
-            condition.setExpectedInput("test");
 
             // When
             boolean result1 = condition.shouldMask("fieldValue", new TestObject());
@@ -287,19 +229,6 @@ class MaskOnInputTest {
             // Then - Should return false for non-string inputs
             assertThat(result1).isFalse();
             assertThat(result2).isFalse();
-        }
-    }
-
-    @Nested
-    @DisplayName("Constants Tests")
-    class ConstantsTests {
-
-        @Test
-        @DisplayName("Should have correct constant values")
-        void shouldHaveCorrectConstantValues() {
-            // Then
-            assertThat(MaskOnInput.MASK_ON_INPUT_ONE_KEY).isEqualTo("inputOne");
-            assertThat(MaskOnInput.MASK_ON_INPUT_ONE_CONFIRMATION_KEY).isEqualTo("inputOneConfirmation");
         }
     }
 

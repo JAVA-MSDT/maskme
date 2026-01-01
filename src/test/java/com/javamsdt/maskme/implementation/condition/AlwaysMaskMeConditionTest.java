@@ -13,21 +13,21 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Comprehensive test suite for AlwaysMaskCondition class.
+ * Comprehensive test suite for AlwaysMaskMeCondition class.
  * Tests unconditional masking behavior across various scenarios
  * and data types to ensure consistent security behavior.
  * 
  * @author Ahmed Samy
  * @since 1.0.0
  */
-@DisplayName("AlwaysMaskCondition Tests")
+@DisplayName("AlwaysMaskMeCondition Tests")
 class AlwaysMaskMeConditionTest {
 
-    private AlwaysMaskCondition condition;
+    private AlwaysMaskMeCondition condition;
 
     @BeforeEach
     void setUp() {
-        condition = new AlwaysMaskCondition();
+        condition = new AlwaysMaskMeCondition();
     }
 
     @Nested

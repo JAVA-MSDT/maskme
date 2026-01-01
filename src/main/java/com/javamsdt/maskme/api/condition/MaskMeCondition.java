@@ -25,7 +25,7 @@ package com.javamsdt.maskme.api.condition;
  * <p>Example implementation:
  * <pre>{@code
  * @Component
- * public class RoleBasedCondition implements MaskCondition {
+ * public class RoleBasedCondition implements MaskMeCondition {
  *     @Autowired
  *     private SecurityService securityService;
  *     
@@ -46,7 +46,7 @@ package com.javamsdt.maskme.api.condition;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public interface MaskCondition {
+public interface MaskMeCondition {
     
     /**
      * Determines whether the field should be masked based on the current context.

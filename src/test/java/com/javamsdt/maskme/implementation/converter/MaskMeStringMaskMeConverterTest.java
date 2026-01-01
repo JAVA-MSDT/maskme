@@ -9,21 +9,21 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Comprehensive test suite for MaskMeStringConverter class.
+ * Comprehensive test suite for MaskMeStringMaskMeConverter class.
  * Tests string conversion, placeholder replacement, null handling,
  * and edge cases following best practices.
  * 
  * @author Ahmed Samy
  * @since 1.0.0
  */
-@DisplayName("MaskMeStringConverter Tests")
-class MaskMeStringConverterTest {
+@DisplayName("MaskMeStringMaskMeConverter Tests")
+class MaskMeStringMaskMeConverterTest {
 
-    private MaskMeStringConverter converter;
+    private MaskMeStringMaskMeConverter converter;
 
     @BeforeEach
     void setUp() {
-        converter = new MaskMeStringConverter();
+        converter = new MaskMeStringMaskMeConverter();
     }
 
     @Nested
@@ -306,7 +306,7 @@ class MaskMeStringConverterTest {
 
                 // Then
                 assertThat(result).isNotNull();
-                // Result depends on FieldAccessUtil implementation
+                // Result depends on MaskMeFieldAccessUtil implementation
             }
         }
 

@@ -42,55 +42,55 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * <p><b>Example:</b>
  * <pre>{@code
  * // Register global converter (affects all threads)
- * ConverterRegistry.registerGlobal(new CustomEmailConverter());
+ * MaskMeConverterRegistry.registerGlobal(new CustomEmailConverter());
  *
  * // Register thread-local converter (affects only current thread)
- * ConverterRegistry.registerThreadLocal(new TestConverter());
+ * MaskMeConverterRegistry.registerThreadLocal(new TestConverter());
  *
  * // Register request-scoped converter (web applications)
- * ConverterRegistry.registerRequestScoped(new UserSpecificConverter());
+ * MaskMeConverterRegistry.registerRequestScoped(new UserSpecificConverter());
  *
  * // Safe cleanup - only affects specified scope
- * ConverterRegistry.clearThreadLocal();  // Safe
- * ConverterRegistry.clearRequestScope(); // Safe
+ * MaskMeConverterRegistry.clearThreadLocal();  // Safe
+ * MaskMeConverterRegistry.clearRequestScope(); // Safe
  * }</pre>
  *
- * @see Converter
+ * @see MaskMeConverter
  * @see MaskMeProcessor
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class ConverterRegistry {
+public class MaskMeConverterRegistry {
 
-    private ConverterRegistry() {
-        throw new MaskMeException("ConverterRegistry is not to be initialized");
+    private MaskMeConverterRegistry() {
+        throw new MaskMeException("MaskMeConverterRegistry is not to be initialized");
     }
 
     // ==================== SCOPED STORAGE ====================
 
     // Global converters - application-wide
-    private static final List<Converter> GLOBAL_CONVERTERS = new CopyOnWriteArrayList<>();
+    private static final List<MaskMeConverter> GLOBAL_MASK_ME_CONVERTERS = new CopyOnWriteArrayList<>();
 
     // Thread-local converters - isolated per thread
-    private static final ThreadLocal<List<Converter>> THREAD_CONVERTERS =
+    private static final ThreadLocal<List<MaskMeConverter>> THREAD_CONVERTERS =
             ThreadLocal.withInitial(CopyOnWriteArrayList::new);
 
     // Request-scoped converters (for web applications)
-    private static final ThreadLocal<List<Converter>> REQUEST_CONVERTERS =
+    private static final ThreadLocal<List<MaskMeConverter>> REQUEST_CONVERTERS =
             ThreadLocal.withInitial(CopyOnWriteArrayList::new);
 
     // Test-scoped converters (by test ID)
-    private static final Map<String, List<Converter>> TEST_CONVERTERS =
+    private static final Map<String, List<MaskMeConverter>> TEST_CONVERTERS =
             new ConcurrentHashMap<>();
 
     // Default converters (built-in, the lowest priority)
-    private static final List<Converter> DEFAULT_CONVERTERS = List.of(
-            new MaskMeStringConverter(),
-            new MaskMePrimitiveConverter(),
-            new MaskMeNumberConverter(),
-            new MaskMeDateTimeConverter(),
-            new MaskMeSpecialTypeConverter(),
-            new MaskMeFallbackConverter()
+    private static final List<MaskMeConverter> DEFAULT_MASK_ME_CONVERTERS = List.of(
+            new MaskMeStringMaskMeConverter(),
+            new MaskMePrimitiveMaskMeConverter(),
+            new MaskMeNumberMaskMeConverter(),
+            new MaskMeDateTimeMaskMeConverter(),
+            new MaskMeSpecialTypeMaskMeConverter(),
+            new MaskMeFallbackMaskMeConverter()
     );
 
     // Current request scope identifier (for web apps)
@@ -99,7 +99,7 @@ public class ConverterRegistry {
     // ==================== GLOBAL SCOPE METHODS ====================
 
     /**
-     * Registers a converter in the global scope (affects entire application).
+     * Registers a maskMeConverter in the global scope (affects entire application).
      * Use for application-wide converters that should be available to all threads.
      *
      * <p><b>Use Cases:</b>
@@ -109,22 +109,22 @@ public class ConverterRegistry {
      *   <li>Converters needed by all users/tenants</li>
      * </ul>
      *
-     * @param converter the converter to register globally
+     * @param maskMeConverter the maskMeConverter to register globally
      */
-    public static void registerGlobal(Converter converter) {
-        if (converter != null) {
-            GLOBAL_CONVERTERS.add(converter);
+    public static void registerGlobal(MaskMeConverter maskMeConverter) {
+        if (maskMeConverter != null) {
+            GLOBAL_MASK_ME_CONVERTERS.add(maskMeConverter);
         }
     }
 
     /**
-     * Removes a converter from the global scope.
+     * Removes a maskMeConverter from the global scope.
      *
-     * @param converter the converter to remove
-     * @return true if the converter was found and removed
+     * @param maskMeConverter the maskMeConverter to remove
+     * @return true if the maskMeConverter was found and removed
      */
-    public static boolean unregisterGlobal(Converter converter) {
-        return GLOBAL_CONVERTERS.remove(converter);
+    public static boolean unregisterGlobal(MaskMeConverter maskMeConverter) {
+        return GLOBAL_MASK_ME_CONVERTERS.remove(maskMeConverter);
     }
 
     /**
@@ -132,14 +132,14 @@ public class ConverterRegistry {
      * Use only during application shutdown or reinitialization.
      */
     public static void clearGlobal() {
-        GLOBAL_CONVERTERS.clear();
+        GLOBAL_MASK_ME_CONVERTERS.clear();
     }
 
     // ==================== THREAD SCOPE METHODS ====================
 
     /**
-     * Registers a converter in the current thread's scope.
-     * The converter will only affect the current thread and its children.
+     * Registers a maskMeConverter in the current thread's scope.
+     * The maskMeConverter will only affect the current thread and its children.
      *
      * <p><b>Use Cases:</b>
      * <ul>
@@ -148,22 +148,22 @@ public class ConverterRegistry {
      *   <li>Thread-isolated processing</li>
      * </ul>
      *
-     * @param converter the converter to register for the current thread
+     * @param maskMeConverter the maskMeConverter to register for the current thread
      */
-    public static void registerThreadLocal(Converter converter) {
-        if (converter != null) {
-            THREAD_CONVERTERS.get().add(converter);
+    public static void registerThreadLocal(MaskMeConverter maskMeConverter) {
+        if (maskMeConverter != null) {
+            THREAD_CONVERTERS.get().add(maskMeConverter);
         }
     }
 
     /**
-     * Removes a converter from the current thread's scope.
+     * Removes a maskMeConverter from the current thread's scope.
      *
-     * @param converter the converter to remove
-     * @return true if the converter was found and removed
+     * @param maskMeConverter the maskMeConverter to remove
+     * @return true if the maskMeConverter was found and removed
      */
-    public static boolean unregisterThreadLocal(Converter converter) {
-        return THREAD_CONVERTERS.get().remove(converter);
+    public static boolean unregisterThreadLocal(MaskMeConverter maskMeConverter) {
+        return THREAD_CONVERTERS.get().remove(maskMeConverter);
     }
 
     /**
@@ -197,8 +197,8 @@ public class ConverterRegistry {
     }
 
     /**
-     * Registers a converter in the current request scope.
-     * The converter will only affect processing within the current request.
+     * Registers a maskMeConverter in the current request scope.
+     * The maskMeConverter will only affect processing within the current request.
      *
      * <p><b>Use Cases:</b>
      * <ul>
@@ -207,11 +207,11 @@ public class ConverterRegistry {
      *   <li>Temporary converters for a single API call</li>
      * </ul>
      *
-     * @param converter the converter to register for the current request
+     * @param maskMeConverter the maskMeConverter to register for the current request
      */
-    public static void registerRequestScoped(Converter converter) {
-        if (converter != null && CURRENT_REQUEST_ID.get() != null) {
-            REQUEST_CONVERTERS.get().add(converter);
+    public static void registerRequestScoped(MaskMeConverter maskMeConverter) {
+        if (maskMeConverter != null && CURRENT_REQUEST_ID.get() != null) {
+            REQUEST_CONVERTERS.get().add(maskMeConverter);
         }
     }
 
@@ -225,17 +225,17 @@ public class ConverterRegistry {
     // ==================== TEST SCOPE METHODS ====================
 
     /**
-     * Registers a converter for a specific test scope.
+     * Registers a maskMeConverter for a specific test scope.
      * Ideal for JUnit tests where each test needs isolated converters.
      *
      * @param testId unique test identifier (e.g., test class and method name)
-     * @param converter the converter to register
+     * @param maskMeConverter the maskMeConverter to register
      */
-    public static void registerForTest(String testId, Converter converter) {
-        if (converter != null && testId != null) {
+    public static void registerForTest(String testId, MaskMeConverter maskMeConverter) {
+        if (maskMeConverter != null && testId != null) {
             TEST_CONVERTERS
                     .computeIfAbsent(testId, k -> new CopyOnWriteArrayList<>())
-                    .add(converter);
+                    .add(maskMeConverter);
         }
     }
 
@@ -252,7 +252,7 @@ public class ConverterRegistry {
      * Gets converters for a specific test scope.
      * Used by test runners to activate test-specific converters.
      */
-    public static List<Converter> getTestConverters(String testId) {
+    public static List<MaskMeConverter> getTestConverters(String testId) {
         return TEST_CONVERTERS.getOrDefault(testId, List.of());
     }
 
@@ -278,11 +278,11 @@ public class ConverterRegistry {
                                             Object originalValue, Object containingObject,
                                             String fieldName) {
 
-        for (Converter converter : getAllActiveConverters()) {
-            if (converter.canConvert(fieldType)) {
-                Object result = converter.convert(maskValue, fieldType, originalValue,
+        for (MaskMeConverter maskMeConverter : getAllActiveConverters()) {
+            if (maskMeConverter.canConvert(fieldType)) {
+                Object result = maskMeConverter.convert(maskValue, fieldType, originalValue,
                         containingObject, fieldName);
-                if (result != null || !shouldTryNextConverter(converter)) {
+                if (result != null || !shouldTryNextConverter(maskMeConverter)) {
                     return result;
                 }
             }
@@ -299,25 +299,25 @@ public class ConverterRegistry {
      * 3. Global converters
      * 4. Default converters (the lowest priority), unless nothing is registered.
      */
-    private static List<Converter> getAllActiveConverters() {
-        List<Converter> allConverters = new ArrayList<>();
+    private static List<MaskMeConverter> getAllActiveConverters() {
+        List<MaskMeConverter> allMaskMeConverters = new ArrayList<>();
 
         // 1. Thread-local (the highest priority)
-        allConverters.addAll(THREAD_CONVERTERS.get());
+        allMaskMeConverters.addAll(THREAD_CONVERTERS.get());
 
         // 2. Request-scoped
-        allConverters.addAll(REQUEST_CONVERTERS.get());
+        allMaskMeConverters.addAll(REQUEST_CONVERTERS.get());
 
         // 3. Global
-        allConverters.addAll(GLOBAL_CONVERTERS);
+        allMaskMeConverters.addAll(GLOBAL_MASK_ME_CONVERTERS);
 
         // 4. Default (the lowest priority)
-        allConverters.addAll(DEFAULT_CONVERTERS);
+        allMaskMeConverters.addAll(DEFAULT_MASK_ME_CONVERTERS);
 
         // Sort by priority within each scope
-        allConverters.sort((c1, c2) -> Integer.compare(c2.getPriority(), c1.getPriority()));
+        allMaskMeConverters.sort((c1, c2) -> Integer.compare(c2.getPriority(), c1.getPriority()));
 
-        return allConverters;
+        return allMaskMeConverters;
     }
 
     /**
@@ -325,8 +325,8 @@ public class ConverterRegistry {
      * This is called by test runners to activate test converters.
      */
     public static void activateTestConverters(String testId) {
-        List<Converter> testConverters = getTestConverters(testId);
-        THREAD_CONVERTERS.get().addAll(testConverters);
+        List<MaskMeConverter> testMaskMeConverters = getTestConverters(testId);
+        THREAD_CONVERTERS.get().addAll(testMaskMeConverters);
     }
 
     /**
@@ -338,8 +338,8 @@ public class ConverterRegistry {
         clearThreadLocal();
     }
 
-    private static boolean shouldTryNextConverter(Converter converter) {
-        return !(converter instanceof MaskMeFallbackConverter);
+    private static boolean shouldTryNextConverter(MaskMeConverter maskMeConverter) {
+        return !(maskMeConverter instanceof MaskMeFallbackMaskMeConverter);
     }
 
     private static Object getDefaultValue(Class<?> type) {
@@ -366,7 +366,7 @@ public class ConverterRegistry {
         Map<String, List<String>> result = new LinkedHashMap<>();
 
         // Global converters
-        result.put("GLOBAL", GLOBAL_CONVERTERS.stream()
+        result.put("GLOBAL", GLOBAL_MASK_ME_CONVERTERS.stream()
                 .map(c -> c.getClass().getSimpleName() + " (Priority: " + c.getPriority() + ")")
                 .toList());
 

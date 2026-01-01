@@ -10,10 +10,10 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DisplayName("MaskMeSpecialTypeConverter")
-class MaskMeSpecialTypeConverterTest {
+@DisplayName("MaskMeSpecialTypeMaskMeConverter")
+class MaskMeSpecialTypeMaskMeConverterTest {
 
-    private final MaskMeSpecialTypeConverter converter = new MaskMeSpecialTypeConverter();
+    private final MaskMeSpecialTypeMaskMeConverter converter = new MaskMeSpecialTypeMaskMeConverter();
 
     @Nested
     @DisplayName("canConvert method")

@@ -6,10 +6,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("MaskMeFallbackConverter Tests")
-class MaskMeFallbackConverterTest {
+@DisplayName("MaskMeFallbackMaskMeConverter Tests")
+class MaskMeFallbackMaskMeConverterTest {
 
-    private final MaskMeFallbackConverter converter = new MaskMeFallbackConverter();
+    private final MaskMeFallbackMaskMeConverter converter = new MaskMeFallbackMaskMeConverter();
 
     @Nested
     @DisplayName("canConvert method")

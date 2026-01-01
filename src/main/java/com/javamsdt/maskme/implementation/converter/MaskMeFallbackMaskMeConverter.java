@@ -6,7 +6,7 @@
  */
 package com.javamsdt.maskme.implementation.converter;
 
-import com.javamsdt.maskme.api.converter.Converter;
+import com.javamsdt.maskme.api.converter.MaskMeConverter;
 
 import java.lang.reflect.InvocationTargetException;
 
@@ -33,7 +33,7 @@ import java.lang.reflect.InvocationTargetException;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskMeFallbackConverter implements Converter {
+public class MaskMeFallbackMaskMeConverter implements MaskMeConverter {
     
     @Override
     public boolean canConvert(Class<?> type) {

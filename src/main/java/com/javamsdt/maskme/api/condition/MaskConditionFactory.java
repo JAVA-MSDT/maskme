@@ -10,7 +10,7 @@ package com.javamsdt.maskme.api.condition;
 import com.javamsdt.maskme.api.exception.MaskMeException;
 
 /**
- * Factory for creating MaskCondition instances with optional framework support.
+ * Factory for creating MaskMeCondition instances with optional framework support.
  * Supports dependency injection for a single framework while maintaining
  * pure Java fallback for standalone applications.
  *
@@ -24,7 +24,7 @@ import com.javamsdt.maskme.api.exception.MaskMeException;
 public class MaskConditionFactory {
 
     // Single framework provider (null for pure Java)
-    private static volatile FrameworkProvider frameworkProvider = null;
+    private static volatile MaskMeFrameworkProvider maskMeFrameworkProvider = null;
 
     private MaskConditionFactory() {
         throw new MaskMeException("MaskConditionFactory is not to be initialized");
@@ -36,8 +36,8 @@ public class MaskConditionFactory {
      *
      * @param provider your framework's provider implementation
      */
-    public static void setFrameworkProvider(FrameworkProvider provider) {
-        frameworkProvider = provider;
+    public static void setFrameworkProvider(MaskMeFrameworkProvider provider) {
+        maskMeFrameworkProvider = provider;
     }
 
     /**
@@ -45,7 +45,7 @@ public class MaskConditionFactory {
      * Useful for testing or framework switching scenarios.
      */
     public static void clearFrameworkProvider() {
-        frameworkProvider = null;
+        maskMeFrameworkProvider = null;
     }
 
 
@@ -53,12 +53,12 @@ public class MaskConditionFactory {
      * Gets the current framework provider name (or "Pure-Java").
      */
     public static String getCurrentProvider() {
-        return frameworkProvider != null ?
-                frameworkProvider.getClass().getSimpleName() : "Pure-Java";
+        return maskMeFrameworkProvider != null ?
+                maskMeFrameworkProvider.getClass().getSimpleName() : "Pure-Java";
     }
 
     /**
-     * Creates a MaskCondition instance using framework context or reflection.
+     * Creates a MaskMeCondition instance using framework context or reflection.
      * Prioritizes framework-managed beans for dependency injection support,
      * with automatic fallback to direct instantiation.
      * 
@@ -67,16 +67,16 @@ public class MaskConditionFactory {
      * 2. Fall back to reflection-based constructor invocation
      * 3. Throw MaskMeException if both approaches fail
      * 
-     * @param <T> the specific MaskCondition type
+     * @param <T> the specific MaskMeCondition type
      * @param conditionClass the condition class to instantiate
      * @return new condition instance
      * @throws MaskMeException if the condition cannot be created
      */
-    public static <T extends MaskCondition> T createCondition(Class<T> conditionClass) {
+    public static <T extends MaskMeCondition> T createCondition(Class<T> conditionClass) {
         // Try framework context first
-        if (frameworkProvider != null) {
+        if (maskMeFrameworkProvider != null) {
             try {
-                T instance = frameworkProvider.getInstance(conditionClass);
+                T instance = maskMeFrameworkProvider.getInstance(conditionClass);
                 if (instance != null) {
                     return instance;
                 }
@@ -89,7 +89,7 @@ public class MaskConditionFactory {
         return getConditionUsingReflection(conditionClass);
     }
 
-    private static <T extends MaskCondition> T getConditionUsingReflection(Class<T> conditionClass) {
+    private static <T extends MaskMeCondition> T getConditionUsingReflection(Class<T> conditionClass) {
         // Reflection fallback for non-Spring contexts or non-managed beans
         try {
             return conditionClass.getDeclaredConstructor().newInstance();

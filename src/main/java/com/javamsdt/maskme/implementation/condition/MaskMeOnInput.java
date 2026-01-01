@@ -6,9 +6,7 @@
  */
 package com.javamsdt.maskme.implementation.condition;
 
-import com.javamsdt.maskme.api.condition.MaskCondition;
-
-import java.util.Map;
+import com.javamsdt.maskme.api.condition.MaskMeCondition;
 
 /**
  * Conditional mask implementation that compares runtime input values to determine masking behavior.
@@ -32,33 +30,21 @@ import java.util.Map;
  * <p>Example usage:
  * <pre>{@code
  * // In controller:
- * processor.setConditionInput(MaskOnInput.class, "ADMIN");
+ * processor.setConditionInput(MaskMeOnInput.class, "ADMIN");
  * condition.setExpectedInput("ADMIN");
  * 
  * // In DTO:
- * @MaskMe(conditions = {MaskOnInput.class}, maskValue = "[CLASSIFIED]")
+ * @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "[CLASSIFIED]")
  * String sensitiveData;
  * }</pre>
  * 
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskOnInput implements MaskCondition {
+public class MaskMeOnInput implements MaskMeCondition {
 
-    /**
-     * Key for the primary input value in the input map.
-     * Use this constant when setting the actual runtime input value.
-     */
-    public static final String MASK_ON_INPUT_ONE_KEY = "inputOne";
-    
-    /**
-     * Key for the confirmation input value in the input map.
-     * Use this constant when setting the expected value for comparison.
-     */
-    public static final String MASK_ON_INPUT_ONE_CONFIRMATION_KEY = "inputOneConfirmation";
-    
     private String input;
-    private String expectedInput;
+    private static final String EXPECTED_INPUT = "maskMe";
 
     /**
      * Determines whether masking should occur by comparing input values.
@@ -76,7 +62,7 @@ public class MaskOnInput implements MaskCondition {
      */
     @Override
     public boolean shouldMask(Object fieldValue, Object containingObject) {
-        return input != null && input.equalsIgnoreCase(expectedInput);
+        return input != null && input.equalsIgnoreCase(EXPECTED_INPUT);
     }
 
     /**
@@ -96,15 +82,5 @@ public class MaskOnInput implements MaskCondition {
         if (input instanceof String) {
             this.input = (String) input;
         }
-    }
-
-    /**
-     * Sets the expected input value for comparison.
-     * This method allows setting the confirmation value separately.
-     * 
-     * @param expectedInput the expected value for comparison
-     */
-    public void setExpectedInput(String expectedInput) {
-        this.expectedInput = expectedInput;
     }
 }

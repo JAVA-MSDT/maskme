@@ -321,7 +321,7 @@ public record FinancialDto(
 
 ## Custom Converter
 ### 📋 Overview
-The Masking Library provides a flexible converter system that allows you to **override or extend** default type conversion behavior. You can create custom converters for specific field types or field names, giving you full control over how masked values are generated.
+The Masking Library provides a flexible maskMeConverter system that allows you to **override or extend** default type conversion behavior. You can create custom converters for specific field types or field names, giving you full control over how masked values are generated.
 
 ### 🎯 Why Use Custom Converters?
 - **Override default behavior** for specific field types
@@ -545,7 +545,7 @@ public record UserDto(String email) {
 
 ### 4. Type Conversion
 
-The library uses a modular converter system that automatically converts mask values to appropriate types:
+The library uses a modular maskMeConverter system that automatically converts mask values to appropriate types:
 
 | Field Type     | Mask Value      | Result                     | Converter Used       |
 |----------------|-----------------|----------------------------|----------------------|
@@ -669,7 +669,7 @@ public class UserControllerTest {
 ### Performance Optimizations
 
 - **Switch Expressions**: Modern Java syntax for efficient type matching
-- **Chain of Responsibility**: Early exit when converter found
+- **Chain of Responsibility**: Early exit when maskMeConverter found
 - **ThreadLocal Management**: Proper cleanup prevents memory leaks
 - **Spring Bean Caching**: Reuses managed instances when available
 
@@ -678,7 +678,7 @@ public class UserControllerTest {
 1. **Use Spring Components**: Prefer `@Component` conditions for dependency injection
 2. **Clear Inputs**: Always use try-finally blocks to clear ThreadLocal inputs
 3. **Blank Mask Values**: Use empty strings to trigger original value manipulation
-4. **Type Safety**: Leverage the converter system for automatic type conversion
+4. **Type Safety**: Leverage the maskMeConverter system for automatic type conversion
 
 ```java
 // ✅ Good - Spring managed with proper cleanup
@@ -721,7 +721,7 @@ public List<UserDto> getUsers(@RequestHeader("MaskMe-Input") String input) {
 - ✨ Record and class support
 - ✨ ThreadLocal condition inputs
 - ✨ **Spring Integration**: Full ApplicationContext support
-- ✨ **Modular Converters**: Specialized converter architecture
+- ✨ **Modular Converters**: Specialized maskMeConverter architecture
 - ✨ **Original Value Manipulation**: Transform values when mask is blank
 - ✨ **Switch Expressions**: Modern Java syntax
 - ✨ **Enhanced Type Support**: Comprehensive type conversion

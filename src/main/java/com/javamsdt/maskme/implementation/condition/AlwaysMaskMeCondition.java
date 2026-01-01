@@ -7,7 +7,7 @@
 package com.javamsdt.maskme.implementation.condition;
 
 
-import com.javamsdt.maskme.api.condition.MaskCondition;
+import com.javamsdt.maskme.api.condition.MaskMeCondition;
 
 /**
  * Simple mask condition that always returns true for masking evaluation.
@@ -24,10 +24,10 @@ import com.javamsdt.maskme.api.condition.MaskCondition;
  * <p>Example usage:
  * <pre>{@code
  * public record UserDto(
- *     @MaskMe(conditions = {AlwaysMaskCondition.class}, maskValue = "***")
+ *     @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "***")
  *     String password,
  *     
- *     @MaskMe(conditions = {AlwaysMaskCondition.class})
+ *     @MaskMe(conditions = {AlwaysMaskMeCondition.class})
  *     String ssn
  * ) {}
  * }</pre>
@@ -35,7 +35,7 @@ import com.javamsdt.maskme.api.condition.MaskCondition;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class AlwaysMaskCondition implements MaskCondition {
+public class AlwaysMaskMeCondition implements MaskMeCondition {
     
     /**
      * Always returns true to indicate that masking should occur.
@@ -43,7 +43,7 @@ public class AlwaysMaskCondition implements MaskCondition {
      * all input parameters since the decision is predetermined.
      * 
      * <p>This implementation ensures that any field annotated with
-     * AlwaysMaskCondition will be masked in all scenarios, providing
+     * AlwaysMaskMeCondition will be masked in all scenarios, providing
      * consistent security behavior regardless of runtime conditions.
      * 
      * @param fieldValue the current value of the field being evaluated (ignored)

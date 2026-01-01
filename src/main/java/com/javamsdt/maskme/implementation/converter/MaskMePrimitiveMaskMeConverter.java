@@ -6,13 +6,13 @@
  */
 package com.javamsdt.maskme.implementation.converter;
 
-import com.javamsdt.maskme.api.converter.Converter;
-import com.javamsdt.maskme.api.utils.FieldAccessUtil;
+import com.javamsdt.maskme.api.converter.MaskMeConverter;
+import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
 
 import java.util.Set;
 
 /**
- * Converter for primitive and basic wrapper types.
+ * MaskMeConverter for primitive and basic wrapper types.
  * Handles Character and Boolean conversions with field-specific logic
  * for context-aware masking scenarios.
  * 
@@ -27,7 +27,7 @@ import java.util.Set;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskMePrimitiveConverter implements Converter {
+public class MaskMePrimitiveMaskMeConverter implements MaskMeConverter {
     
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
         Character.class, char.class,
@@ -42,8 +42,8 @@ public class MaskMePrimitiveConverter implements Converter {
     @Override
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
         // Handle context placeholders first
-        String processedValue = FieldAccessUtil.hasFieldPlaceholders(value) ?
-            FieldAccessUtil.replaceFieldPlaceholders(value, containingObject) : value;
+        String processedValue = MaskMeFieldAccessUtil.hasFieldPlaceholders(value) ?
+            MaskMeFieldAccessUtil.replaceFieldPlaceholders(value, containingObject) : value;
         
         return switch (targetType.getName()) {
             case "java.lang.Character", "char" -> handleCharacterConversion(processedValue);

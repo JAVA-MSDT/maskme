@@ -6,8 +6,8 @@
  */
 package com.javamsdt.maskme.implementation.converter;
 
-import com.javamsdt.maskme.api.converter.Converter;
-import com.javamsdt.maskme.api.utils.FieldAccessUtil;
+import com.javamsdt.maskme.api.converter.MaskMeConverter;
+import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
 
 import java.sql.Timestamp;
 import java.time.*;
@@ -18,7 +18,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Converter for all temporal types including modern java. Time and legacy java.util.Date.
+ * MaskMeConverter for all temporal types including modern java. Time and legacy java.util.Date.
  * Supports multiple date/time formats with flexible parsing strategies
  * for common date representations.
  *
@@ -41,7 +41,7 @@ import java.util.Set;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskMeDateTimeConverter implements Converter {
+public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
 
     public static final Instant INSTANT_DEFAULT = Instant.parse("1900-01-01T00:00:00.00Z");
 
@@ -75,7 +75,7 @@ public class MaskMeDateTimeConverter implements Converter {
     @Override
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
 
-        value = FieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
+        value = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
 
         try {
             return switch (targetType.getName()) {
