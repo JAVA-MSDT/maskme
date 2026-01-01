@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Comprehensive test suite for AlwaysMaskMeCondition class.
  * Tests unconditional masking behavior across various scenarios
  * and data types to ensure consistent security behavior.
- * 
+ *
  * @author Ahmed Samy
  * @since 1.0.0
  */
@@ -100,12 +100,12 @@ class AlwaysMaskMeConditionTest {
         void shouldReturnTrueForStringFieldValues() {
             // Given
             List<String> testStrings = Arrays.asList(
-                "password123",
-                "user@email.com",
-                "",
-                "   ",
-                "special!@#$%characters",
-                "unicode测试🚀"
+                    "password123",
+                    "user@email.com",
+                    "",
+                    "   ",
+                    "special!@#$%characters",
+                    "unicode测试🚀"
             );
 
             for (String testString : testStrings) {
@@ -122,12 +122,12 @@ class AlwaysMaskMeConditionTest {
         void shouldReturnTrueForNumericFieldValues() {
             // Given
             List<Object> numericValues = Arrays.asList(
-                42,
-                3.14159,
-                -100L,
-                new BigDecimal("999.99"),
-                Float.MAX_VALUE,
-                Double.MIN_VALUE
+                    42,
+                    3.14159,
+                    -100L,
+                    new BigDecimal("999.99"),
+                    Float.MAX_VALUE,
+                    Double.MIN_VALUE
             );
 
             for (Object numericValue : numericValues) {
@@ -144,10 +144,10 @@ class AlwaysMaskMeConditionTest {
         void shouldReturnTrueForDateAndTimeFieldValues() {
             // Given
             List<Object> dateTimeValues = Arrays.asList(
-                LocalDate.now(),
-                LocalDate.of(1990, 1, 1),
-                java.time.Instant.now(),
-                new java.util.Date()
+                    LocalDate.now(),
+                    LocalDate.of(1990, 1, 1),
+                    java.time.Instant.now(),
+                    new java.util.Date()
             );
 
             for (Object dateTimeValue : dateTimeValues) {
@@ -180,10 +180,10 @@ class AlwaysMaskMeConditionTest {
         void shouldReturnTrueForCollectionFieldValues() {
             // Given
             List<Object> collectionValues = Arrays.asList(
-                Arrays.asList("item1", "item2", "item3"),
-                Arrays.asList(),
-                new String[]{"array", "elements"},
-                new int[]{1, 2, 3, 4, 5}
+                    Arrays.asList("item1", "item2", "item3"),
+                    List.of(),
+                    new String[]{"array", "elements"},
+                    new int[]{1, 2, 3, 4, 5}
             );
 
             for (Object collectionValue : collectionValues) {
@@ -205,11 +205,11 @@ class AlwaysMaskMeConditionTest {
         void shouldReturnTrueWithSimpleContainingObjects() {
             // Given
             List<Object> containingObjects = Arrays.asList(
-                new TestObject("simple", 42),
-                new ComplexObject("complex", LocalDate.now(), new BigDecimal("100.50")),
-                "string as containing object",
-                123,
-                true
+                    new TestObject("simple", 42),
+                    new ComplexObject("complex", LocalDate.now(), new BigDecimal("100.50")),
+                    "string as containing object",
+                    123,
+                    true
             );
 
             for (Object containingObject : containingObjects) {
@@ -285,22 +285,27 @@ class AlwaysMaskMeConditionTest {
 
     // Test helper classes
     private static class TestObject {
-        private String name;
-        private int value;
+        private final String name;
+        private final int value;
 
         public TestObject(String name, int value) {
             this.name = name;
             this.value = value;
         }
 
-        public String getName() { return name; }
-        public int getValue() { return value; }
+        public String getName() {
+            return name;
+        }
+
+        public int getValue() {
+            return value;
+        }
     }
 
     private static class ComplexObject {
-        private String description;
-        private LocalDate date;
-        private BigDecimal amount;
+        private final String description;
+        private final LocalDate date;
+        private final BigDecimal amount;
         private Object nestedObject;
 
         public ComplexObject(String description, LocalDate date, BigDecimal amount) {
@@ -309,10 +314,24 @@ class AlwaysMaskMeConditionTest {
             this.amount = amount;
         }
 
-        public String getDescription() { return description; }
-        public LocalDate getDate() { return date; }
-        public BigDecimal getAmount() { return amount; }
-        public Object getNestedObject() { return nestedObject; }
-        public void setNestedObject(Object nestedObject) { this.nestedObject = nestedObject; }
+        public String getDescription() {
+            return description;
+        }
+
+        public LocalDate getDate() {
+            return date;
+        }
+
+        public BigDecimal getAmount() {
+            return amount;
+        }
+
+        public Object getNestedObject() {
+            return nestedObject;
+        }
+
+        public void setNestedObject(Object nestedObject) {
+            this.nestedObject = nestedObject;
+        }
     }
 }

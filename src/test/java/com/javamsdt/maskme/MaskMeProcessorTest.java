@@ -47,7 +47,7 @@ class MaskMeProcessorTest {
         @DisplayName("should initialize processor successfully")
         void shouldInitializeProcessorSuccessfully() {
             MaskMeProcessor newProcessor = new MaskMeProcessor();
-            
+
             assertThat(newProcessor).isNotNull();
         }
     }
@@ -60,7 +60,7 @@ class MaskMeProcessorTest {
         @DisplayName("should set condition input for first time")
         void shouldSetConditionInputForFirstTime() {
             String input = "testValue";
-            
+
             assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskMeCondition.class, input));
         }
 
@@ -69,10 +69,10 @@ class MaskMeProcessorTest {
         void shouldSetMultipleConditionInputs() {
             String input1 = "value1";
             Integer input2 = 42;
-            
+
             processor.setConditionInput(AlwaysMaskMeCondition.class, input1);
             processor.setConditionInput(MaskMeOnInput.class, input2);
-            
+
             assertDoesNotThrow(() -> processor.clearInputs());
         }
 
@@ -81,10 +81,10 @@ class MaskMeProcessorTest {
         void shouldOverwriteExistingConditionInput() {
             String input1 = "value1";
             String input2 = "value2";
-            
+
             processor.setConditionInput(AlwaysMaskMeCondition.class, input1);
             processor.setConditionInput(AlwaysMaskMeCondition.class, input2);
-            
+
             assertDoesNotThrow(() -> processor.clearInputs());
         }
 
@@ -98,7 +98,7 @@ class MaskMeProcessorTest {
         @DisplayName("should handle empty string input")
         void shouldHandleEmptyStringInput() {
             String emptyInput = "";
-            
+
             assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskMeCondition.class, emptyInput));
         }
     }
@@ -112,7 +112,7 @@ class MaskMeProcessorTest {
         void shouldClearInputsWhenInputsExist() {
             String input = "testValue";
             processor.setConditionInput(AlwaysMaskMeCondition.class, input);
-            
+
             assertDoesNotThrow(() -> processor.clearInputs());
         }
 
@@ -127,11 +127,11 @@ class MaskMeProcessorTest {
         void shouldClearInputsMultipleTimesSafely() {
             String input = "testValue";
             processor.setConditionInput(AlwaysMaskMeCondition.class, input);
-            
+
             processor.clearInputs();
             processor.clearInputs();
             processor.clearInputs();
-            
+
             assertDoesNotThrow(() -> processor.clearInputs());
         }
     }
@@ -144,7 +144,7 @@ class MaskMeProcessorTest {
         @DisplayName("should return null when input is null")
         void shouldReturnNullWhenInputIsNull() {
             Object result = processor.process(null);
-            
+
             assertThat(result).isNull();
         }
 
@@ -152,9 +152,9 @@ class MaskMeProcessorTest {
         @DisplayName("should process regular class with masked fields")
         void shouldProcessRegularClassWithMaskedFields() {
             TestClass testClass = new TestClass("John Doe", "john@example.com");
-            
+
             TestClass result = processor.process(testClass);
-            
+
             assertThat(result).isNotNull();
             assertThat(result).isNotSameAs(testClass);
             assertThat(result.getName()).isEqualTo("****");
@@ -165,9 +165,9 @@ class MaskMeProcessorTest {
         @DisplayName("should process record with masked fields")
         void shouldProcessRecordWithMaskedFields() {
             TestRecord testRecord = new TestRecord("Jane Doe", "jane@example.com");
-            
+
             TestRecord result = processor.process(testRecord);
-            
+
             assertThat(result).isNotNull();
             assertThat(result).isNotSameAs(testRecord);
             assertThat(result.name()).isEqualTo("****");
@@ -178,9 +178,9 @@ class MaskMeProcessorTest {
         @DisplayName("should handle objects without MaskMe annotations")
         void shouldHandleObjectsWithoutMaskMeAnnotations() {
             PlainClass plainClass = new PlainClass("Plain Name", "plain@example.com");
-            
+
             PlainClass result = processor.process(plainClass);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("Plain Name");
             assertThat(result.getEmail()).isEqualTo("plain@example.com");
@@ -198,9 +198,9 @@ class MaskMeProcessorTest {
             CircularTestClass obj2 = new CircularTestClass("Object2");
             obj1.setReference(obj2);
             obj2.setReference(obj1);
-            
+
             CircularTestClass result = processor.process(obj1);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
         }
@@ -210,9 +210,9 @@ class MaskMeProcessorTest {
         void shouldHandleSelfReferencingObjects() {
             CircularTestClass obj = new CircularTestClass("SelfRef");
             obj.setReference(obj);
-            
+
             CircularTestClass result = processor.process(obj);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
         }
@@ -226,9 +226,9 @@ class MaskMeProcessorTest {
             obj1.setReference(obj2);
             obj2.setReference(obj3);
             obj3.setReference(obj1);
-            
+
             CircularTestClass result = processor.process(obj1);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
         }
@@ -243,9 +243,9 @@ class MaskMeProcessorTest {
         void shouldProcessNestedObjectsWithMasking() {
             TestClass innerClass = new TestClass("Inner Name", "inner@example.com");
             NestedTestClass nestedClass = new NestedTestClass("Outer Name", innerClass);
-            
+
             NestedTestClass result = processor.process(nestedClass);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getTestClass()).isNotNull();
@@ -256,9 +256,9 @@ class MaskMeProcessorTest {
         @DisplayName("should handle null nested objects")
         void shouldHandleNullNestedObjects() {
             NestedTestClass nestedClass = new NestedTestClass("Outer Name", null);
-            
+
             NestedTestClass result = processor.process(nestedClass);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getTestClass()).isNull();
@@ -268,9 +268,9 @@ class MaskMeProcessorTest {
         @DisplayName("should skip primitive nested fields")
         void shouldSkipPrimitiveNestedFields() {
             PrimitiveFieldsClass obj = new PrimitiveFieldsClass("Test", 42, true, 3.14);
-            
+
             PrimitiveFieldsClass result = processor.process(obj);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getAge()).isEqualTo(42);
@@ -282,9 +282,9 @@ class MaskMeProcessorTest {
         @DisplayName("should skip java.lang types")
         void shouldSkipJavaLangTypes() {
             JavaLangTypesClass obj = new JavaLangTypesClass("Test", "String", 42, true);
-            
+
             JavaLangTypesClass result = processor.process(obj);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getStringField()).isEqualTo("String");
@@ -298,9 +298,9 @@ class MaskMeProcessorTest {
             LocalDate date = LocalDate.of(2023, 1, 1);
             LocalDateTime dateTime = LocalDateTime.of(2023, 1, 1, 12, 0);
             JavaTimeTypesClass obj = new JavaTimeTypesClass("Test", date, dateTime);
-            
+
             JavaTimeTypesClass result = processor.process(obj);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getLocalDate()).isEqualTo(date);
@@ -313,9 +313,9 @@ class MaskMeProcessorTest {
             BigDecimal decimal = new BigDecimal("100.50");
             UUID uuid = UUID.randomUUID();
             CommonJavaTypesClass obj = new CommonJavaTypesClass("Test", decimal, uuid);
-            
+
             CommonJavaTypesClass result = processor.process(obj);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getBigDecimal()).isEqualTo(decimal);
@@ -331,9 +331,9 @@ class MaskMeProcessorTest {
         @DisplayName("should handle inheritance hierarchy")
         void shouldHandleInheritanceHierarchy() {
             ChildClass childClass = new ChildClass("Child Name", "child@example.com", "Child Value");
-            
+
             ChildClass result = processor.process(childClass);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getChildField()).isEqualTo("****");
@@ -344,9 +344,9 @@ class MaskMeProcessorTest {
         @DisplayName("should handle deep inheritance hierarchy")
         void shouldHandleDeepInheritanceHierarchy() {
             GrandChildClass grandChild = new GrandChildClass("Grand", "grand@example.com", "Child", "GrandChild");
-            
+
             GrandChildClass result = processor.process(grandChild);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getChildField()).isEqualTo("****");
@@ -363,13 +363,13 @@ class MaskMeProcessorTest {
         @DisplayName("should handle different field types")
         void shouldHandleDifferentFieldTypes() {
             ComplexTypeRecord complexRecord = new ComplexTypeRecord(
-                "Test Name",
-                LocalDate.of(2023, 1, 1),
-                new BigDecimal("100.50")
+                    "Test Name",
+                    LocalDate.of(2023, 1, 1),
+                    new BigDecimal("100.50")
             );
-            
+
             ComplexTypeRecord result = processor.process(complexRecord);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.name()).isEqualTo("****");
             assertThat(result.birthDate()).isEqualTo(LocalDate.of(1900, 1, 1));
@@ -380,9 +380,9 @@ class MaskMeProcessorTest {
         @DisplayName("should handle enum fields")
         void shouldHandleEnumFields() {
             EnumFieldClass obj = new EnumFieldClass("Test", TestEnum.ACTIVE);
-            
+
             EnumFieldClass result = processor.process(obj);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getStatus()).isEqualTo(TestEnum.ACTIVE);
@@ -393,9 +393,9 @@ class MaskMeProcessorTest {
         void shouldHandleCollectionFields() {
             List<String> list = Arrays.asList("item1", "item2");
             CollectionFieldClass obj = new CollectionFieldClass("Test", list);
-            
+
             CollectionFieldClass result = processor.process(obj);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getItems()).isEqualTo(list);
@@ -410,14 +410,14 @@ class MaskMeProcessorTest {
         @DisplayName("should apply conditional masking with input")
         void shouldApplyConditionalMaskingWithInput() {
             String maskInput = "MASK";
-            
+
             ConditionalMaskClass obj = new ConditionalMaskClass("Sensitive Data", "Public Data");
-            
+
             try {
                 processor.setConditionInput(MaskMeOnInput.class, maskInput);
                 // Set expected input for MaskMeOnInput condition
                 ConditionalMaskClass result = processor.process(obj);
-                
+
                 assertThat(result).isNotNull();
                 // Note: This test may need adjustment based on how MaskMeOnInput now works
                 assertThat(result.getPublicField()).isEqualTo("Public Data");
@@ -430,13 +430,13 @@ class MaskMeProcessorTest {
         @DisplayName("should not mask when condition is false")
         void shouldNotMaskWhenConditionIsFalse() {
             String noMaskInput = "NO_MASK";
-            
+
             ConditionalMaskClass obj = new ConditionalMaskClass("Sensitive Data", "Public Data");
-            
+
             try {
                 processor.setConditionInput(MaskMeOnInput.class, noMaskInput);
                 ConditionalMaskClass result = processor.process(obj);
-                
+
                 assertThat(result).isNotNull();
                 assertThat(result.getSensitiveField()).isEqualTo("Sensitive Data");
                 assertThat(result.getPublicField()).isEqualTo("Public Data");
@@ -454,9 +454,9 @@ class MaskMeProcessorTest {
         @DisplayName("should handle failed condition instantiation")
         void shouldHandleFailedConditionInstantiation() {
             InvalidConditionRecord invalidRecord = new InvalidConditionRecord("Test");
-            
+
             InvalidConditionRecord result = processor.process(invalidRecord);
-            
+
             assertThat(result).isNotNull();
             assertThat(result).isSameAs(invalidRecord);
             assertThat(result.name()).isEqualTo("Test");
@@ -475,9 +475,9 @@ class MaskMeProcessorTest {
         @DisplayName("should handle empty objects")
         void shouldHandleEmptyObjects() {
             EmptyClass emptyClass = new EmptyClass();
-            
+
             EmptyClass result = processor.process(emptyClass);
-            
+
             assertThat(result).isNotNull();
         }
 
@@ -485,9 +485,9 @@ class MaskMeProcessorTest {
         @DisplayName("should handle objects with null fields")
         void shouldHandleObjectsWithNullFields() {
             TestClass testClass = new TestClass(null, null);
-            
+
             TestClass result = processor.process(testClass);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getEmail()).isNull();
@@ -503,7 +503,7 @@ class MaskMeProcessorTest {
         void shouldHandleConcurrentProcessing() throws Exception {
             ExecutorService executor = Executors.newFixedThreadPool(10);
             List<CompletableFuture<TestClass>> futures = new ArrayList<>();
-            
+
             for (int i = 0; i < 100; i++) {
                 final int index = i;
                 CompletableFuture<TestClass> future = CompletableFuture.supplyAsync(() -> {
@@ -512,20 +512,20 @@ class MaskMeProcessorTest {
                 }, executor);
                 futures.add(future);
             }
-            
+
             CompletableFuture<Void> allFutures = CompletableFuture.allOf(
-                futures.toArray(new CompletableFuture[0])
+                    futures.toArray(new CompletableFuture[0])
             );
-            
+
             allFutures.get(10, TimeUnit.SECONDS);
-            
+
             for (int i = 0; i < futures.size(); i++) {
                 TestClass result = futures.get(i).get();
                 assertThat(result).isNotNull();
                 assertThat(result.getName()).isEqualTo("****");
                 assertThat(result.getEmail()).isEqualTo("email" + i + "@example.com");
             }
-            
+
             executor.shutdown();
         }
 
@@ -534,7 +534,7 @@ class MaskMeProcessorTest {
         void shouldHandleConcurrentConditionInputManagement() throws Exception {
             ExecutorService executor = Executors.newFixedThreadPool(5);
             List<CompletableFuture<Void>> futures = new ArrayList<>();
-            
+
             for (int i = 0; i < 50; i++) {
                 final int index = i;
                 CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
@@ -544,13 +544,13 @@ class MaskMeProcessorTest {
                 }, executor);
                 futures.add(future);
             }
-            
+
             CompletableFuture<Void> allFutures = CompletableFuture.allOf(
-                futures.toArray(new CompletableFuture[0])
+                    futures.toArray(new CompletableFuture[0])
             );
-            
+
             assertDoesNotThrow(() -> allFutures.get(10, TimeUnit.SECONDS));
-            
+
             executor.shutdown();
         }
     }
@@ -564,9 +564,9 @@ class MaskMeProcessorTest {
         void shouldDetectMaskMeAnnotationsInRecordComponents() {
             // This directly tests checkRecordComponents by processing a record with annotations
             RecordWithMaskAnnotations recordWithAnnotations = new RecordWithMaskAnnotations("test", "email");
-            
+
             RecordWithMaskAnnotations result = processor.process(recordWithAnnotations);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.name()).isEqualTo("****"); // Should be masked
             assertThat(result.email()).isEqualTo("email"); // Should remain unchanged
@@ -577,9 +577,9 @@ class MaskMeProcessorTest {
         void shouldSkipRecordsWithoutMaskMeAnnotations() {
             // This tests checkRecordComponents returning false
             RecordWithoutMaskAnnotations recordWithoutAnnotations = new RecordWithoutMaskAnnotations("test", "email");
-            
+
             RecordWithoutMaskAnnotations result = processor.process(recordWithoutAnnotations);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.name()).isEqualTo("test"); // Should remain unchanged
             assertThat(result.email()).isEqualTo("email"); // Should remain unchanged
@@ -590,9 +590,9 @@ class MaskMeProcessorTest {
         void shouldHandleEmptyRecordComponents() {
             EmptyRecord emptyRecord = new EmptyRecord();
             NestedEmptyRecordClass nestedEmpty = new NestedEmptyRecordClass("outer", emptyRecord);
-            
+
             NestedEmptyRecordClass result = processor.process(nestedEmpty);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getEmptyRecord()).isNotNull();
@@ -603,9 +603,9 @@ class MaskMeProcessorTest {
         void shouldHandleRecordWithMixedComponents() {
             MixedAnnotationRecord mixedRecord = new MixedAnnotationRecord("sensitive", "public", 42);
             NestedMixedRecordClass nestedMixed = new NestedMixedRecordClass("outer", mixedRecord);
-            
+
             NestedMixedRecordClass result = processor.process(nestedMixed);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getMixedRecord()).isNotNull();
@@ -620,9 +620,9 @@ class MaskMeProcessorTest {
             RecordWithMaskAnnotations innerRecord = new RecordWithMaskAnnotations("inner", "inner@test.com");
             NestedRecordWithAnnotations middleRecord = new NestedRecordWithAnnotations("middle", innerRecord);
             DeeplyNestedRecordClass deeplyNested = new DeeplyNestedRecordClass("outer", middleRecord);
-            
+
             DeeplyNestedRecordClass result = processor.process(deeplyNested);
-            
+
             assertThat(result).isNotNull();
             assertThat(result.getName()).isEqualTo("****");
             assertThat(result.getNestedRecord()).isNotNull();
@@ -631,52 +631,71 @@ class MaskMeProcessorTest {
             assertThat(result.getNestedRecord().innerRecord().name()).isEqualTo("****"); // Deeply processed
         }
     }
+
     private static class TestClass {
         @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String name;
         private String email;
 
-        public TestClass() {}
+        public TestClass() {
+        }
 
         public TestClass(String name, String email) {
             this.name = name;
             this.email = email;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public String getEmail() { return email; }
-        public void setEmail(String email) { this.email = email; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
     }
 
     public record TestRecord(
-        @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String name,
-        String email
-    ) {}
+            @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String name,
+            String email
+    ) {
+    }
 
     // Records for checkRecordComponents testing
     public record RecordWithMaskAnnotations(
-        @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String name,
-        String email
-    ) {}
+            @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String name,
+            String email
+    ) {
+    }
 
     public record RecordWithoutMaskAnnotations(
-        String name,
-        String email
-    ) {}
+            String name,
+            String email
+    ) {
+    }
 
-    public record EmptyRecord() {}
+    public record EmptyRecord() {
+    }
 
     public record MixedAnnotationRecord(
-        @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String sensitiveData,
-        String publicData,
-        Integer count
-    ) {}
+            @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String sensitiveData,
+            String publicData,
+            Integer count
+    ) {
+    }
 
     public record NestedRecordWithAnnotations(
-        @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String data,
-        RecordWithMaskAnnotations innerRecord
-    ) {}
+            @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String data,
+            RecordWithMaskAnnotations innerRecord
+    ) {
+    }
 
     // Classes that contain records for testing
     private static class NestedRecordClass {
@@ -684,17 +703,29 @@ class MaskMeProcessorTest {
         private String name;
         private Object nestedRecord; // Using Object to test both types
 
-        public NestedRecordClass() {}
+        public NestedRecordClass() {
+        }
 
         public NestedRecordClass(String name, Object nestedRecord) {
             this.name = name;
             this.nestedRecord = nestedRecord;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public Object getNestedRecord() { return nestedRecord; }
-        public void setNestedRecord(Object nestedRecord) { this.nestedRecord = nestedRecord; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public Object getNestedRecord() {
+            return nestedRecord;
+        }
+
+        public void setNestedRecord(Object nestedRecord) {
+            this.nestedRecord = nestedRecord;
+        }
     }
 
     private static class NestedEmptyRecordClass {
@@ -702,17 +733,29 @@ class MaskMeProcessorTest {
         private String name;
         private EmptyRecord emptyRecord;
 
-        public NestedEmptyRecordClass() {}
+        public NestedEmptyRecordClass() {
+        }
 
         public NestedEmptyRecordClass(String name, EmptyRecord emptyRecord) {
             this.name = name;
             this.emptyRecord = emptyRecord;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public EmptyRecord getEmptyRecord() { return emptyRecord; }
-        public void setEmptyRecord(EmptyRecord emptyRecord) { this.emptyRecord = emptyRecord; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public EmptyRecord getEmptyRecord() {
+            return emptyRecord;
+        }
+
+        public void setEmptyRecord(EmptyRecord emptyRecord) {
+            this.emptyRecord = emptyRecord;
+        }
     }
 
     private static class NestedMixedRecordClass {
@@ -720,17 +763,29 @@ class MaskMeProcessorTest {
         private String name;
         private MixedAnnotationRecord mixedRecord;
 
-        public NestedMixedRecordClass() {}
+        public NestedMixedRecordClass() {
+        }
 
         public NestedMixedRecordClass(String name, MixedAnnotationRecord mixedRecord) {
             this.name = name;
             this.mixedRecord = mixedRecord;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public MixedAnnotationRecord getMixedRecord() { return mixedRecord; }
-        public void setMixedRecord(MixedAnnotationRecord mixedRecord) { this.mixedRecord = mixedRecord; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public MixedAnnotationRecord getMixedRecord() {
+            return mixedRecord;
+        }
+
+        public void setMixedRecord(MixedAnnotationRecord mixedRecord) {
+            this.mixedRecord = mixedRecord;
+        }
     }
 
     private static class DeeplyNestedRecordClass {
@@ -738,17 +793,29 @@ class MaskMeProcessorTest {
         private String name;
         private NestedRecordWithAnnotations nestedRecord;
 
-        public DeeplyNestedRecordClass() {}
+        public DeeplyNestedRecordClass() {
+        }
 
         public DeeplyNestedRecordClass(String name, NestedRecordWithAnnotations nestedRecord) {
             this.name = name;
             this.nestedRecord = nestedRecord;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public NestedRecordWithAnnotations getNestedRecord() { return nestedRecord; }
-        public void setNestedRecord(NestedRecordWithAnnotations nestedRecord) { this.nestedRecord = nestedRecord; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public NestedRecordWithAnnotations getNestedRecord() {
+            return nestedRecord;
+        }
+
+        public void setNestedRecord(NestedRecordWithAnnotations nestedRecord) {
+            this.nestedRecord = nestedRecord;
+        }
     }
 
     private static class NestedTestClass {
@@ -756,17 +823,29 @@ class MaskMeProcessorTest {
         private String name;
         private TestClass testClass;
 
-        public NestedTestClass() {}
+        public NestedTestClass() {
+        }
 
         public NestedTestClass(String name, TestClass testClass) {
             this.name = name;
             this.testClass = testClass;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public TestClass getTestClass() { return testClass; }
-        public void setTestClass(TestClass testClass) { this.testClass = testClass; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public TestClass getTestClass() {
+            return testClass;
+        }
+
+        public void setTestClass(TestClass testClass) {
+            this.testClass = testClass;
+        }
     }
 
     private static class CircularTestClass {
@@ -774,33 +853,57 @@ class MaskMeProcessorTest {
         private String name;
         private CircularTestClass reference;
 
-        public CircularTestClass() {}
+        public CircularTestClass() {
+        }
 
         public CircularTestClass(String name) {
             this.name = name;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public CircularTestClass getReference() { return reference; }
-        public void setReference(CircularTestClass reference) { this.reference = reference; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public CircularTestClass getReference() {
+            return reference;
+        }
+
+        public void setReference(CircularTestClass reference) {
+            this.reference = reference;
+        }
     }
 
     private static class PlainClass {
         private String name;
         private String email;
 
-        public PlainClass() {}
+        public PlainClass() {
+        }
 
         public PlainClass(String name, String email) {
             this.name = name;
             this.email = email;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public String getEmail() { return email; }
-        public void setEmail(String email) { this.email = email; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
     }
 
     private static class ParentClass {
@@ -808,47 +911,71 @@ class MaskMeProcessorTest {
         protected String name;
         protected String email;
 
-        public ParentClass() {}
+        public ParentClass() {
+        }
 
         public ParentClass(String name, String email) {
             this.name = name;
             this.email = email;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public String getEmail() { return email; }
-        public void setEmail(String email) { this.email = email; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
     }
 
     private static class ChildClass extends ParentClass {
         @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String childField;
 
-        public ChildClass() {}
+        public ChildClass() {
+        }
 
         public ChildClass(String name, String email, String childField) {
             super(name, email);
             this.childField = childField;
         }
 
-        public String getChildField() { return childField; }
-        public void setChildField(String childField) { this.childField = childField; }
+        public String getChildField() {
+            return childField;
+        }
+
+        public void setChildField(String childField) {
+            this.childField = childField;
+        }
     }
 
     private static class GrandChildClass extends ChildClass {
         @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         private String grandChildField;
 
-        public GrandChildClass() {}
+        public GrandChildClass() {
+        }
 
         public GrandChildClass(String name, String email, String childField, String grandChildField) {
             super(name, email, childField);
             this.grandChildField = grandChildField;
         }
 
-        public String getGrandChildField() { return grandChildField; }
-        public void setGrandChildField(String grandChildField) { this.grandChildField = grandChildField; }
+        public String getGrandChildField() {
+            return grandChildField;
+        }
+
+        public void setGrandChildField(String grandChildField) {
+            this.grandChildField = grandChildField;
+        }
     }
 
     private static class PrimitiveFieldsClass {
@@ -858,7 +985,8 @@ class MaskMeProcessorTest {
         private boolean active;
         private double score;
 
-        public PrimitiveFieldsClass() {}
+        public PrimitiveFieldsClass() {
+        }
 
         public PrimitiveFieldsClass(String name, int age, boolean active, double score) {
             this.name = name;
@@ -867,14 +995,37 @@ class MaskMeProcessorTest {
             this.score = score;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public int getAge() { return age; }
-        public void setAge(int age) { this.age = age; }
-        public boolean isActive() { return active; }
-        public void setActive(boolean active) { this.active = active; }
-        public double getScore() { return score; }
-        public void setScore(double score) { this.score = score; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public int getAge() {
+            return age;
+        }
+
+        public void setAge(int age) {
+            this.age = age;
+        }
+
+        public boolean isActive() {
+            return active;
+        }
+
+        public void setActive(boolean active) {
+            this.active = active;
+        }
+
+        public double getScore() {
+            return score;
+        }
+
+        public void setScore(double score) {
+            this.score = score;
+        }
     }
 
     private static class JavaLangTypesClass {
@@ -884,7 +1035,8 @@ class MaskMeProcessorTest {
         private Integer integerField;
         private Boolean booleanField;
 
-        public JavaLangTypesClass() {}
+        public JavaLangTypesClass() {
+        }
 
         public JavaLangTypesClass(String name, String stringField, Integer integerField, Boolean booleanField) {
             this.name = name;
@@ -893,14 +1045,37 @@ class MaskMeProcessorTest {
             this.booleanField = booleanField;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public String getStringField() { return stringField; }
-        public void setStringField(String stringField) { this.stringField = stringField; }
-        public Integer getIntegerField() { return integerField; }
-        public void setIntegerField(Integer integerField) { this.integerField = integerField; }
-        public Boolean getBooleanField() { return booleanField; }
-        public void setBooleanField(Boolean booleanField) { this.booleanField = booleanField; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getStringField() {
+            return stringField;
+        }
+
+        public void setStringField(String stringField) {
+            this.stringField = stringField;
+        }
+
+        public Integer getIntegerField() {
+            return integerField;
+        }
+
+        public void setIntegerField(Integer integerField) {
+            this.integerField = integerField;
+        }
+
+        public Boolean getBooleanField() {
+            return booleanField;
+        }
+
+        public void setBooleanField(Boolean booleanField) {
+            this.booleanField = booleanField;
+        }
     }
 
     private static class JavaTimeTypesClass {
@@ -909,7 +1084,8 @@ class MaskMeProcessorTest {
         private LocalDate localDate;
         private LocalDateTime localDateTime;
 
-        public JavaTimeTypesClass() {}
+        public JavaTimeTypesClass() {
+        }
 
         public JavaTimeTypesClass(String name, LocalDate localDate, LocalDateTime localDateTime) {
             this.name = name;
@@ -917,12 +1093,29 @@ class MaskMeProcessorTest {
             this.localDateTime = localDateTime;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public LocalDate getLocalDate() { return localDate; }
-        public void setLocalDate(LocalDate localDate) { this.localDate = localDate; }
-        public LocalDateTime getLocalDateTime() { return localDateTime; }
-        public void setLocalDateTime(LocalDateTime localDateTime) { this.localDateTime = localDateTime; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public LocalDate getLocalDate() {
+            return localDate;
+        }
+
+        public void setLocalDate(LocalDate localDate) {
+            this.localDate = localDate;
+        }
+
+        public LocalDateTime getLocalDateTime() {
+            return localDateTime;
+        }
+
+        public void setLocalDateTime(LocalDateTime localDateTime) {
+            this.localDateTime = localDateTime;
+        }
     }
 
     private static class CommonJavaTypesClass {
@@ -931,7 +1124,8 @@ class MaskMeProcessorTest {
         private BigDecimal bigDecimal;
         private UUID uuid;
 
-        public CommonJavaTypesClass() {}
+        public CommonJavaTypesClass() {
+        }
 
         public CommonJavaTypesClass(String name, BigDecimal bigDecimal, UUID uuid) {
             this.name = name;
@@ -939,12 +1133,29 @@ class MaskMeProcessorTest {
             this.uuid = uuid;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public BigDecimal getBigDecimal() { return bigDecimal; }
-        public void setBigDecimal(BigDecimal bigDecimal) { this.bigDecimal = bigDecimal; }
-        public UUID getUuid() { return uuid; }
-        public void setUuid(UUID uuid) { this.uuid = uuid; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public BigDecimal getBigDecimal() {
+            return bigDecimal;
+        }
+
+        public void setBigDecimal(BigDecimal bigDecimal) {
+            this.bigDecimal = bigDecimal;
+        }
+
+        public UUID getUuid() {
+            return uuid;
+        }
+
+        public void setUuid(UUID uuid) {
+            this.uuid = uuid;
+        }
     }
 
     private enum TestEnum {
@@ -956,17 +1167,29 @@ class MaskMeProcessorTest {
         private String name;
         private TestEnum status;
 
-        public EnumFieldClass() {}
+        public EnumFieldClass() {
+        }
 
         public EnumFieldClass(String name, TestEnum status) {
             this.name = name;
             this.status = status;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public TestEnum getStatus() { return status; }
-        public void setStatus(TestEnum status) { this.status = status; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public TestEnum getStatus() {
+            return status;
+        }
+
+        public void setStatus(TestEnum status) {
+            this.status = status;
+        }
     }
 
     private static class CollectionFieldClass {
@@ -974,17 +1197,29 @@ class MaskMeProcessorTest {
         private String name;
         private List<String> items;
 
-        public CollectionFieldClass() {}
+        public CollectionFieldClass() {
+        }
 
         public CollectionFieldClass(String name, List<String> items) {
             this.name = name;
             this.items = items;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public List<String> getItems() { return items; }
-        public void setItems(List<String> items) { this.items = items; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public List<String> getItems() {
+            return items;
+        }
+
+        public void setItems(List<String> items) {
+            this.items = items;
+        }
     }
 
     private static class ConditionalMaskClass {
@@ -992,27 +1227,41 @@ class MaskMeProcessorTest {
         private String sensitiveField;
         private String publicField;
 
-        public ConditionalMaskClass() {}
+        public ConditionalMaskClass() {
+        }
 
         public ConditionalMaskClass(String sensitiveField, String publicField) {
             this.sensitiveField = sensitiveField;
             this.publicField = publicField;
         }
 
-        public String getSensitiveField() { return sensitiveField; }
-        public void setSensitiveField(String sensitiveField) { this.sensitiveField = sensitiveField; }
-        public String getPublicField() { return publicField; }
-        public void setPublicField(String publicField) { this.publicField = publicField; }
+        public String getSensitiveField() {
+            return sensitiveField;
+        }
+
+        public void setSensitiveField(String sensitiveField) {
+            this.sensitiveField = sensitiveField;
+        }
+
+        public String getPublicField() {
+            return publicField;
+        }
+
+        public void setPublicField(String publicField) {
+            this.publicField = publicField;
+        }
     }
 
     public record ComplexTypeRecord(
-        @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String name,
-        @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "1900-01-01") LocalDate birthDate,
-        @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "0") BigDecimal amount
-    ) {}
+            @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String name,
+            @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "1900-01-01") LocalDate birthDate,
+            @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "0") BigDecimal amount
+    ) {
+    }
 
     private static class EmptyClass {
-        public EmptyClass() {}
+        public EmptyClass() {
+        }
     }
 
     private static class NoDefaultConstructorClass {
@@ -1023,13 +1272,19 @@ class MaskMeProcessorTest {
             this.name = name;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
     }
 
     private static class InvalidMeCondition implements MaskMeCondition {
-        public InvalidMeCondition(String param) {}
-        
+        public InvalidMeCondition(String param) {
+        }
+
         @Override
         public boolean shouldMask(Object fieldValue, Object containingObject) {
             return false;
@@ -1037,6 +1292,7 @@ class MaskMeProcessorTest {
     }
 
     public record InvalidConditionRecord(
-        @MaskMe(conditions = {InvalidMeCondition.class}) String name
-    ) {}
+            @MaskMe(conditions = {InvalidMeCondition.class}) String name
+    ) {
+    }
 }

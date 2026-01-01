@@ -41,7 +41,7 @@ class MaskMeFallbackMaskMeConverterTest {
 
             // Then
             assertNotNull(result);
-            assertTrue(result instanceof StringBuilder);
+            assertInstanceOf(StringBuilder.class, result);
             assertEquals("123", result.toString());
         }
 
@@ -56,7 +56,7 @@ class MaskMeFallbackMaskMeConverterTest {
 
             // Then
             assertNotNull(result);
-            assertTrue(result instanceof CustomTypeWithDefaultConstructor);
+            assertInstanceOf(CustomTypeWithDefaultConstructor.class, result);
         }
 
         @Test
@@ -83,7 +83,7 @@ class MaskMeFallbackMaskMeConverterTest {
 
             // Then
             assertNotNull(result);
-            assertTrue(result instanceof CustomTypeWithSetValue);
+            assertInstanceOf(CustomTypeWithSetValue.class, result);
             assertEquals("test", ((CustomTypeWithSetValue) result).getValue());
         }
 
@@ -98,7 +98,7 @@ class MaskMeFallbackMaskMeConverterTest {
 
             // Then
             assertNotNull(result);
-            assertTrue(result instanceof CustomTypeWithDefaultConstructor);
+            assertInstanceOf(CustomTypeWithDefaultConstructor.class, result);
         }
     }
 

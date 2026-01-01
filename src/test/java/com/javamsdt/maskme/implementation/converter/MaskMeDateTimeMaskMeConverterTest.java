@@ -69,7 +69,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert ISO date format")
         void shouldConvertIsoDateFormat() {
             Object result = converter.convert("2023-12-25", LocalDate.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(LocalDate.of(2023, 12, 25));
         }
 
@@ -77,7 +77,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert DD/MM/YYYY format")
         void shouldConvertDdMmYyyyFormat() {
             Object result = converter.convert("25/12/2023", LocalDate.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(LocalDate.of(2023, 12, 25));
         }
 
@@ -85,7 +85,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert MM/DD/YYYY format")
         void shouldConvertMmDdYyyyFormat() {
             Object result = converter.convert("12/25/2023", LocalDate.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(LocalDate.of(2023, 12, 25));
         }
 
@@ -93,7 +93,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return default date for invalid format")
         void shouldReturnDefaultDateForInvalidFormat() {
             Object result = converter.convert("invalid-date", LocalDate.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(LocalDate.of(1900, 1, 1));
         }
 
@@ -101,7 +101,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return default date for empty value")
         void shouldReturnDefaultDateForEmptyValue() {
             Object result = converter.convert("", LocalDate.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(LocalDate.of(1900, 1, 1));
         }
     }
@@ -114,7 +114,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert ISO datetime format")
         void shouldConvertIsoDatetimeFormat() {
             Object result = converter.convert("2023-12-25T10:30:00", LocalDateTime.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(LocalDateTime.of(2023, 12, 25, 10, 30, 0));
         }
 
@@ -122,7 +122,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert space-separated datetime format")
         void shouldConvertSpaceSeparatedDatetimeFormat() {
             Object result = converter.convert("2023-12-25 10:30:00", LocalDateTime.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(LocalDateTime.of(2023, 12, 25, 10, 30, 0));
         }
 
@@ -130,7 +130,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return default datetime for invalid format")
         void shouldReturnDefaultDatetimeForInvalidFormat() {
             Object result = converter.convert("invalid-datetime", LocalDateTime.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(LocalDateTime.of(1900, 1, 1, 0, 0, 0));
         }
     }
@@ -143,7 +143,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert ISO time format")
         void shouldConvertIsoTimeFormat() {
             Object result = converter.convert("10:30:00", LocalTime.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(LocalTime.of(10, 30, 0));
         }
 
@@ -151,7 +151,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert time with milliseconds")
         void shouldConvertTimeWithMilliseconds() {
             Object result = converter.convert("10:30:00.123", LocalTime.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(LocalTime.of(10, 30, 0, 123000000));
         }
 
@@ -159,7 +159,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return minimum time for invalid format")
         void shouldReturnMinimumTimeForInvalidFormat() {
             Object result = converter.convert("invalid-time", LocalTime.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(LocalTime.MIN);
         }
     }
@@ -172,7 +172,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert ISO instant format")
         void shouldConvertIsoInstantFormat() {
             Object result = converter.convert("2023-12-25T10:30:00Z", Instant.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(Instant.parse("2023-12-25T10:30:00Z"));
         }
 
@@ -180,7 +180,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert epoch seconds")
         void shouldConvertEpochSeconds() {
             Object result = converter.convert("1703505000", Instant.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(Instant.ofEpochSecond(1703505000L));
         }
 
@@ -188,7 +188,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert epoch milliseconds")
         void shouldConvertEpochMilliseconds() {
             Object result = converter.convert("1703505000000", Instant.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(Instant.ofEpochMilli(1703505000000L));
         }
 
@@ -196,7 +196,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return default instant for invalid format")
         void shouldReturnDefaultInstantForInvalidFormat() {
             Object result = converter.convert("invalid-instant", Instant.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT);
         }
     }
@@ -209,7 +209,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert year string")
         void shouldConvertYearString() {
             Object result = converter.convert("2023", Year.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(Year.of(2023));
         }
 
@@ -217,7 +217,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert integer string to year")
         void shouldConvertIntegerStringToYear() {
             Object result = converter.convert("1995", Year.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(Year.of(1995));
         }
 
@@ -225,7 +225,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return default year for invalid format")
         void shouldReturnDefaultYearForInvalidFormat() {
             Object result = converter.convert("invalid-year", Year.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(Year.of(571));
         }
     }
@@ -238,7 +238,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert year-month format")
         void shouldConvertYearMonthFormat() {
             Object result = converter.convert("2023-12", YearMonth.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(YearMonth.of(2023, 12));
         }
 
@@ -246,7 +246,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return default year-month for invalid format")
         void shouldReturnDefaultYearMonthForInvalidFormat() {
             Object result = converter.convert("invalid-year-month", YearMonth.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(YearMonth.of(571, 4));
         }
     }
@@ -259,7 +259,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert month-day format")
         void shouldConvertMonthDayFormat() {
             Object result = converter.convert("12-25", MonthDay.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(MonthDay.of(12, 25));
         }
 
@@ -267,7 +267,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return default month-day for invalid format")
         void shouldReturnDefaultMonthDayForInvalidFormat() {
             Object result = converter.convert("invalid-month-day", MonthDay.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(MonthDay.of(1, 1));
         }
     }
@@ -281,7 +281,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         void shouldConvertIsoZonedDatetimeFormat() {
             String value = "2023-12-25T10:30:00+01:00[Europe/Paris]";
             Object result = converter.convert(value, ZonedDateTime.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(ZonedDateTime.parse(value));
         }
 
@@ -289,7 +289,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return default zoned datetime for invalid format")
         void shouldReturnDefaultZonedDatetimeForInvalidFormat() {
             Object result = converter.convert("invalid-zoned", ZonedDateTime.class, null, new Object(), "field");
-            
+
             ZonedDateTime expected = ZonedDateTime.ofInstant(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT, ZoneId.systemDefault());
             assertThat(result).isEqualTo(expected);
         }
@@ -304,7 +304,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         void shouldConvertIsoOffsetDatetimeFormat() {
             String value = "2023-12-25T10:30:00+01:00";
             Object result = converter.convert(value, OffsetDateTime.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(OffsetDateTime.parse(value));
         }
 
@@ -312,7 +312,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return default offset datetime for invalid format")
         void shouldReturnDefaultOffsetDatetimeForInvalidFormat() {
             Object result = converter.convert("invalid-offset", OffsetDateTime.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(OffsetDateTime.parse("1900-01-01T00:00:00+00:00"));
         }
     }
@@ -325,7 +325,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert ISO instant to util Date")
         void shouldConvertIsoInstantToUtilDate() {
             Object result = converter.convert("2023-12-25T10:30:00Z", java.util.Date.class, null, new Object(), "field");
-            
+
             Date expected = Date.from(Instant.parse("2023-12-25T10:30:00Z"));
             assertThat(result).isEqualTo(expected);
         }
@@ -334,7 +334,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert epoch milliseconds to util Date")
         void shouldConvertEpochMillisecondsToUtilDate() {
             Object result = converter.convert("1703505000000", java.util.Date.class, null, new Object(), "field");
-            
+
             Date expected = new Date(1703505000000L);
             assertThat(result).isEqualTo(expected);
         }
@@ -343,7 +343,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return default util Date for invalid format")
         void shouldReturnDefaultUtilDateForInvalidFormat() {
             Object result = converter.convert("invalid-date", java.util.Date.class, null, new Object(), "field");
-            
+
             Date expected = Date.from(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT);
             assertThat(result).isEqualTo(expected);
         }
@@ -357,7 +357,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert ISO date to sql Date")
         void shouldConvertIsoDateToSqlDate() {
             Object result = converter.convert("2023-12-25", java.sql.Date.class, null, new Object(), "field");
-            
+
             java.sql.Date expected = java.sql.Date.valueOf(LocalDate.of(2023, 12, 25));
             assertThat(result).isEqualTo(expected);
         }
@@ -366,7 +366,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return default sql Date for invalid format")
         void shouldReturnDefaultSqlDateForInvalidFormat() {
             Object result = converter.convert("invalid-date", java.sql.Date.class, null, new Object(), "field");
-            
+
             java.sql.Date expected = java.sql.Date.valueOf(LocalDate.of(1900, 1, 1));
             assertThat(result).isEqualTo(expected);
         }
@@ -380,7 +380,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert ISO instant to sql Timestamp")
         void shouldConvertIsoInstantToSqlTimestamp() {
             Object result = converter.convert("2023-12-25T10:30:00Z", java.sql.Timestamp.class, null, new Object(), "field");
-            
+
             Timestamp expected = Timestamp.from(Instant.parse("2023-12-25T10:30:00Z"));
             assertThat(result).isEqualTo(expected);
         }
@@ -389,7 +389,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert epoch milliseconds to sql Timestamp")
         void shouldConvertEpochMillisecondsToSqlTimestamp() {
             Object result = converter.convert("1703505000000", java.sql.Timestamp.class, null, new Object(), "field");
-            
+
             Timestamp expected = new Timestamp(1703505000000L);
             assertThat(result).isEqualTo(expected);
         }
@@ -398,7 +398,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return default sql Timestamp for invalid format")
         void shouldReturnDefaultSqlTimestampForInvalidFormat() {
             Object result = converter.convert("invalid-timestamp", java.sql.Timestamp.class, null, new Object(), "field");
-            
+
             Timestamp expected = Timestamp.from(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT);
             assertThat(result).isEqualTo(expected);
         }
@@ -412,7 +412,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should convert ISO time to sql Time")
         void shouldConvertIsoTimeToSqlTime() {
             Object result = converter.convert("10:30:00", java.sql.Time.class, null, new Object(), "field");
-            
+
             Time expected = Time.valueOf(LocalTime.of(10, 30, 0));
             assertThat(result).isEqualTo(expected);
         }
@@ -421,7 +421,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return default sql Time for invalid format")
         void shouldReturnDefaultSqlTimeForInvalidFormat() {
             Object result = converter.convert("invalid-time", java.sql.Time.class, null, new Object(), "field");
-            
+
             Time expected = Time.valueOf(LocalTime.MIN);
             assertThat(result).isEqualTo(expected);
         }
@@ -435,7 +435,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should return null for unsupported type")
         void shouldReturnNullForUnsupportedType() {
             Object result = converter.convert("2023-12-25", String.class, null, new Object(), "field");
-            
+
             assertThat(result).isNull();
         }
 
@@ -445,7 +445,7 @@ class MaskMeDateTimeMaskMeConverterTest {
             Object localDateResult = converter.convert("", LocalDate.class, null, new Object(), "field");
             Object instantResult = converter.convert("", Instant.class, null, new Object(), "field");
             Object yearResult = converter.convert("", Year.class, null, new Object(), "field");
-            
+
             assertThat(localDateResult).isEqualTo(LocalDate.of(1900, 1, 1));
             assertThat(instantResult).isEqualTo(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT);
             assertThat(yearResult).isEqualTo(Year.of(571));
@@ -455,7 +455,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should handle whitespace values")
         void shouldHandleWhitespaceValues() {
             Object result = converter.convert("   ", LocalDate.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(LocalDate.of(1900, 1, 1));
         }
 
@@ -464,7 +464,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         void shouldHandleMalformedEpochTimestamps() {
             Object instantResult = converter.convert("not-a-number", Instant.class, null, new Object(), "field");
             Object utilDateResult = converter.convert("not-a-number", java.util.Date.class, null, new Object(), "field");
-            
+
             assertThat(instantResult).isEqualTo(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT);
             assertThat(utilDateResult).isEqualTo(Date.from(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT));
         }
@@ -473,7 +473,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should handle very large epoch values")
         void shouldHandleVeryLargeEpochValues() {
             Object result = converter.convert("999999999999999", Instant.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(Instant.ofEpochMilli(999999999999999L));
         }
 
@@ -481,7 +481,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should handle negative epoch values")
         void shouldHandleNegativeEpochValues() {
             Object result = converter.convert("-1000", Instant.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(Instant.ofEpochSecond(-1000L));
         }
 
@@ -489,7 +489,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         @DisplayName("should handle exception during conversion")
         void shouldHandleExceptionDuringConversion() {
             Object result = converter.convert("2023-13-45", LocalDate.class, null, new Object(), "field");
-            
+
             assertThat(result).isEqualTo(LocalDate.of(1900, 1, 1));
         }
 
@@ -519,8 +519,8 @@ class MaskMeDateTimeMaskMeConverterTest {
         @Test
         @DisplayName("should return default priority of 0")
         void shouldReturnDefaultPriorityOfZero() {
-            int priority = converter.getPriority();
-            
+            int priority = converter.priority();
+
             assertThat(priority).isEqualTo(0);
         }
     }

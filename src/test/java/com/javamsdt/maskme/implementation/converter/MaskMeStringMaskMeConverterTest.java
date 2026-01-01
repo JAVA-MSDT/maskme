@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Comprehensive test suite for MaskMeStringMaskMeConverter class.
  * Tests string conversion, placeholder replacement, null handling,
  * and edge cases following best practices.
- * 
+ *
  * @author Ahmed Samy
  * @since 1.0.0
  */
@@ -350,15 +350,20 @@ class MaskMeStringMaskMeConverterTest {
 
     // Test helper classes
     private static class TestObject {
-        private String name;
-        private String email;
+        private final String name;
+        private final String email;
 
         public TestObject(String name, String email) {
             this.name = name;
             this.email = email;
         }
 
-        public String getName() { return name; }
-        public String getEmail() { return email; }
+        public String getName() {
+            return name;
+        }
+
+        public String getEmail() {
+            return email;
+        }
     }
 }

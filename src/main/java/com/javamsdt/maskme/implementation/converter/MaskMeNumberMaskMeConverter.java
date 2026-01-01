@@ -64,7 +64,7 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * Determines if this converter can handle the specified numeric type.
      * Checks against all supported primitive and wrapper numeric types,
      * including arbitrary precision BigInteger and BigDecimal.
-     * 
+     *
      * @param type the target type to check for numeric conversion support
      * @return true if the type is a supported numeric type, false otherwise
      */
@@ -77,23 +77,23 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * Converts string mask values to appropriate numeric types with placeholder support.
      * Processes field placeholders first, then attempts numeric parsing with
      * fallback to zero values for invalid input.
-     * 
+     *
      * <p>Conversion process:
      * 1. Replace field placeholders using MaskMeFieldAccessUtil if present
      * 2. Route to the appropriate type-specific handler based on a target type
      * 3. Parse string to numeric value with error handling
      * 4. Return zero value if parsing fails
-     * 
+     *
      * <p>Error handling:
      * - NumberFormatException results in zero value for the target type
      * - Null or empty strings are handled gracefully
      * - Unsupported types return null
-     * 
-     * @param value the string mask value to convert to a numeric type
-     * @param targetType the target numeric type for conversion
-     * @param originalValue the original field value (unused in this converter)
+     *
+     * @param value            the string mask value to convert to a numeric type
+     * @param targetType       the target numeric type for conversion
+     * @param originalValue    the original field value (unused in this converter)
      * @param containingObject the object containing the field for placeholder resolution
-     * @param fieldName the name of the field being processed (unused in this converter)
+     * @param fieldName        the name of the field being processed (unused in this converter)
      * @return converted numeric value, zero for parsing errors, or null for unsupported types
      */
     @Override
@@ -118,7 +118,7 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * Converts string value to BigDecimal with error handling.
      * Attempts to parse the string as a decimal number, returning
      * BigDecimal.ZERO if parsing fails.
-     * 
+     *
      * @param value the string value to convert
      * @return BigDecimal representation or BigDecimal. ZERO for invalid input
      */
@@ -134,7 +134,7 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * Converts string value to BigInteger with error handling.
      * Attempts to parse the string as an integer, returning
      * BigInteger.ZERO if parsing fails.
-     * 
+     *
      * @param value the string value to convert
      * @return BigInteger representation or BigInteger. ZERO for invalid input
      */
@@ -150,7 +150,7 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * Converts string value to double with error handling.
      * Attempts to parse the string as a double-precision number,
      * returning 0.0 if parsing fails.
-     * 
+     *
      * @param value the string value to convert
      * @return double representation or 0.0 for invalid input
      */
@@ -166,7 +166,7 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * Converts string value to float with error handling.
      * Attempts to parse the string as a single-precision number,
      * returning 0.0f if parsing fails.
-     * 
+     *
      * @param value the string value to convert
      * @return float representation or 0.0f for invalid input
      */
@@ -182,7 +182,7 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * Converts string value to long with error handling.
      * Attempts to parse the string as a 64-bit integer,
      * returning 0L if parsing fails.
-     * 
+     *
      * @param value the string value to convert
      * @return long representation or 0L for invalid input
      */
@@ -198,7 +198,7 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * Converts string value to int with error handling.
      * Attempts to parse the string as a 32-bit integer,
      * returning 0 if parsing fails.
-     * 
+     *
      * @param value the string value to convert
      * @return int representation or 0 for invalid input
      */
@@ -214,7 +214,7 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * Converts string value to short with error handling.
      * Attempts to parse the string as a 16-bit integer,
      * returning 0 if parsing fails.
-     * 
+     *
      * @param value the string value to convert
      * @return short representation or 0 for invalid input
      */
@@ -230,7 +230,7 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * Converts string value to byte with error handling.
      * Attempts to parse the string as an 8-bit integer,
      * returning 0 if parsing fails.
-     * 
+     *
      * @param value the string value to convert
      * @return byte representation or 0 for invalid input
      */

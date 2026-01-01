@@ -14,10 +14,10 @@ class MaskMeConditionTest {
         // Given
         MaskMeCondition condition = new TestMaskMeCondition();
         Object input = "test input";
-        
+
         // When - should not throw exception
         condition.setInput(input);
-        
+
         // Then - verify the method was called (coverage achieved)
         assertThat(condition).isNotNull();
     }

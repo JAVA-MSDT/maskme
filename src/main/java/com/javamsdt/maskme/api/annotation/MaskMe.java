@@ -17,18 +17,18 @@ import java.lang.annotation.Target;
  * Annotation for marking fields that require conditional masking.
  * Applied to fields, method parameters, or record components to enable
  * dynamic data hiding based on runtime conditions.
- * 
+ *
  * <p>Use cases:
  * - Hide sensitive data based on user permissions
  * - MaskMe PII in audit logs
  * - Apply different masking rules per client type
  * - Context-aware field replacement using placeholders
- * 
+ *
  * <p>Example usage:
  * <pre>{@code
  * @Mask(conditions = {AdminOnlyCondition.class}, maskValue = "***")
  * private String sensitiveData;
- * 
+ *
  * @Mask(conditions = {RoleBasedCondition.class}, maskValue = "[name]")
  * private String email;
  * private String name;
@@ -39,7 +39,7 @@ import java.lang.annotation.Target;
  * @Mask(conditions = {AlwaysMaskMeCondition.class})
  * private BigInteger bigInteger;
  * }</pre>
- * 
+ *
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
@@ -47,13 +47,13 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface MaskMe {
 
-   String DEFAULT_MASK_VALUE = "****";
+    String DEFAULT_MASK_VALUE = "****";
 
     /**
      * Array of condition classes that determine when masking should occur.
      * All conditions are evaluated, and masking happens if any condition returns true.
      * Conditions can be Spring-managed beans for dependency injection support.
-     * 
+     *
      * @return array of MaskMeCondition classes
      */
     Class<? extends MaskMeCondition>[] conditions();
@@ -62,12 +62,12 @@ public @interface MaskMe {
      * The value to use when masking the field.
      * Supports field placeholders like [fieldName] for context-aware masking.
      * Empty string triggers original value manipulation in converters.
-     * 
+     *
      * <p>Examples:
      * - "***" - Simple maskme
      * - "[name]@company.com" - Email domain replacement
      * - "" - Trigger converter-specific logic
-     * 
+     *
      * @return the MaskMe value or placeholder pattern
      */
     String maskValue() default DEFAULT_MASK_VALUE;

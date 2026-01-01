@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * Comprehensive test suite for MaskConditionFactory class.
  * Tests factory creation patterns, framework provider integration,
  * and error handling scenarios.
- * 
+ *
  * @author Ahmed Samy
  * @since 1.0.0
  */
@@ -46,7 +46,7 @@ class MaskMeConditionFactoryTest {
 
             // Then
             assertThat(MaskConditionFactory.getCurrentProvider())
-                .isEqualTo("TestMaskMeFrameworkProvider");
+                    .isEqualTo("TestMaskMeFrameworkProvider");
         }
 
         @Test
@@ -61,7 +61,7 @@ class MaskMeConditionFactoryTest {
 
             // Then
             assertThat(MaskConditionFactory.getCurrentProvider())
-                .isEqualTo("Pure-Java");
+                    .isEqualTo("Pure-Java");
         }
 
         @Test
@@ -69,7 +69,7 @@ class MaskMeConditionFactoryTest {
         void shouldReturnPureJavaWhenNoProviderIsSet() {
             // When & Then
             assertThat(MaskConditionFactory.getCurrentProvider())
-                .isEqualTo("Pure-Java");
+                    .isEqualTo("Pure-Java");
         }
     }
 
@@ -168,9 +168,9 @@ class MaskMeConditionFactoryTest {
         void shouldThrowMaskMeExceptionForConditionWithoutDefaultConstructor() {
             // When & Then
             assertThatThrownBy(() -> MaskConditionFactory.createCondition(InvalidMeCondition.class))
-                .isInstanceOf(MaskMeException.class)
-                .hasMessageContaining("Failed to create condition")
-                .hasMessageContaining("InvalidMeCondition");
+                    .isInstanceOf(MaskMeException.class)
+                    .hasMessageContaining("Failed to create condition")
+                    .hasMessageContaining("InvalidMeCondition");
         }
 
         @Test
@@ -178,8 +178,8 @@ class MaskMeConditionFactoryTest {
         void shouldThrowMaskMeExceptionForAbstractConditionClass() {
             // When & Then
             assertThatThrownBy(() -> MaskConditionFactory.createCondition(AbstractMeCondition.class))
-                .isInstanceOf(MaskMeException.class)
-                .hasMessageContaining("Failed to create condition");
+                    .isInstanceOf(MaskMeException.class)
+                    .hasMessageContaining("Failed to create condition");
         }
 
         @Test
@@ -187,8 +187,8 @@ class MaskMeConditionFactoryTest {
         void shouldHandleNullConditionClassGracefully() {
             // When & Then
             assertThatThrownBy(() -> MaskConditionFactory.createCondition(null))
-                .isInstanceOf(NullPointerException.class)
-                .hasMessageContaining("Cannot invoke \"java.lang.Class.getName()\" because \"conditionClass\" is null");
+                    .isInstanceOf(NullPointerException.class)
+                    .hasMessageContaining("Cannot invoke \"java.lang.Class.getName()\" because \"conditionClass\" is null");
         }
     }
 
@@ -213,7 +213,8 @@ class MaskMeConditionFactoryTest {
 
     private static class InvalidMeCondition implements MaskMeCondition {
         // No default constructor
-        public InvalidMeCondition(String param) {}
+        public InvalidMeCondition(String param) {
+        }
 
         @Override
         public boolean shouldMask(Object fieldValue, Object containingObject) {

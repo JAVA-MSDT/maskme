@@ -17,13 +17,13 @@ import java.util.logging.Logger;
  * Core engine for processing objects with @MaskMe annotations.
  * Handles both regular Java classes and Records with support for nested objects,
  * conditional masking, and thread-safe operation.
- * 
+ *
  * <p>Use cases:
  * - REST API response masking based on user roles
  * - Conditional data hiding in multi-tenant applications
  * - Audit log sanitization
  * - Dynamic field masking for different client types
- * 
+ *
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
@@ -43,14 +43,14 @@ public final class MaskMeProcessor {
     /**
      * Associates runtime input with a specific maskme condition class.
      * This input will be passed to condition instances during masking evaluation.
-     * 
+     *
      * <p>Use case: Pass a user role to RoleBasedMaskCondition
      * <pre>{@code
      * processor.setConditionInput(RoleBasedCondition.class, UserRole.ADMIN);
      * }</pre>
-     * 
+     *
      * @param conditionClass the condition class to receive the input
-     * @param input the runtime input for the condition
+     * @param input          the runtime input for the condition
      */
     public void setConditionInput(Class<? extends MaskMeCondition> conditionClass, Object input) {
         Map<Class<?>, Object> inputs = conditionInputs.get();
@@ -64,7 +64,7 @@ public final class MaskMeProcessor {
     /**
      * Clears all condition inputs from the current thread to prevent memory leaks.
      * Must be called after processing to ensure proper cleanup in multithreaded environments.
-     * 
+     *
      * <p>Use case: Always call in finally block
      * <pre>{@code
      * try {
@@ -78,7 +78,7 @@ public final class MaskMeProcessor {
     public void clearInputs() {
         Map<Class<?>, Object> inputs = conditionInputs.get();
         if (inputs != null) {
-            LOGGER.info("Conditional inputs have "+ inputs.size() + " Objects.");
+            LOGGER.info("Conditional inputs have " + inputs.size() + " Objects.");
             conditionInputs.remove();
         }
         processingObjects.remove();
@@ -88,13 +88,13 @@ public final class MaskMeProcessor {
      * Processes an object by applying @MaskMe annotations with conditional logic.
      * Creates a new instance with masked fields while preserving the original object integrity.
      * Handles circular references and supports nested object processing.
-     * 
+     *
      * <p>Use cases:
      * - MaskMe sensitive user data in API responses
      * - Apply role-based field visibility
      * - Sanitize objects for logging
-     * 
-     * @param <T> the type of object to process
+     *
+     * @param <T>    the type of object to process
      * @param object the object to maskme (can be null)
      * @return new masked instance or null if input is null
      */
@@ -128,8 +128,8 @@ public final class MaskMeProcessor {
      * Processes regular Java classes using reflection to access fields.
      * Creates a new instance via the default constructor and copies/masks fields based on annotations.
      * Supports inheritance hierarchy traversal and embedded object processing.
-     * 
-     * @param <T> the type of regular class
+     *
+     * @param <T>    the type of regular class
      * @param object the class instance to process
      * @return new masked instance or original if processing fails
      */
@@ -171,8 +171,7 @@ public final class MaskMeProcessor {
         } catch (NoSuchMethodException ns) {
             LOGGER.warning("No default constructor found for class: " + object.getClass().getName());
             throw new MaskMeException("No default constructor found for class: " + object.getClass().getName());
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             LOGGER.warning("Failed to process regular class: " + e.getMessage());
             return object;
         }
@@ -182,8 +181,8 @@ public final class MaskMeProcessor {
      * Processes Java Records using record components and canonical constructor.
      * Builds a new record instance with masked component values based on annotations.
      * Leverages record accessor methods for field value extraction.
-     * 
-     * @param <T> the record type
+     *
+     * @param <T>             the record type
      * @param recordToProcess the record instance to process
      * @return new masked record instance or original if processing fails
      */
@@ -230,9 +229,9 @@ public final class MaskMeProcessor {
      * Determines whether a field value should be recursively processed for masking.
      * Skips primitive types, Java standard types, and objects without @MaskMe annotations.
      * Prevents unnecessary processing of simple types and circular references.
-     * 
+     *
      * @param fieldOrComponent Field or RecordComponent being evaluated
-     * @param fieldValue the actual field value
+     * @param fieldValue       the actual field value
      * @return true if a field should be recursively processed
      */
     private boolean shouldProcessEmbeddedObject(Object fieldOrComponent, Object fieldValue) {
@@ -258,13 +257,13 @@ public final class MaskMeProcessor {
     /**
      * Extracts the declared type from either a Field or RecordComponent.
      * Provides unified type access for both regular classes and records.
-     * 
+     *
      * @param fieldOrComponent Field or RecordComponent instance
      * @return the declared type of the field/component
      */
     private Class<?> getFieldType(Object fieldOrComponent) {
         if (fieldOrComponent instanceof Field field) {
-            return  field.getType();
+            return field.getType();
         } else if (fieldOrComponent instanceof RecordComponent recordField) {
             return recordField.getType();
         }
@@ -275,7 +274,7 @@ public final class MaskMeProcessor {
      * Scans a class to determine if it contains any @MaskMe annotations.
      * Used to optimize processing by skipping classes without masking requirements.
      * Handles both regular classes and records appropriately.
-     * 
+     *
      * @param clazz the class to scan
      * @return true if class has @MaskMe annotations
      */
@@ -312,7 +311,7 @@ public final class MaskMeProcessor {
     /**
      * Identifies types from the java.lang package (excluding primitives).
      * Used to skip recursive processing of standard Java types like String, Integer.
-     * 
+     *
      * @param type the class type to check
      * @return true if type is from java.lang package
      */
@@ -325,7 +324,7 @@ public final class MaskMeProcessor {
     /**
      * Identifies temporal types from java. Time package.
      * Used to skip recursive processing of date/time types like LocalDate, Instant.
-     * 
+     *
      * @param type the class type to check
      * @return true if the type is from java. Time package
      */
@@ -338,7 +337,7 @@ public final class MaskMeProcessor {
      * Identifies common Java API types that should not be recursively processed.
      * Includes math, networking, I/O, collections, and other standard library types.
      * Prevents unnecessary deep traversal of Java framework objects.
-     * 
+     *
      * @param type the class type to check
      * @return true if the type is a common Java API type
      */
@@ -359,11 +358,11 @@ public final class MaskMeProcessor {
      * Evaluates all maskme conditions for a field to determine if masking should occur.
      * Creates condition instances, applies runtime inputs, and checks masking criteria.
      * Returns true if any condition indicates the field should be masked.
-     * 
+     *
      * <p>Use case: Field masked when the user lacks an admin role
-     * 
-     * @param annotation the @MaskMe annotation containing conditions
-     * @param fieldValue the current field value
+     *
+     * @param annotation       the @MaskMe annotation containing conditions
+     * @param fieldValue       the current field value
      * @param containingObject the object containing this field
      * @return true if the field should be masked
      */
@@ -388,7 +387,7 @@ public final class MaskMeProcessor {
         }
         return false;
     }
-    
+
     private Object convertToFieldType(String maskValue, Class<?> fieldType, Object originalValue, Object containingObject, String fieldName) {
         return MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, originalValue, containingObject, fieldName);
     }

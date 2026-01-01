@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Comprehensive test suite for MaskMeFieldAccessUtil class.
  * Tests field access, placeholder replacement, and edge cases
  * for both regular classes and records.
- * 
+ *
  * @author Ahmed Samy
  * @since 1.0.0
  */
@@ -44,10 +44,10 @@ class MaskMeFieldAccessUtilTest {
         void shouldReturnTrueWhenValueContainsMultiplePlaceholders() {
             // Given
             List<String> testValues = Arrays.asList(
-                "[name]-[email]",
-                "User: [name], ID: [id], Status: [status]",
-                "[firstName] [lastName]",
-                "[prefix][suffix]"
+                    "[name]-[email]",
+                    "User: [name], ID: [id], Status: [status]",
+                    "[firstName] [lastName]",
+                    "[prefix][suffix]"
             );
 
             for (String testValue : testValues) {
@@ -64,12 +64,12 @@ class MaskMeFieldAccessUtilTest {
         void shouldReturnFalseWhenValueHasNoPlaceholders() {
             // Given
             List<String> testValues = Arrays.asList(
-                "***",
-                "simple text",
-                "email@domain.com",
-                "",
-                "   ",
-                "text with (parentheses) but no brackets"
+                    "***",
+                    "simple text",
+                    "email@domain.com",
+                    "",
+                    "   ",
+                    "text with (parentheses) but no brackets"
             );
 
             for (String testValue : testValues) {
@@ -96,12 +96,12 @@ class MaskMeFieldAccessUtilTest {
         void shouldHandleMalformedPlaceholders() {
             // Given
             List<String> malformedValues = Arrays.asList(
-                "[incomplete",
-                "incomplete]",
-                "[]",
-                "[ ]",
-                "[[nested]]",
-                "[name with spaces]"
+                    "[incomplete",
+                    "incomplete]",
+                    "[]",
+                    "[ ]",
+                    "[[nested]]",
+                    "[name with spaces]"
             );
 
             for (String malformedValue : malformedValues) {
@@ -258,9 +258,9 @@ class MaskMeFieldAccessUtilTest {
         void shouldGetComplexFieldValues() {
             // Given
             ComplexObject containingObject = new ComplexObject(
-                "Complex",
-                LocalDate.of(2023, 1, 1),
-                new BigDecimal("999.99")
+                    "Complex",
+                    LocalDate.of(2023, 1, 1),
+                    new BigDecimal("999.99")
             );
 
             // When
@@ -362,9 +362,9 @@ class MaskMeFieldAccessUtilTest {
 
     // Test helper classes
     private static class TestObject {
-        private String name;
-        private String email;
-        private int age;
+        private final String name;
+        private final String email;
+        private final int age;
 
         public TestObject(String name, String email, int age) {
             this.name = name;
@@ -373,12 +373,13 @@ class MaskMeFieldAccessUtilTest {
         }
     }
 
-    private record TestRecord(String name, String email, int age) {}
+    private record TestRecord(String name, String email, int age) {
+    }
 
     private static class ComplexObject {
-        private String name;
-        private LocalDate birthDate;
-        private BigDecimal amount;
+        private final String name;
+        private final LocalDate birthDate;
+        private final BigDecimal amount;
 
         public ComplexObject(String name, LocalDate birthDate, BigDecimal amount) {
             this.name = name;
@@ -396,7 +397,7 @@ class MaskMeFieldAccessUtilTest {
     }
 
     private static class ChildObject extends ParentObject {
-        private String childField;
+        private final String childField;
 
         public ChildObject(String parentField, String childField) {
             super(parentField);

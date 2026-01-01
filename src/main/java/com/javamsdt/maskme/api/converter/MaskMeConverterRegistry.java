@@ -55,9 +55,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * MaskMeConverterRegistry.clearRequestScope(); // Safe
  * }</pre>
  *
+ * @author Ahmed Samy Bakry Mahmoud
  * @see MaskMeConverter
  * @see MaskMeProcessor
- * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
 public class MaskMeConverterRegistry {
@@ -228,7 +228,7 @@ public class MaskMeConverterRegistry {
      * Registers a maskMeConverter for a specific test scope.
      * Ideal for JUnit tests where each test needs isolated converters.
      *
-     * @param testId unique test identifier (e.g., test class and method name)
+     * @param testId          unique test identifier (e.g., test class and method name)
      * @param maskMeConverter the maskMeConverter to register
      */
     public static void registerForTest(String testId, MaskMeConverter maskMeConverter) {
@@ -267,11 +267,11 @@ public class MaskMeConverterRegistry {
      * - maskValue="1900-01-01", fieldType=LocalDate.class → LocalDate.of(1900,1,1)
      * - maskValue="", fieldType=BigDecimal.class → 0
      *
-     * @param maskValue the string value to convert (can be null)
-     * @param fieldType the target type for conversion
-     * @param originalValue the original field value for context
+     * @param maskValue        the string value to convert (can be null)
+     * @param fieldType        the target type for conversion
+     * @param originalValue    the original field value for context
      * @param containingObject the object containing this field
-     * @param fieldName the name of the field being processed
+     * @param fieldName        the name of the field being processed
      * @return converted value or appropriate default
      */
     public static Object convertToFieldType(String maskValue, Class<?> fieldType,
@@ -315,7 +315,7 @@ public class MaskMeConverterRegistry {
         allMaskMeConverters.addAll(DEFAULT_MASK_ME_CONVERTERS);
 
         // Sort by priority within each scope
-        allMaskMeConverters.sort((c1, c2) -> Integer.compare(c2.getPriority(), c1.getPriority()));
+        allMaskMeConverters.sort((c1, c2) -> Integer.compare(c2.priority(), c1.priority()));
 
         return allMaskMeConverters;
     }
@@ -367,23 +367,23 @@ public class MaskMeConverterRegistry {
 
         // Global converters
         result.put("GLOBAL", GLOBAL_MASK_ME_CONVERTERS.stream()
-                .map(c -> c.getClass().getSimpleName() + " (Priority: " + c.getPriority() + ")")
+                .map(c -> c.getClass().getSimpleName() + " (Priority: " + c.priority() + ")")
                 .toList());
 
         // Thread-local converters
         result.put("THREAD", THREAD_CONVERTERS.get().stream()
-                .map(c -> c.getClass().getSimpleName() + " (Priority: " + c.getPriority() + ")")
+                .map(c -> c.getClass().getSimpleName() + " (Priority: " + c.priority() + ")")
                 .toList());
 
         // Request-scoped converters
         result.put("REQUEST", REQUEST_CONVERTERS.get().stream()
-                .map(c -> c.getClass().getSimpleName() + " (Priority: " + c.getPriority() + ")")
+                .map(c -> c.getClass().getSimpleName() + " (Priority: " + c.priority() + ")")
                 .toList());
 
         // Test converters
         result.put("TESTS", TEST_CONVERTERS.values().stream()
                 .flatMap(List::stream)
-                .map(c -> c.getClass().getSimpleName() + " (Priority: " + c.getPriority() + ")")
+                .map(c -> c.getClass().getSimpleName() + " (Priority: " + c.priority() + ")")
                 .toList());
 
         return result;

@@ -17,7 +17,7 @@ import com.javamsdt.maskme.api.exception.MaskMeException;
  * <p>Usage pattern:
  * - Framework apps: Register your framework provider once at startup
  * - Pure Java apps: Nothing to do - reflection works automatically
- * 
+ *
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
@@ -61,13 +61,13 @@ public class MaskConditionFactory {
      * Creates a MaskMeCondition instance using framework context or reflection.
      * Prioritizes framework-managed beans for dependency injection support,
      * with automatic fallback to direct instantiation.
-     * 
+     *
      * <p>Creation strategy:
      * 1. Try the framework provided if available
      * 2. Fall back to reflection-based constructor invocation
      * 3. Throw MaskMeException if both approaches fail
-     * 
-     * @param <T> the specific MaskMeCondition type
+     *
+     * @param <T>            the specific MaskMeCondition type
      * @param conditionClass the condition class to instantiate
      * @return new condition instance
      * @throws MaskMeException if the condition cannot be created

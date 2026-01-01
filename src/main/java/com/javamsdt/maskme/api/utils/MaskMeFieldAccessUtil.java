@@ -20,22 +20,22 @@ import java.util.regex.Pattern;
  * Utility class for field access and placeholder replacement in MaskMe values.
  * Provides unified access to field values for both regular classes and records,
  * with support for context-aware masking using field placeholders.
- * 
+ *
  * <p>Placeholder format: [fieldName] where fieldName is any field in the containing object
- * 
+ *
  * <p>Use cases:
  * - Replace [name] with actual name field value in email masks
  * - Access field values for context-aware converter logic
  * - Support dynamic MaskMe patterns
  * - Enable cross-field referencing in masking scenarios
- * 
+ *
  * <p>Example usage:
  * <pre>{@code
  * // MaskMe value: "[name]@masked.com"
  * // Object: {name: "john", email: "john@real.com"}
  * // Result: "john@masked.com"
  * }</pre>
- * 
+ *
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
@@ -44,24 +44,24 @@ public class MaskMeFieldAccessUtil {
     private MaskMeFieldAccessUtil() {
         throw new MaskMeException("MaskMeFieldAccessUtil is not to be initialized");
     }
-    
+
     private static final Pattern CONTEXT_PATTERN = Pattern.compile("\\[([^]]+)]");
 
     /**
      * Extracts field value from the object containing the field by field name.
      * Handles both regular classes and records with a unified access pattern.
-     * 
+     *
      * <p>Use case: Get "name" field value.
-     * 
+     *
      * @param containingObject the object containing the field
-     * @param fieldName the name of the field to access
+     * @param fieldName        the name of the field to access
      * @return field value or null if not found/accessible
      */
     public static Object getFieldValue(Object containingObject, String fieldName) {
         if (containingObject == null || fieldName == null) {
             return null;
         }
-        
+
         Class<?> clazz = containingObject.getClass();
 
         try {
@@ -74,34 +74,34 @@ public class MaskMeFieldAccessUtil {
             return null;
         }
     }
-    
+
     /**
      * Detects if a MaskMe value contains field placeholders in [fieldName] format.
      * Used to determine if a placeholder replacement is needed.
-     * 
+     *
      * <p>Examples:
      * - "[name]@company.com" → true
      * - "***" → false
      * - "user-[id]-masked" → true
-     * 
+     *
      * @param value the MaskMe value to check
      * @return true if placeholders are present
      */
     public static boolean hasFieldPlaceholders(String value) {
         return value != null && CONTEXT_PATTERN.matcher(value).find();
     }
-    
+
     /**
      * Replaces all field placeholders in MaskMe value with actual field values.
      * Processes multiple placeholders and handles missing fields gracefully.
-     * 
+     *
      * <p>Replacement process:
      * 1. Find all [fieldName] patterns
      * 2. Extract field values from the object containing the field
      * 3. Replace placeholders with string representation of values
      * 4. Return processed MaskMe value
-     * 
-     * @param maskValue the MaskMe value containing placeholders
+     *
+     * @param maskValue        the MaskMe value containing placeholders
      * @param containingObject the object to extract field values from
      * @return processed MaskMe value with placeholders replaced
      */
@@ -109,25 +109,25 @@ public class MaskMeFieldAccessUtil {
         if (maskValue == null || containingObject == null) {
             return maskValue;
         }
-        
+
         Matcher matcher = CONTEXT_PATTERN.matcher(maskValue);
         if (!matcher.find()) {
             return maskValue;
         }
-        
+
         String result = maskValue;
         matcher.reset();
-        
+
         while (matcher.find()) {
             String placeholder = matcher.group(0); // [fieldName]
             String fieldName = matcher.group(1);   // fieldName
-            
+
             Object fieldValue = getFieldValue(containingObject, fieldName);
             if (fieldValue != null) {
                 result = result.replace(placeholder, fieldValue.toString());
             }
         }
-        
+
         return result;
     }
 

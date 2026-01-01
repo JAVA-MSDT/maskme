@@ -23,7 +23,7 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should return true for UUID type")
         void shouldReturnTrueForUuidType() {
             boolean result = converter.canConvert(UUID.class);
-            
+
             assertThat(result).isTrue();
         }
 
@@ -31,7 +31,7 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should return true for File type")
         void shouldReturnTrueForFileType() {
             boolean result = converter.canConvert(File.class);
-            
+
             assertThat(result).isTrue();
         }
 
@@ -39,7 +39,7 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should return true for Path type")
         void shouldReturnTrueForPathType() {
             boolean result = converter.canConvert(Path.class);
-            
+
             assertThat(result).isTrue();
         }
 
@@ -48,7 +48,7 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         void shouldReturnTrueForEnumTypes() {
             boolean statusResult = converter.canConvert(TestStatus.class);
             boolean priorityResult = converter.canConvert(TestPriority.class);
-            
+
             assertThat(statusResult).isTrue();
             assertThat(priorityResult).isTrue();
         }
@@ -59,7 +59,7 @@ class MaskMeSpecialTypeMaskMeConverterTest {
             boolean stringResult = converter.canConvert(String.class);
             boolean integerResult = converter.canConvert(Integer.class);
             boolean objectResult = converter.canConvert(Object.class);
-            
+
             assertThat(stringResult).isFalse();
             assertThat(integerResult).isFalse();
             assertThat(objectResult).isFalse();
@@ -74,9 +74,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should convert valid UUID string to UUID")
         void shouldConvertValidUuidStringToUuid() {
             String value = "550e8400-e29b-41d4-a716-446655440000";
-            
+
             Object result = converter.convert(value, UUID.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(UUID.class);
             assertThat(result).isEqualTo(UUID.fromString(value));
         }
@@ -85,9 +85,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should return default UUID for invalid UUID string")
         void shouldReturnDefaultUuidForInvalidUuidString() {
             String value = "invalid-uuid";
-            
+
             Object result = converter.convert(value, UUID.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(UUID.class);
             assertThat(result).isEqualTo(UUID.fromString("00000000-0000-0000-0000-000000000000"));
         }
@@ -96,9 +96,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should return default UUID for empty string")
         void shouldReturnDefaultUuidForEmptyString() {
             String value = "";
-            
+
             Object result = converter.convert(value, UUID.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(UUID.class);
             assertThat(result).isEqualTo(UUID.fromString("00000000-0000-0000-0000-000000000000"));
         }
@@ -107,9 +107,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should return null for null string due to exception handling")
         void shouldReturnNullForNullString() {
             String value = null;
-            
+
             Object result = converter.convert(value, UUID.class, null, new Object(), "field");
-            
+
             assertThat(result).isNull();
         }
     }
@@ -122,9 +122,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should convert string to File")
         void shouldConvertStringToFile() {
             String value = "/path/to/file.txt";
-            
+
             Object result = converter.convert(value, File.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(File.class);
             assertThat(((File) result).getPath()).isEqualTo(new File(value).getPath());
         }
@@ -133,9 +133,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should convert empty string to File")
         void shouldConvertEmptyStringToFile() {
             String value = "";
-            
+
             Object result = converter.convert(value, File.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(File.class);
             assertThat(((File) result).getPath()).isEqualTo("");
         }
@@ -144,9 +144,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should convert Windows path to File")
         void shouldConvertWindowsPathToFile() {
             String value = "C:\\Users\\test\\file.txt";
-            
+
             Object result = converter.convert(value, File.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(File.class);
             assertThat(((File) result).getPath()).isEqualTo(value);
         }
@@ -160,9 +160,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should convert valid string to Path")
         void shouldConvertValidStringToPath() {
             String value = "/valid/path";
-            
+
             Object result = converter.convert(value, Path.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(Path.class);
             assertThat(result).isEqualTo(Path.of(value));
         }
@@ -171,9 +171,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should return fallback path for blank string")
         void shouldReturnFallbackPathForBlankString() {
             String value = "";
-            
+
             Object result = converter.convert(value, Path.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(Path.class);
             assertThat(result).isEqualTo(Path.of("/path-to-the-heaven"));
         }
@@ -182,9 +182,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should return fallback path for whitespace string")
         void shouldReturnFallbackPathForWhitespaceString() {
             String value = "   ";
-            
+
             Object result = converter.convert(value, Path.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(Path.class);
             assertThat(result).isEqualTo(Path.of("/path-to-the-heaven"));
         }
@@ -193,9 +193,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should return fallback path for invalid path characters")
         void shouldReturnFallbackPathForInvalidPathCharacters() {
             String value = "\0invalid\0path";
-            
+
             Object result = converter.convert(value, Path.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(Path.class);
             assertThat(result).isEqualTo(Path.of("/path-to-the-heaven"));
         }
@@ -209,9 +209,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should convert exact match enum value")
         void shouldConvertExactMatchEnumValue() {
             String value = "ACTIVE";
-            
+
             Object result = converter.convert(value, TestStatus.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(TestStatus.class);
             assertThat(result).isEqualTo(TestStatus.ACTIVE);
         }
@@ -220,9 +220,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should convert lowercase enum value with case insensitive match")
         void shouldConvertLowercaseEnumValueWithCaseInsensitiveMatch() {
             String value = "active";
-            
+
             Object result = converter.convert(value, TestStatus.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(TestStatus.class);
             assertThat(result).isEqualTo(TestStatus.ACTIVE);
         }
@@ -231,9 +231,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should convert mixed case enum value with case insensitive match")
         void shouldConvertMixedCaseEnumValueWithCaseInsensitiveMatch() {
             String value = "InAcTiVe";
-            
+
             Object result = converter.convert(value, TestStatus.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(TestStatus.class);
             assertThat(result).isEqualTo(TestStatus.INACTIVE);
         }
@@ -242,9 +242,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should return null for invalid enum value")
         void shouldReturnNullForInvalidEnumValue() {
             String value = "INVALID_STATUS";
-            
+
             Object result = converter.convert(value, TestStatus.class, null, new Object(), "field");
-            
+
             assertThat(result).isNull();
         }
 
@@ -252,9 +252,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should convert different enum type")
         void shouldConvertDifferentEnumType() {
             String value = "HIGH";
-            
+
             Object result = converter.convert(value, TestPriority.class, null, new Object(), "field");
-            
+
             assertThat(result).isInstanceOf(TestPriority.class);
             assertThat(result).isEqualTo(TestPriority.HIGH);
         }
@@ -263,9 +263,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should handle empty string for enum conversion")
         void shouldHandleEmptyStringForEnumConversion() {
             String value = "";
-            
+
             Object result = converter.convert(value, TestStatus.class, null, new Object(), "field");
-            
+
             assertThat(result).isNull();
         }
     }
@@ -278,9 +278,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should return null for unsupported type")
         void shouldReturnNullForUnsupportedType() {
             String value = "test";
-            
+
             Object result = converter.convert(value, String.class, null, new Object(), "field");
-            
+
             assertThat(result).isNull();
         }
     }
@@ -293,9 +293,9 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @DisplayName("should return null when exception occurs during conversion")
         void shouldReturnNullWhenExceptionOccursDuringConversion() {
             String value = "test";
-            
+
             Object result = converter.convert(value, Integer.class, null, new Object(), "field");
-            
+
             assertThat(result).isNull();
         }
     }
@@ -307,8 +307,8 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         @Test
         @DisplayName("should return default priority of 0")
         void shouldReturnDefaultPriorityOfZero() {
-            int priority = converter.getPriority();
-            
+            int priority = converter.priority();
+
             assertThat(priority).isEqualTo(0);
         }
     }

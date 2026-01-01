@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Comprehensive test suite for MaskMeOnInput condition class.
  * Tests input comparison logic, runtime configuration scenarios,
  * and edge cases for conditional masking behavior.
- * 
+ *
  * @author Ahmed Samy
  * @since 1.0.0
  */
@@ -234,23 +234,33 @@ class MaskOnInputTest {
 
     // Test helper classes
     private static class TestObject {
-        private String name = "testName";
-        private int value = 42;
+        private final String name = "testName";
+        private final int value = 42;
 
-        public String getName() { return name; }
-        public int getValue() { return value; }
+        public String getName() {
+            return name;
+        }
+
+        public int getValue() {
+            return value;
+        }
     }
 
     private static class ComplexObject {
-        private String description;
-        private int number;
+        private final String description;
+        private final int number;
 
         public ComplexObject(String description, int number) {
             this.description = description;
             this.number = number;
         }
 
-        public String getDescription() { return description; }
-        public int getNumber() { return number; }
+        public String getDescription() {
+            return description;
+        }
+
+        public int getNumber() {
+            return number;
+        }
     }
 }
