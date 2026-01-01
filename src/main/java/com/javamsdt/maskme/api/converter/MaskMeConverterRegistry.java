@@ -6,8 +6,8 @@
  */
 package com.javamsdt.maskme.api.converter;
 
-import com.javamsdt.maskme.MaskMeProcessor;
 import com.javamsdt.maskme.api.exception.MaskMeException;
+import com.javamsdt.maskme.api.processor.MaskMeProcessor;
 import com.javamsdt.maskme.implementation.converter.*;
 
 import java.util.ArrayList;

@@ -1,4 +1,4 @@
-package com.javamsdt.maskme;
+package com.javamsdt.maskme.api.processor;
 
 import com.javamsdt.maskme.api.annotation.MaskMe;
 import com.javamsdt.maskme.api.condition.MaskMeCondition;

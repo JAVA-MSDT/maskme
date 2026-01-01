@@ -2,7 +2,7 @@
 
 # 🔄 Scoped Converter Registry – Safe Usage Guide
 
-The **Scoped Converter Registry** is maskMeConverter management system that provides **multiple isolation levels** for safe and flexible maskMeConverter usage.
+The **Scoped Converter Registry** is a maskMeConverter management system that provides **multiple isolation levels** for safe and flexible maskMeConverter usage.
 
 This system allows converters to be scoped to specific contexts, preventing cross-contamination and enabling safe testing, multi-tenant applications, and dynamic maskMeConverter management.
 
@@ -191,14 +191,14 @@ public class CustomDateConverter implements Converter {
                          String fieldName) {
         
         if ("birthDate".equals(fieldName)) {
-            return LocalDate.of(1900, 1, 1); // Always use 1900-01-01 for birth dates
+            return LocalDate.of(1900, 1, 1); // Always use 1900-01-01 for birthdates
         }
         
         if ("hiringDate".equals(fieldName)) {
             return LocalDate.now().minusYears(1); // Show as hired 1 year ago
         }
         
-        // For other date fields, use library default
+        // For another date field, use library default
         return null;
     }
 }
@@ -282,18 +282,13 @@ ConverterRegistry.registerRequestScoped(new CustomEmailConverter());
 #### **Configuration Class**
 
 ```java
-import masking.api.com.javamsdt.maskme.MaskMeProcessor;
+import masking.api.com.javamsdt.maskme.api.processor.MaskMeProcessor;
 import org.springframework.context.annotation.Bean;
 
 @Configuration
 public class MaskingConfiguration {
 
     private static final Logger LOG = LoggerFactory.getLogger(MaskingConfiguration.class);
-
-    @Bean
-    public MaskProcessor processor() {
-        return new MaskProcessor();
-    }
 
     @PostConstruct
     public void initializeConverters() {
@@ -358,28 +353,31 @@ public class RequestScopeFilter implements Filter {
 #### **REST Controller Example**
 
 ```java
-import masking.api.com.javamsdt.maskme.MaskMeProcessor;
-
+import com.javamsdt.maskme.MaskMeInitializer;
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
-    private final MaskProcessor processor; // Declared as a bean in your configuration
 
-    public UserController(MaskProcessor processor) {
-        this.processor = processor;
+    private final UserService userService;
+    private final UserMapper userMapper;
+
+    public UserController(UserService userService, UserMapper userMapper) {
+        this.userService = userService;
+        this.userMapper = userMapper;
     }
 
     @GetMapping("/{id}")
-    public UserDto getUser(@PathVariable Long id) {
-        // Converters will automatically use:
-        // 1. Request-scoped converters (user-specific)
-        // 2. Global converters (application-wide)
-        // 3. Default converters (built-in)
+    public UserDto getUser(@PathVariable Long id,
+                           @RequestHeader("Mask-Input") String maskInput,
+                           @RequestHeader("Mask-Phone") String maskPhone) {
 
         User user = userService.findById(id);
         UserDto dto = userMapper.toDto(user);
 
-        return processor.process(dto);
+        return MaskMeInitializer.mask(dto,
+                MaskMeOnInput.class, maskInput,
+                MaskPhone.class, maskPhone
+        );
     }
 }
 ```
@@ -387,22 +385,24 @@ public class UserController {
 ### **☕ Regular Java Application**
 
 #### **Command-Line Application**
+
 ```java
+import com.javamsdt.maskme.MaskMeInitializer;
+
 public class CommandLineApp {
-    
+
     static void main(String[] args) {
         // Initialize converters
         ConverterRegistry.clearGlobal();
         ConverterRegistry.registerGlobal(new CustomEmailConverter());
-        
+
         // Process data
         List<UserDto> users = loadUsers();
-        MaskProcessor processor = new MaskProcessor();
-        
+
         List<UserDto> maskedUsers = users.stream()
-            .map(processor::process)
-            .collect(Collectors.toList());
-        
+                .map(MaskMeInitializer::mask)
+                .collect(Collectors.toList());
+
         // Clean up
         ConverterRegistry.clearGlobal();
     }
@@ -410,17 +410,19 @@ public class CommandLineApp {
 ```
 
 #### **Background Job Processing**
+
 ```java
+import com.javamsdt.maskme.MaskMeInitializer;
+
 public class BackgroundJobService {
-    
+
     public void processBatchJob(List<UserDto> batch) {
         // Add job-specific converters (thread-local)
         ConverterRegistry.registerThreadLocal(new BatchJobConverter());
-        
+
         try {
-            MaskProcessor processor = new MaskProcessor();
-            batch.forEach(processor::process);
-            
+            batch.forEach(MaskMeInitializer::mask);
+
             // Job-specific converters only affect this thread
         } finally {
             // ✅ SAFE: Clean up thread-local converters
@@ -436,11 +438,6 @@ public class BackgroundJobService {
 ```java
 @ApplicationScoped
 public class MaskingInitializer {
-
-    @Produces
-    public MaskProcessor processor() {
-        return new MaskProcessor();
-    }
     
     @PostConstruct
     public void init() {
@@ -460,34 +457,35 @@ public class MaskingInitializer {
 ```
 
 #### **Quarkus REST Endpoint**
+
 ```java
+import com.javamsdt.maskme.MaskMeInitializer;
+
 @Path("/users")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class UserResource {
-    
+
     @Inject
     UserService userService;
 
-    @Inject
-    MaskProcessor processor; // Declared as a bean in your configuration
-    
     @GET
     @Path("/{id}")
     public UserDto getUser(@PathParam("id") Long id,
-                          @Context HttpServletRequest request) {
-        
+                           @Context HttpServletRequest request,
+                           @HeaderParam("Mask-Input") String maskInput) {
+
         // Start request scope for Quarkus
         ConverterRegistry.startRequestScope(request.getRequestId());
-        
+
         try {
             // Add request-specific converters
             ConverterRegistry.registerRequestScoped(new UserContextConverter());
-            
+
             User user = userService.findById(id);
             UserDto dto = convertToDto(user);
-            
-            return processor.process(dto);
+
+            return MaskMeInitializer.mask(dto, MaskMeOnInput.class, maskInput);
         } finally {
             ConverterRegistry.endRequestScope();
         }
@@ -498,75 +496,80 @@ public class UserResource {
 ## 🧪 Testing with Scoped Converters
 
 ### **JUnit 5 – Safe Test Isolation**
+
 ```java
+import com.javamsdt.maskme.MaskMeInitializer;
+
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
-    
+
     private UserService userService;
-    private MaskProcessor processor;
-    
+
     @BeforeEach
     void setUp() {
         userService = new UserService();
-        processor = new MaskProcessor();
-        
+
         // ✅ SAFE: Thread-local converters for test isolation
         ConverterRegistry.clearThreadLocal();
         ConverterRegistry.registerThreadLocal(new TestEmailConverter());
         ConverterRegistry.registerThreadLocal(new TestPhoneConverter());
     }
-    
+
     @AfterEach
     void tearDown() {
         // ✅ SAFE: Clean up only this thread's converters
         ConverterRegistry.clearThreadLocal();
     }
-    
+
     @Test
     void testUserMasking() {
         UserDto user = new UserDto("test@example.com", "123-456-7890");
-        UserDto masked = processor.process(user);
-        
+        UserDto masked = MaskMeInitializer.mask(user);
+
         assertThat(masked.email()).isEqualTo("[TEST-MASKED]");
         assertThat(masked.phone()).isEqualTo("[TEST-PHONE]");
     }
-    
+
     @Test
     void testAnotherTest() {
-        // This test has a CLEAN maskMeConverter state 
+        // This test has a CLEAN converter state 
         // Previous test's converters don't affect this one
     }
 }
 ```
 
 ### **Spring Boot Test**
+
 ```java
+
+
 @SpringBootTest
 @AutoConfigureMockMvc
 class UserControllerIntegrationTest {
-    
+
     @Autowired
     private MockMvc mockMvc;
-    
+
     @BeforeEach
     void setUp() {
         // Clear any previous converters
         ConverterRegistry.clearThreadLocal();
-        
+
         // Register test-specific converters
         ConverterRegistry.registerThreadLocal(new IntegrationTestConverter());
     }
-    
+
     @AfterEach
     void tearDown() {
         ConverterRegistry.clearThreadLocal();
     }
-    
+
     @Test
     void getUser_shouldApplyTestConverters() throws Exception {
-        mockMvc.perform(get("/api/users/1"))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.email").value("[INTEGRATION-TEST]"));
+        mockMvc.perform(get("/api/users/1")
+                        .header("Mask-Input", "MaskMe"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("[INTEGRATION-TEST]"));
     }
 }
 ```
@@ -762,14 +765,14 @@ public class ConverterMonitoringAspect {
 
 ## 🚨 Troubleshooting Guide
 
-| Problem                       | Solution                                                                |
-|-------------------------------|-------------------------------------------------------------------------|
-| **Converter not executing**   | Check scope: Is maskMeConverter registered in correct scope?                  |
+| Problem                             | Solution                                                                |
+|-------------------------------------|-------------------------------------------------------------------------|
+| **Converter not executing**         | Check scope: Is maskMeConverter registered in correct scope?            |
 | **Wrong maskMeConverter executing** | Check priority: Higher priority converters execute first                |
-| **Memory leak**               | Always call `clearThreadLocal()` in finally block                       |
-| **Test contamination**        | Use `@BeforeEach` to clear thread-local converters                      |
-| **Request scope not working** | Ensure `startRequestScope()` is called before `registerRequestScoped()` |
-| **Performance issues**        | Limit converters in request/thread scope; prefer global                 |
+| **Memory leak**                     | Always call `clearThreadLocal()` in finally block                       |
+| **Test contamination**              | Use `@BeforeEach` to clear thread-local converters                      |
+| **Request scope not working**       | Ensure `startRequestScope()` is called before `registerRequestScoped()` |
+| **Performance issues**              | Limit converters in request/thread scope; prefer global                 |
 
 ## 📊 Scope Decision Tree
 

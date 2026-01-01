@@ -244,6 +244,41 @@ public class MaskPhone implements MaskMeCondition {
 
 ### 3. Use in Controller
 
+#### Option A: Using MaskMeInitializer (Recommended)
+```java
+@RestController
+@RequestMapping("/users")
+@RequiredArgsConstructor
+public class UserController {
+    
+    private final UserService userService;
+    private final UserMapper userMapper;
+    
+    @GetMapping("/masked/{id}")
+    public UserDto getMaskedUserById(@PathVariable final Long id,
+                                     @RequestHeader("Mask-Input") String maskInput,
+                                     @RequestHeader("Mask-Phone") String maskPhone) {
+        
+        return MaskMeInitializer.mask(
+            userMapper.toDto(userService.findUserById(id)),
+            MaskMeOnInput.class, maskInput,
+            MaskPhone.class, maskPhone
+        );
+    }
+    
+    @GetMapping
+    public List<UserDto> getUsers(@RequestHeader("Mask-Input") String maskInput) {
+        return userService.findUsers().stream()
+                .map(user -> MaskMeInitializer.mask(
+                    userMapper.toDto(user),
+                    MaskMeOnInput.class, maskInput
+                ))
+                .toList();
+    }
+}
+```
+
+#### Option B: Using MaskMeProcessor Directly, in case you would like more control in finally block
 ```java
 @RestController
 @RequestMapping("/users")
@@ -267,20 +302,17 @@ public class UserController {
             processor.clearInputs();
         }
     }
-    
-    @GetMapping
-    public List<UserDto> getUsers(@RequestHeader("Mask-Input") String maskInput) {
-        try {
-            processor.setConditionInput(MaskMeOnInput.class, maskInput);
-            return userService.findUsers().stream()
-                    .map(user -> processor.process(userMapper.toDto(user)))
-                    .toList();
-        } finally {
-            processor.clearInputs();
-        }
-    }
 }
 ```
+
+### 🎯 Benefits of Using MaskMeInitializer
+
+- ✅ **No Dependency Injection**: No need to inject `MaskMeProcessor`
+- ✅ **Automatic Cleanup**: No manual try-finally blocks required
+- ✅ **Thread Safety**: Built-in ThreadLocal management
+- ✅ **Cleaner Code**: Reduces boilerplate from 15+ lines to 3 lines
+- ✅ **Memory Safe**: Automatic ThreadLocal cleanup prevents leaks
+- ✅ **Same Functionality**: Maintains all class-to-input mapping capabilities
 
 ## 🔧 Advanced Features
 
@@ -288,17 +320,15 @@ public class UserController {
 
 The library includes intelligent field-specific processing:
 
-- **Name fields**: Automatically append "[][]" to mask values for identification
-- **Email fields**: Domain replacement when original contains '@' symbol
 - **Placeholder support**: Use `[fieldName]` to reference other field values
 
 ```java
 public record UserDto(
     @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "****")
-    String name, // Results in "****[][]"
+    String name, // Results in "****"
     
     @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "[name] it is me")
-    String email, // Results in "john@[name] it is me.domain" if original is "john@company.com"
+    String email, // Results in "john@[name] it is me.domain" if the original is "john@company.com"
     
     @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "[id]-[genderId]")
     String displayName // Results in "123-M" if id=123 and genderId="M"
@@ -352,7 +382,7 @@ public class CustomNumberConverter implements Converter {
 }
 ```
 
-### [🔄 Scoped Converter Registry – Safe Usage Guide](docs/Converter.md)
+### [🔄 Custom Converter Usage Guide](docs/Converter.md)
 
 🔧 Framework Configuration
 
@@ -373,15 +403,10 @@ public class MaskingConfiguration {
    @PostConstruct
    public void registerCustomConverters() {
       registerMaskConditionProvider();
-      // Clear Global,  to avoid any memory leak from previous application run.
+      // Clear Global, to avoid any memory leak from a previous application run.
       MaskMeConverterRegistry.clearGlobal();
       // Register user's custom converters
       MaskMeConverterRegistry.registerGlobal(new CustomStringConverter());
-   }
-
-   @Bean
-   public MaskMeProcessor maskProcessor() {
-      return new MaskMeProcessor();
    }
 
    // Add it to avoid Failed to get bean of type exception,
@@ -479,17 +504,15 @@ public class RoleBasedCondition implements MaskMeCondition {
 public class UserController {
     
     private final UserService userService;
-    private final MaskMeProcessor processor;
     
-    public UserController(UserService userService, MaskMeProcessor processor) {
+    public UserController(UserService userService) {
         this.userService = userService;
-        this.processor = processor;
     }
     
     @GetMapping("/user/{id}")
     public UserDto getUser(@PathVariable Long id) {
         UserDto dto = userService.getUserDto(id);
-        return processor.process(dto);
+        return MaskMeInitializer.mask(dto);
     }
 }
 
@@ -507,11 +530,9 @@ public record UserDto(
 public class UserController {
     
     private final UserService userService;
-    private final MaskMeProcessor processor;
     
-    public UserController(UserService userService, MaskMeProcessor processor) {
+    public UserController(UserService userService) {
         this.userService = userService;
-        this.processor = processor;
     }
     
     @GetMapping("/user/{id}/conditional")
@@ -519,15 +540,11 @@ public class UserController {
                                       @RequestParam boolean maskEmail,
                                       @RequestParam boolean maskPhone) {
         
-        try {
-            processor.setConditionInput(EmailMaskCondition.class, maskEmail);
-            processor.setConditionInput(PhoneMaskCondition.class, maskPhone);
-            
-            UserDto dto = userService.getUserDto(id);
-            return processor.process(dto);
-        } finally {
-            processor.clearInputs();
-        }
+        UserDto dto = userService.getUserDto(id);
+        return MaskMeInitializer.mask(dto,
+            EmailMaskCondition.class, maskEmail,
+            PhoneMaskCondition.class, maskPhone
+        );
     }
 }
 ```
@@ -626,26 +643,18 @@ The library uses a modular maskMeConverter system that automatically converts ma
 @SpringBootTest
 class MaskingTest {
     
-    @Autowired
-    private MaskProcessor processor;
-    
     @Test
     public void testMaskingWithInput() {
         // Given
         UserDto original = new UserDto(1L, "John Doe", "john@email.com");
         
-        try {
-            // When
-            processor.setConditionInput(MaskOnInput.class, "MaskMe");
-            UserDto masked = processor.process(original);
-            
-            // Then
-            assertNotEquals(original, masked);
-            assertEquals("[id]-[genderId]", masked.name());
-            assertEquals("john@email.com", masked.email());
-        } finally {
-            processor.clearInputs();
-        }
+        // When
+        UserDto masked = MaskMeInitializer.mask(original, MaskOnInput.class, "MaskMe");
+        
+        // Then
+        assertNotEquals(original, masked);
+        assertEquals("[id]-[genderId]", masked.name());
+        assertEquals("john@email.com", masked.email());
     }
 }
 ```
@@ -681,8 +690,8 @@ public class UserControllerTest {
     - For custom objects, consider returning `null`
 
 2. **Memory leaks**
-    - Always use `clearInputs()` in finally block
-    - Don't store a processor instance as a bean with a scope other than singleton
+    - Use MaskMeInitializer for automatic cleanup
+    - Or always use `clearInputs()` in finally block when using MaskMeProcessor directly
 3. **Exception**
       - NoSuchBeanDefinitionException (AlwaysMaskMeCondition and/or MaskMeOnInput).
         - You can ignore the exception because the library is pure java and those beans will not be registered in the context by default.
@@ -721,18 +730,15 @@ public class UserControllerTest {
 4. **Type Safety**: Leverage the maskMeConverter system for automatic type conversion
 
 ```java
-// ✅ Good - Spring managed with proper cleanup
-@Component
-public class BusinessLogicCondition implements MaskCondition {
-    @Autowired private BusinessService service;
-    
-    @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
-        return service.shouldMaskField(fieldValue);
-    }
+// ✅ Good - Using MaskMeInitializer (Recommended)
+@GetMapping("/users")
+public List<UserDto> getUsers(@RequestHeader("MaskMe-Input") String input) {
+    return users.stream()
+        .map(user -> MaskMeInitializer.mask(user, MaskOnInput.class, input))
+        .toList();
 }
 
-// ✅ Good - Proper controller usage
+// ✅ Good - Manual processor with proper cleanup
 @GetMapping("/users")
 public List<UserDto> getUsers(@RequestHeader("MaskMe-Input") String input) {
     try {
