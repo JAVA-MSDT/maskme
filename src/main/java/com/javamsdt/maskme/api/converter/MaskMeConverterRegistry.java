@@ -338,10 +338,24 @@ public class MaskMeConverterRegistry {
         clearThreadLocal();
     }
 
+    /**
+     * Determines if the converter chain should continue after a null result.
+     * Fallback converter is the last resort, so chain stops there.
+     *
+     * @param maskMeConverter the converter that returned null
+     * @return true if next converter should be tried, false to stop chain
+     */
     private static boolean shouldTryNextConverter(MaskMeConverter maskMeConverter) {
         return !(maskMeConverter instanceof MaskMeFallbackMaskMeConverter);
     }
 
+    /**
+     * Returns appropriate default value for primitive types, null for reference types.
+     * Used as last resort when no converter can handle the type.
+     *
+     * @param type the class type to get default value for
+     * @return default value for primitives, null for reference types
+     */
     private static Object getDefaultValue(Class<?> type) {
         if (type == boolean.class) return false;
         if (type == byte.class) return (byte) 0;

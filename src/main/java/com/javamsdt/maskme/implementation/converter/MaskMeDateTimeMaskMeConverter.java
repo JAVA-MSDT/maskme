@@ -99,6 +99,12 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
         }
     }
 
+    /**
+     * Converts string to MonthDay with fallback to January 1st.
+     *
+     * @param value string in MM-dd format
+     * @return parsed MonthDay or MonthDay.of(1, 1) if parsing fails
+     */
     private MonthDay handleMonthDay(String value) {
         try {
             return MonthDay.parse(value, DateTimeFormatter.ofPattern("MM-dd"));
@@ -107,6 +113,12 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
         }
     }
 
+    /**
+     * Converts string to YearMonth with fallback to April 571.
+     *
+     * @param value string in yyyy-MM format
+     * @return parsed YearMonth or YearMonth.of(571, 4) if parsing fails
+     */
     private YearMonth handleYearMonth(String value) {
         try {
             return YearMonth.parse(value, DateTimeFormatter.ofPattern("yyyy-MM"));
@@ -115,6 +127,12 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
         }
     }
 
+    /**
+     * Converts string to OffsetDateTime with fallback to 1900-01-01T00:00:00+00:00.
+     *
+     * @param value string in ISO offset date-time format
+     * @return parsed OffsetDateTime or default if parsing fails
+     */
     private OffsetDateTime handleOffsetDateTime(String value) {
         try {
             return OffsetDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
@@ -123,6 +141,12 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
         }
     }
 
+    /**
+     * Converts string to ZonedDateTime with fallback to 1900-01-01 in system timezone.
+     *
+     * @param value string in ISO zoned date-time format
+     * @return parsed ZonedDateTime or default if parsing fails
+     */
     private ZonedDateTime handleZonedDateTime(String value) {
         try {
             return ZonedDateTime.parse(value, DateTimeFormatter.ISO_ZONED_DATE_TIME);
@@ -131,6 +155,12 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
         }
     }
 
+    /**
+     * Converts string to LocalTime with fallback to LocalTime.MIN.
+     *
+     * @param value string in ISO local time format
+     * @return parsed LocalTime or LocalTime.MIN if parsing fails
+     */
     private LocalTime handleLocalTime(String value) {
         try {
             return LocalTime.parse(value, DateTimeFormatter.ISO_LOCAL_TIME);
@@ -139,6 +169,12 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
         }
     }
 
+    /**
+     * Converts string to SQL Date with fallback to 1900-01-01.
+     *
+     * @param value string date representation
+     * @return SQL Date or default if parsing fails
+     */
     private java.sql.Date handleSqlDate(String value) {
         LocalDate localDate = handleLocalDate(value);
         return java.sql.Date.valueOf(Objects
@@ -146,6 +182,12 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
                         () -> LocalDate.parse("1900-01-01", DateTimeFormatter.ISO_LOCAL_DATE)));
     }
 
+    /**
+     * Converts string to SQL Time with fallback to LocalTime.MIN.
+     *
+     * @param value string in ISO local time format
+     * @return SQL Time or default if parsing fails
+     */
     private java.sql.Time handleSqlTime(String value) {
         try {
             LocalTime localTime = LocalTime.parse(value, DateTimeFormatter.ISO_LOCAL_TIME);
@@ -155,7 +197,13 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
         }
     }
 
-
+    /**
+     * Converts string to LocalDate using multiple format attempts.
+     * Tries various date formats before falling back to 1900-01-01.
+     *
+     * @param value string date representation
+     * @return parsed LocalDate or LocalDate.of(1900, 1, 1) if all formats fail
+     */
     private LocalDate handleLocalDate(String value) {
         for (DateTimeFormatter formatter : DATE_FORMATTERS) {
             try {
@@ -166,6 +214,13 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
         return LocalDate.of(1900, 1, 1);
     }
 
+    /**
+     * Converts string to LocalDateTime using multiple format attempts.
+     * Tries various datetime formats before falling back to 1900-01-01T00:00:00.
+     *
+     * @param value string datetime representation
+     * @return parsed LocalDateTime or default if all formats fail
+     */
     private LocalDateTime handleLocalDateTime(String value) {
         for (DateTimeFormatter formatter : DATE_TIME_FORMATTERS) {
             try {
@@ -176,6 +231,13 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
         return LocalDateTime.parse("1900-01-01T00:00:00", DateTimeFormatter.ISO_LOCAL_DATE_TIME);
     }
 
+    /**
+     * Converts string to Instant with support for ISO format and epoch timestamps.
+     * Handles both epoch seconds and milliseconds based on string length.
+     *
+     * @param value string instant representation or epoch timestamp
+     * @return parsed Instant or INSTANT_DEFAULT if parsing fails
+     */
     private Instant handleInstant(String value) {
         try {
             return Instant.parse(value);
@@ -191,6 +253,12 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
         }
     }
 
+    /**
+     * Converts string to Year with fallback to year 571.
+     *
+     * @param value string year representation
+     * @return parsed Year or Year.of(571) if parsing fails
+     */
     private Year handleYear(String value) {
         try {
             return Year.parse(value);
@@ -203,6 +271,12 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
         }
     }
 
+    /**
+     * Converts string to java.util.Date with support for ISO format and epoch timestamps.
+     *
+     * @param value string date representation or epoch timestamp
+     * @return parsed Date or default if parsing fails
+     */
     private java.util.Date handleUtilDate(String value) {
         try {
             Instant instant = Instant.parse(value);
@@ -217,6 +291,12 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
         }
     }
 
+    /**
+     * Converts string to SQL Timestamp with support for ISO format and epoch timestamps.
+     *
+     * @param value string timestamp representation or epoch timestamp
+     * @return parsed Timestamp or default if parsing fails
+     */
     private java.sql.Timestamp handleSqlTimestamp(String value) {
         try {
             Instant instant = Instant.parse(value);

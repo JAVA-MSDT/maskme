@@ -89,6 +89,15 @@ public class MaskConditionFactory {
         return getConditionUsingReflection(conditionClass);
     }
 
+    /**
+     * Creates condition instance using reflection as fallback mechanism.
+     * Used when no framework provider is available or framework provider fails.
+     *
+     * @param <T> the specific MaskMeCondition type
+     * @param conditionClass the condition class to instantiate
+     * @return new condition instance created via reflection
+     * @throws MaskMeException if reflection-based instantiation fails
+     */
     private static <T extends MaskMeCondition> T getConditionUsingReflection(Class<T> conditionClass) {
         // Reflection fallback for non-Spring contexts or non-managed beans
         try {

@@ -32,10 +32,20 @@ public class MaskMeException extends RuntimeException {
         super(message, cause);
     }
 
+    /**
+     * Creates a new MaskMeException with a descriptive message only.
+     *
+     * @param message descriptive error message
+     */
     public MaskMeException(String message) {
         super(message);
     }
 
+    /**
+     * Creates a new MaskMeException wrapping an underlying cause.
+     *
+     * @param cause the underlying exception that triggered this error
+     */
     public MaskMeException(Throwable cause) {
         super(cause);
     }
