@@ -13,8 +13,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.fail;
 
 @DisplayName("MaskMeConverterRegistry Tests")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -68,12 +68,12 @@ class MaskMeMaskMeConverterRegistryTest {
             constructor.setAccessible(true);
 
             // When & Then
-            var exception = assertThrows(java.lang.reflect.InvocationTargetException.class, () -> {
-                constructor.newInstance();
-            });
-
-            assertThat(exception.getCause()).isInstanceOf(MaskMeException.class);
-            assertThat(exception.getCause().getMessage()).isEqualTo("MaskMeConverterRegistry is not to be initialized");
+            assertThatThrownBy(() -> constructor.newInstance())
+                .isInstanceOf(java.lang.reflect.InvocationTargetException.class)
+                .satisfies(exception -> {
+                    assertThat(exception.getCause()).isInstanceOf(MaskMeException.class);
+                    assertThat(exception.getCause().getMessage()).isEqualTo("MaskMeConverterRegistry is not to be initialized");
+                });
         }
     }
 
@@ -691,7 +691,7 @@ class MaskMeMaskMeConverterRegistryTest {
                 assertThat(method.invoke(null, UnsupportedPrimitiveType.class)).isNull();
 
             } catch (Exception e) {
-                fail("Failed to test getDefaultValue method: " + e.getMessage());
+                fail("Failed to test getDefaultValue method: " + e.getMessage(), e);
             }
         }
 

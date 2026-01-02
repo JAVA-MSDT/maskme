@@ -4,7 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("MaskMeFallbackMaskMeConverter Tests")
 class MaskMeFallbackMaskMeConverterTest {
@@ -19,10 +19,10 @@ class MaskMeFallbackMaskMeConverterTest {
         @DisplayName("should always return true as fallback")
         void shouldAlwaysReturnTrueAsFallback() {
             // Given & When & Then
-            assertTrue(converter.canConvert(String.class));
-            assertTrue(converter.canConvert(Integer.class));
-            assertTrue(converter.canConvert(CustomType.class));
-            assertTrue(converter.canConvert(Object.class));
+            assertThat(converter.canConvert(String.class)).isTrue();
+            assertThat(converter.canConvert(Integer.class)).isTrue();
+            assertThat(converter.canConvert(CustomType.class)).isTrue();
+            assertThat(converter.canConvert(Object.class)).isTrue();
         }
     }
 
@@ -40,9 +40,9 @@ class MaskMeFallbackMaskMeConverterTest {
             Object result = converter.convert(value, StringBuilder.class, null, new Object(), "field");
 
             // Then
-            assertNotNull(result);
-            assertInstanceOf(StringBuilder.class, result);
-            assertEquals("123", result.toString());
+            assertThat(result).isNotNull();
+            assertThat(result).isInstanceOf(StringBuilder.class);
+            assertThat(result.toString()).isEqualTo("123");
         }
 
         @Test
@@ -55,8 +55,8 @@ class MaskMeFallbackMaskMeConverterTest {
             Object result = converter.convert(value, CustomTypeWithDefaultConstructor.class, null, new Object(), "field");
 
             // Then
-            assertNotNull(result);
-            assertInstanceOf(CustomTypeWithDefaultConstructor.class, result);
+            assertThat(result).isNotNull();
+            assertThat(result).isInstanceOf(CustomTypeWithDefaultConstructor.class);
         }
 
         @Test
@@ -69,7 +69,7 @@ class MaskMeFallbackMaskMeConverterTest {
             Object result = converter.convert(value, CustomTypeWithoutConstructors.class, null, new Object(), "field");
 
             // Then
-            assertNull(result);
+            assertThat(result).isNull();
         }
 
         @Test
@@ -82,9 +82,9 @@ class MaskMeFallbackMaskMeConverterTest {
             Object result = converter.convert(value, CustomTypeWithSetValue.class, null, new Object(), "field");
 
             // Then
-            assertNotNull(result);
-            assertInstanceOf(CustomTypeWithSetValue.class, result);
-            assertEquals("test", ((CustomTypeWithSetValue) result).getValue());
+            assertThat(result).isNotNull();
+            assertThat(result).isInstanceOf(CustomTypeWithSetValue.class);
+            assertThat(((CustomTypeWithSetValue) result).getValue()).isEqualTo("test");
         }
 
         @Test
@@ -97,8 +97,8 @@ class MaskMeFallbackMaskMeConverterTest {
             Object result = converter.convert(value, CustomTypeWithDefaultConstructor.class, null, new Object(), "field");
 
             // Then
-            assertNotNull(result);
-            assertInstanceOf(CustomTypeWithDefaultConstructor.class, result);
+            assertThat(result).isNotNull();
+            assertThat(result).isInstanceOf(CustomTypeWithDefaultConstructor.class);
         }
     }
 

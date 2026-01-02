@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("MaskMeNumberMaskMeConverter Tests")
 class MaskMeNumberMaskMeConverterTest {
@@ -22,19 +22,19 @@ class MaskMeNumberMaskMeConverterTest {
         @DisplayName("should return true for numeric types")
         void shouldReturnTrueForNumericTypes() {
             // Given & When & Then
-            assertTrue(converter.canConvert(Integer.class));
-            assertTrue(converter.canConvert(int.class));
-            assertTrue(converter.canConvert(Long.class));
-            assertTrue(converter.canConvert(BigDecimal.class));
-            assertTrue(converter.canConvert(Double.class));
+            assertThat(converter.canConvert(Integer.class)).isTrue();
+            assertThat(converter.canConvert(int.class)).isTrue();
+            assertThat(converter.canConvert(Long.class)).isTrue();
+            assertThat(converter.canConvert(BigDecimal.class)).isTrue();
+            assertThat(converter.canConvert(Double.class)).isTrue();
         }
 
         @Test
         @DisplayName("should return false for non-numeric types")
         void shouldReturnFalseForNonNumericTypes() {
             // Given & When & Then
-            assertFalse(converter.canConvert(String.class));
-            assertFalse(converter.canConvert(Boolean.class));
+            assertThat(converter.canConvert(String.class)).isFalse();
+            assertThat(converter.canConvert(Boolean.class)).isFalse();
         }
     }
 
@@ -52,7 +52,7 @@ class MaskMeNumberMaskMeConverterTest {
             Object result = converter.convert(value, Integer.class, null, new Object(), "field");
 
             // Then
-            assertEquals(123, result);
+            assertThat(result).isEqualTo(123);
         }
 
         @Test
@@ -65,7 +65,7 @@ class MaskMeNumberMaskMeConverterTest {
             Object result = converter.convert(value, BigDecimal.class, null, new Object(), "field");
 
             // Then
-            assertEquals(new BigDecimal("123.45"), result);
+            assertThat(result).isEqualTo(new BigDecimal("123.45"));
         }
 
 
@@ -79,7 +79,7 @@ class MaskMeNumberMaskMeConverterTest {
             Object result = converter.convert(value, int.class, null, new Object(), "field");
 
             // Then
-            assertEquals(0, result);
+            assertThat(result).isEqualTo(0);
         }
 
         @Test
@@ -92,7 +92,7 @@ class MaskMeNumberMaskMeConverterTest {
             Object result = converter.convert(value, Integer.class, null, new Object(), "field");
 
             // Then
-            assertEquals(0, result);
+            assertThat(result).isEqualTo(0);
         }
 
         @Test
@@ -105,18 +105,42 @@ class MaskMeNumberMaskMeConverterTest {
             Object result = converter.convert(value, BigInteger.class, null, new Object(), "field");
 
             // Then
-            assertEquals(new BigInteger("12345678901234567890"), result);
+            assertThat(result).isEqualTo(new BigInteger("12345678901234567890"));
         }
 
         @Test
         @DisplayName("should convert string to primitive types")
         void shouldConvertStringToPrimitiveTypes() {
             // Given & When & Then
-            assertEquals((byte) 1, converter.convert("1", byte.class, null, new Object(), "field"));
-            assertEquals((short) 123, converter.convert("123", short.class, null, new Object(), "field"));
-            assertEquals(123L, converter.convert("123", long.class, null, new Object(), "field"));
-            assertEquals(123.45f, converter.convert("123.45", float.class, null, new Object(), "field"));
-            assertEquals(123.45d, converter.convert("123.45", double.class, null, new Object(), "field"));
+            assertThat(converter.convert("1", byte.class, null, new Object(), "field")).isEqualTo((byte) 1);
+            assertThat(converter.convert("123", short.class, null, new Object(), "field")).isEqualTo((short) 123);
+            assertThat(converter.convert("123", long.class, null, new Object(), "field")).isEqualTo(123L);
+            assertThat(converter.convert("123.45", float.class, null, new Object(), "field")).isEqualTo(123.45f);
+            assertThat(converter.convert("123.45", double.class, null, new Object(), "field")).isEqualTo(123.45d);
+        }
+
+        @Test
+        @DisplayName("should return zero for all numeric types with invalid values")
+        void shouldReturnZeroForAllNumericTypesWithInvalidValues() {
+            String invalidValue = "invalid";
+            
+            // Primitive types
+            assertThat(converter.convert(invalidValue, byte.class, null, new Object(), "field")).isEqualTo((byte) 0);
+            assertThat(converter.convert(invalidValue, short.class, null, new Object(), "field")).isEqualTo((short) 0);
+            assertThat(converter.convert(invalidValue, long.class, null, new Object(), "field")).isEqualTo(0L);
+            assertThat(converter.convert(invalidValue, float.class, null, new Object(), "field")).isEqualTo(0.0f);
+            assertThat(converter.convert(invalidValue, double.class, null, new Object(), "field")).isEqualTo(0.0d);
+            
+            // Wrapper types
+            assertThat(converter.convert(invalidValue, Byte.class, null, new Object(), "field")).isEqualTo((byte) 0);
+            assertThat(converter.convert(invalidValue, Short.class, null, new Object(), "field")).isEqualTo((short) 0);
+            assertThat(converter.convert(invalidValue, Long.class, null, new Object(), "field")).isEqualTo(0L);
+            assertThat(converter.convert(invalidValue, Float.class, null, new Object(), "field")).isEqualTo(0.0f);
+            assertThat(converter.convert(invalidValue, Double.class, null, new Object(), "field")).isEqualTo(0.0d);
+            
+            // Big number types
+            assertThat(converter.convert(invalidValue, BigInteger.class, null, new Object(), "field")).isEqualTo(BigInteger.ZERO);
+            assertThat(converter.convert(invalidValue, BigDecimal.class, null, new Object(), "field")).isEqualTo(BigDecimal.ZERO);
         }
     }
 }

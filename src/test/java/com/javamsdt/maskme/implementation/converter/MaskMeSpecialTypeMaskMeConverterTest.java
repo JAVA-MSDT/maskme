@@ -239,6 +239,18 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         }
 
         @Test
+        @DisplayName("should use case insensitive fallback when exact uppercase match fails")
+        void shouldUseCaseInsensitiveFallbackWhenExactUppercaseMatchFails() {
+            // Use a value that won't match when converted to uppercase
+            String value = "Active"; // This will become "ACTIVE" but enum constant is "ACTIVE"
+            
+            Object result = converter.convert(value, TestStatusMixed.class, null, new Object(), "field");
+
+            assertThat(result).isInstanceOf(TestStatusMixed.class);
+            assertThat(result).isEqualTo(TestStatusMixed.Active);
+        }
+
+        @Test
         @DisplayName("should return null for invalid enum value")
         void shouldReturnNullForInvalidEnumValue() {
             String value = "INVALID_STATUS";
@@ -319,5 +331,10 @@ class MaskMeSpecialTypeMaskMeConverterTest {
 
     private enum TestPriority {
         LOW, MEDIUM, HIGH
+    }
+
+    // Enum with mixed case constants to test case-insensitive fallback
+    private enum TestStatusMixed {
+        Active, Inactive
     }
 }

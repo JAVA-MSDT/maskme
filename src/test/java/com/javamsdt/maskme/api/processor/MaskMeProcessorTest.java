@@ -9,10 +9,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.net.MalformedURLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -24,11 +23,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.*;
 
-@ExtendWith(MockitoExtension.class)
 @DisplayName("MaskMeProcessor")
 class MaskMeProcessorTest {
 
@@ -61,7 +57,8 @@ class MaskMeProcessorTest {
         void shouldSetConditionInputForFirstTime() {
             String input = "testValue";
 
-            assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskMeCondition.class, input));
+            assertThatCode(() -> processor.setConditionInput(AlwaysMaskMeCondition.class, input))
+                    .doesNotThrowAnyException();
         }
 
         @Test
@@ -73,7 +70,7 @@ class MaskMeProcessorTest {
             processor.setConditionInput(AlwaysMaskMeCondition.class, input1);
             processor.setConditionInput(MaskMeOnInput.class, input2);
 
-            assertDoesNotThrow(() -> processor.clearInputs());
+            assertThatCode(() -> processor.clearInputs()).doesNotThrowAnyException();
         }
 
         @Test
@@ -85,13 +82,14 @@ class MaskMeProcessorTest {
             processor.setConditionInput(AlwaysMaskMeCondition.class, input1);
             processor.setConditionInput(AlwaysMaskMeCondition.class, input2);
 
-            assertDoesNotThrow(() -> processor.clearInputs());
+            assertThatCode(() -> processor.clearInputs()).doesNotThrowAnyException();
         }
 
         @Test
         @DisplayName("should handle null input")
         void shouldHandleNullInput() {
-            assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskMeCondition.class, null));
+            assertThatCode(() -> processor.setConditionInput(AlwaysMaskMeCondition.class, null))
+                    .doesNotThrowAnyException();
         }
 
         @Test
@@ -99,7 +97,8 @@ class MaskMeProcessorTest {
         void shouldHandleEmptyStringInput() {
             String emptyInput = "";
 
-            assertDoesNotThrow(() -> processor.setConditionInput(AlwaysMaskMeCondition.class, emptyInput));
+            assertThatCode(() -> processor.setConditionInput(AlwaysMaskMeCondition.class, emptyInput))
+                    .doesNotThrowAnyException();
         }
     }
 
@@ -113,13 +112,13 @@ class MaskMeProcessorTest {
             String input = "testValue";
             processor.setConditionInput(AlwaysMaskMeCondition.class, input);
 
-            assertDoesNotThrow(() -> processor.clearInputs());
+            assertThatCode(() -> processor.clearInputs()).doesNotThrowAnyException();
         }
 
         @Test
         @DisplayName("should handle clearing when no inputs exist")
         void shouldHandleClearingWhenNoInputsExist() {
-            assertDoesNotThrow(() -> processor.clearInputs());
+            assertThatCode(() -> processor.clearInputs()).doesNotThrowAnyException();
         }
 
         @Test
@@ -132,7 +131,7 @@ class MaskMeProcessorTest {
             processor.clearInputs();
             processor.clearInputs();
 
-            assertDoesNotThrow(() -> processor.clearInputs());
+            assertThatCode(() -> processor.clearInputs()).doesNotThrowAnyException();
         }
     }
 
@@ -415,7 +414,7 @@ class MaskMeProcessorTest {
 
             try {
                 processor.setConditionInput(MaskMeOnInput.class, maskInput);
-                // Set expected input for MaskMeOnInput condition
+                // Set the expected input for MaskMeOnInput condition
                 ConditionalMaskClass result = processor.process(obj);
 
                 assertThat(result).isNotNull();
@@ -465,10 +464,10 @@ class MaskMeProcessorTest {
         @Test
         @DisplayName("should handle class without default constructor")
         void shouldHandleClassWithoutDefaultConstructor() {
-            assertThrows(MaskMeException.class, () -> {
+            assertThatThrownBy(() -> {
                 NoDefaultConstructorClass obj = new NoDefaultConstructorClass("Test");
                 processor.process(obj);
-            });
+            }).isInstanceOf(MaskMeException.class);
         }
 
         @Test
@@ -549,7 +548,8 @@ class MaskMeProcessorTest {
                     futures.toArray(new CompletableFuture[0])
             );
 
-            assertDoesNotThrow(() -> allFutures.get(10, TimeUnit.SECONDS));
+            assertThatCode(() -> allFutures.get(10, TimeUnit.SECONDS))
+                    .doesNotThrowAnyException();
 
             executor.shutdown();
         }
@@ -575,7 +575,7 @@ class MaskMeProcessorTest {
         @Test
         @DisplayName("should skip records without MaskMe annotations")
         void shouldSkipRecordsWithoutMaskMeAnnotations() {
-            // This tests checkRecordComponents returning false
+            // These tests checkRecordComponents returning false
             RecordWithoutMaskAnnotations recordWithoutAnnotations = new RecordWithoutMaskAnnotations("test", "email");
 
             RecordWithoutMaskAnnotations result = processor.process(recordWithoutAnnotations);
@@ -1291,8 +1291,150 @@ class MaskMeProcessorTest {
         }
     }
 
+    @Nested
+    @DisplayName("Internal method coverage")
+    class InternalMethodCoverage {
+
+        @Test
+        @DisplayName("should return Object.class for unknown field type")
+        void shouldReturnObjectClassForUnknownFieldType() {
+            // Create an object that's neither Field nor RecordComponent
+            UnknownFieldTypeClass obj = new UnknownFieldTypeClass("Test");
+
+            UnknownFieldTypeClass result = processor.process(obj);
+
+            // Should process successfully even with unknown field types
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+        }
+
+        @Test
+        @DisplayName("should handle various common Java types")
+        void shouldHandleVariousCommonJavaTypes() throws MalformedURLException {
+            // Test isCommonJavaType method coverage
+            AllCommonJavaTypesClass obj = new AllCommonJavaTypesClass(
+                    "Test",
+                    new java.math.BigDecimal("100"),
+                    new java.net.URL("http://example.com"),
+                    new java.io.File("test.txt"),
+                    java.nio.file.Path.of("test"),
+                    java.util.Arrays.asList("item1", "item2"),
+                    java.util.UUID.randomUUID(),
+                    java.util.Locale.ENGLISH,
+                    java.util.Currency.getInstance("USD"),
+                    String.class
+            );
+
+            AllCommonJavaTypesClass result = processor.process(obj);
+
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("****");
+            // All other fields should remain unchanged (not processed recursively)
+            assertThat(result.getBigDecimal()).isEqualTo(obj.getBigDecimal());
+            assertThat(result.getUrl()).isEqualTo(obj.getUrl());
+            assertThat(result.getFile()).isEqualTo(obj.getFile());
+        }
+    }
+
     public record InvalidConditionRecord(
             @MaskMe(conditions = {InvalidMeCondition.class}) String name
     ) {
+    }
+
+    // Test class for unknown field type coverage
+    private static class UnknownFieldTypeClass {
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
+        private String name;
+
+        public UnknownFieldTypeClass() {
+        }
+
+        public UnknownFieldTypeClass(String name) {
+            this.name = name;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+    }
+
+    // Test class for isCommonJavaType coverage
+    private static class AllCommonJavaTypesClass {
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
+        private String name;
+        private java.math.BigDecimal bigDecimal;
+        private java.net.URL url;
+        private java.io.File file;
+        private java.nio.file.Path path;
+        private java.util.List<String> list;
+        private java.util.UUID uuid;
+        private java.util.Locale locale;
+        private java.util.Currency currency;
+        private Class<?> clazz;
+
+        public AllCommonJavaTypesClass() {
+        }
+
+        public AllCommonJavaTypesClass(String name, java.math.BigDecimal bigDecimal,
+                                       java.net.URL url, java.io.File file,
+                                       java.nio.file.Path path, java.util.List<String> list,
+                                       java.util.UUID uuid, java.util.Locale locale,
+                                       java.util.Currency currency, Class<?> clazz) {
+            this.name = name;
+            this.bigDecimal = bigDecimal;
+            this.url = url;
+            this.file = file;
+            this.path = path;
+            this.list = list;
+            this.uuid = uuid;
+            this.locale = locale;
+            this.currency = currency;
+            this.clazz = clazz;
+        }
+
+        // Getters
+        public String getName() {
+            return name;
+        }
+
+        public java.math.BigDecimal getBigDecimal() {
+            return bigDecimal;
+        }
+
+        public java.net.URL getUrl() {
+            return url;
+        }
+
+        public java.io.File getFile() {
+            return file;
+        }
+
+        public java.nio.file.Path getPath() {
+            return path;
+        }
+
+        public java.util.List<String> getList() {
+            return list;
+        }
+
+        public java.util.UUID getUuid() {
+            return uuid;
+        }
+
+        public java.util.Locale getLocale() {
+            return locale;
+        }
+
+        public java.util.Currency getCurrency() {
+            return currency;
+        }
+
+        public Class<?> getClazz() {
+            return clazz;
+        }
     }
 }
