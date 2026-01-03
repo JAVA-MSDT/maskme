@@ -1,5 +1,6 @@
 package com.javamsdt.maskme.api.utils;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -8,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -21,6 +23,128 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @DisplayName("MaskMeFieldAccessUtil Tests")
 class MaskMeFieldAccessUtilTest {
+
+    @AfterEach
+    void resetUserPattern() {
+        // Reset to default pattern after each test
+        MaskMeFieldAccessUtil.setUserPattern(null);
+    }
+
+    @Nested
+    @DisplayName("Custom Pattern Tests")
+    class CustomPatternTests {
+
+        @Test
+        @DisplayName("Should use custom curly brace pattern")
+        void shouldUseCustomCurlyBracePattern() {
+            // Given
+            Pattern curlyPattern = Pattern.compile("\\{([^}]+)\\}");
+            MaskMeFieldAccessUtil.setUserPattern(curlyPattern);
+            TestObject containingObject = new TestObject("John", "john@test.com", 25);
+
+            // When
+            boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("{name}@company.com");
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("{name}@company.com", containingObject);
+
+            // Then
+            assertThat(hasPlaceholders).isTrue();
+            assertThat(result).isEqualTo("John@company.com");
+        }
+
+        @Test
+        @DisplayName("Should use custom parentheses pattern")
+        void shouldUseCustomParenthesesPattern() {
+            // Given
+            Pattern parenthesesPattern = Pattern.compile("\\(([^)]+)\\)");
+            MaskMeFieldAccessUtil.setUserPattern(parenthesesPattern);
+            TestObject containingObject = new TestObject("Jane", "jane@test.com", 30);
+
+            // When
+            boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("User: (name), Age: (age)");
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("User: (name), Age: (age)", containingObject);
+
+            // Then
+            assertThat(hasPlaceholders).isTrue();
+            assertThat(result).isEqualTo("User: Jane, Age: 30");
+        }
+
+        @Test
+        @DisplayName("Should use custom angle bracket pattern")
+        void shouldUseCustomAngleBracketPattern() {
+            // Given
+            Pattern anglePattern = Pattern.compile("<([^>]+)>");
+            MaskMeFieldAccessUtil.setUserPattern(anglePattern);
+            TestObject containingObject = new TestObject("Bob", "bob@test.com", 35);
+
+            // When
+            boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("<name>@masked.com");
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("<name>@masked.com", containingObject);
+
+            // Then
+            assertThat(hasPlaceholders).isTrue();
+            assertThat(result).isEqualTo("Bob@masked.com");
+        }
+
+        @Test
+        @DisplayName("Should use custom double square bracket pattern")
+        void shouldUseCustomDoubleSquareBracketPattern() {
+            // Given
+            Pattern doubleSquarePattern = Pattern.compile("\\[\\[([^]]+)]]");
+            MaskMeFieldAccessUtil.setUserPattern(doubleSquarePattern);
+            TestObject containingObject = new TestObject("Alice", "alice@test.com", 28);
+
+            // When
+            boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("[[name]]-[[age]]");
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("[[name]]-[[age]]", containingObject);
+
+            // Then
+            assertThat(hasPlaceholders).isTrue();
+            assertThat(result).isEqualTo("Alice-28");
+        }
+
+        @Test
+        @DisplayName("Should return default pattern when user pattern is null")
+        void shouldReturnDefaultPatternWhenUserPatternIsNull() {
+            // Given
+            MaskMeFieldAccessUtil.setUserPattern(null);
+
+            // When
+            Pattern result = MaskMeFieldAccessUtil.getUserPatternOrDefault();
+
+            // Then
+            assertThat(result).isNotNull();
+            assertThat(result.pattern()).isEqualTo("\\[([^]]+)]");
+        }
+
+        @Test
+        @DisplayName("Should return user pattern when set")
+        void shouldReturnUserPatternWhenSet() {
+            // Given
+            Pattern customPattern = Pattern.compile("\\{([^}]+)\\}");
+            MaskMeFieldAccessUtil.setUserPattern(customPattern);
+
+            // When
+            Pattern result = MaskMeFieldAccessUtil.getUserPatternOrDefault();
+
+            // Then
+            assertThat(result).isSameAs(customPattern);
+            assertThat(result.pattern()).isEqualTo("\\{([^}]+)\\}");
+        }
+
+        @Test
+        @DisplayName("Should not detect placeholders with wrong pattern")
+        void shouldNotDetectPlaceholdersWithWrongPattern() {
+            // Given
+            Pattern curlyPattern = Pattern.compile("\\{([^}]+)\\}");
+            MaskMeFieldAccessUtil.setUserPattern(curlyPattern);
+
+            // When - Using square brackets with curly pattern
+            boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("[name]@company.com");
+
+            // Then
+            assertThat(hasPlaceholders).isFalse();
+        }
+    }
 
     @Nested
     @DisplayName("Placeholder Detection Tests")

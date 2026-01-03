@@ -316,6 +316,71 @@ public class UserController {
 
 ## 🔧 Advanced Features
 
+### Custom Placeholder Patterns
+
+The library allows you to customize the placeholder pattern used for field references. By default, it uses square brackets `[fieldName]`, but you can define your own pattern.
+
+#### Setting Custom Patterns
+
+```java
+// Set custom pattern at application startup
+MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\{([^}]+)\\}"));
+
+// Now use curly braces instead of square brackets
+public record UserDto(
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "{name}@masked.com")
+    String email
+) {}
+```
+
+#### 📋 Complete Bracket Patterns
+
+| Bracket Type | Pattern | Java String | Example Match |
+|--------------|---------|-------------|---------------|
+| Square [] | `\[([^]]+)]` | `"\\[([^]]+)]"` | `[content]` |
+| Curly {} | `\{([^}]+)}` | `"\\{([^}]+)\\}"` | `{content}` |
+| Parentheses () | `\(([^)]+))` | `"\\(([^)]+)\\)"` | `(content)` |
+| Angle <> | `<([^>]+)>` | `"<([^>]+)>"` | `<content>` |
+| Double Square [[]] | `\[\[([^]]+)]]` | `"\\[\\[([^]]+)]]"` | `[[content]]` |
+
+#### Pattern Examples
+
+```java
+// Curly braces pattern
+MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\{([^}]+)\\}"));
+// Usage: "{name}@company.com" → "john@company.com"
+
+// Parentheses pattern  
+MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\(([^)]+)\\)"));
+// Usage: "User: (name), ID: (id)" → "User: john, ID: 123"
+
+// Angle brackets pattern
+MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("<([^>]+)>"));
+// Usage: "<name>-<age>" → "john-25"
+
+// Double square brackets pattern
+MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\[\\[([^]]+)]]"));
+// Usage: "[[name]]-[[id]]" → "john-123"
+```
+
+#### ⚠️ Pattern Safety Guidelines
+
+- **Capturing Group**: Ensure your pattern has exactly one capturing group `()` that captures the field name
+- **Escaping**: Properly escape special regex characters (e.g., `\\[` for literal `[`)
+- **Testing**: Test your pattern thoroughly to avoid corrupting masked values
+- **Reset**: Call `MaskMeFieldAccessUtil.setUserPattern(null)` to reset to default
+
+```java
+// ✅ Correct - One capturing group
+Pattern.compile("\\{([^}]+)\\}")
+
+// ❌ Incorrect - No capturing group
+Pattern.compile("\\{[^}]+\\}")
+
+// ❌ Incorrect - Multiple capturing groups
+Pattern.compile("\\{([^}]+)([^}]+)\\}")
+```
+
 ### Field-Specific Processing
 
 The library includes intelligent field-specific processing:

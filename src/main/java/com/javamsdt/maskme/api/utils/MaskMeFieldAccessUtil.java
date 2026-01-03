@@ -45,7 +45,45 @@ public class MaskMeFieldAccessUtil {
         throw new MaskMeException("MaskMeFieldAccessUtil is not to be initialized");
     }
 
-    private static final Pattern CONTEXT_PATTERN = Pattern.compile("\\[([^]]+)]");
+    private static final Pattern CONTEXT_PATTERN = Pattern.compile("\\{([^}]+)}");
+
+    private static Pattern userPattern;
+
+    /**
+     * Sets a custom pattern for field placeholder detection and replacement.
+     * Allows users to define their own bracket style for field references.
+     *
+     * <p>Common patterns:
+     * <ul>
+     *   <li>Square brackets: {@code \[([^]]+)]} - matches [fieldName]</li>
+     *   <li>Curly braces: {@code \{([^}]+)\}} - matches {fieldName}</li>
+     *   <li>Parentheses: {@code \(([^)]+)\)} - matches (fieldName)</li>
+     *   <li>Angle brackets: {@code <([^>]+)>} - matches &lt;fieldName&gt;</li>
+     * </ul>
+     *
+     * <p><strong>Warning:</strong> Ensure the pattern has exactly one capturing group
+     * that captures the field name. Incorrect patterns may corrupt masked values.
+     *
+     * @param pattern the regex pattern with one capturing group for field names
+     * @since 1.0.0
+     */
+    public static void setUserPattern(Pattern pattern) {
+        userPattern = pattern;
+    }
+
+    /**
+     * Returns the user-defined pattern if set, otherwise returns the default pattern.
+     * The default pattern uses square brackets: [fieldName]
+     *
+     * @return the active pattern for field placeholder detection
+     * @since 1.0.0
+     */
+    public static Pattern getUserPatternOrDefault() {
+        if(userPattern == null) {
+            return CONTEXT_PATTERN;
+        }
+        return userPattern;
+    }
 
     /**
      * Extracts field value from the object containing the field by field name.
@@ -88,7 +126,7 @@ public class MaskMeFieldAccessUtil {
      * @return true if placeholders are present
      */
     public static boolean hasFieldPlaceholders(String value) {
-        return value != null && CONTEXT_PATTERN.matcher(value).find();
+        return value != null && getUserPatternOrDefault().matcher(value).find();
     }
 
     /**
@@ -110,7 +148,7 @@ public class MaskMeFieldAccessUtil {
             return maskValue;
         }
 
-        Matcher matcher = CONTEXT_PATTERN.matcher(maskValue);
+        Matcher matcher = getUserPatternOrDefault().matcher(maskValue);
         if (!matcher.find()) {
             return maskValue;
         }
