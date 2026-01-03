@@ -113,7 +113,7 @@ class MaskMeFieldAccessUtilTest {
 
             // Then
             assertThat(result).isNotNull();
-            assertThat(result.pattern()).isEqualTo("\\[([^]]+)]");
+            assertThat(result.pattern()).isEqualTo("\\{([^}]+)}");
         }
 
         @Test
@@ -135,11 +135,11 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should not detect placeholders with wrong pattern")
         void shouldNotDetectPlaceholdersWithWrongPattern() {
             // Given
-            Pattern curlyPattern = Pattern.compile("\\{([^}]+)\\}");
-            MaskMeFieldAccessUtil.setUserPattern(curlyPattern);
+            Pattern squarePattern = Pattern.compile("\\[([^]]+)]");
+            MaskMeFieldAccessUtil.setUserPattern(squarePattern);
 
-            // When - Using square brackets with curly pattern
-            boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("[name]@company.com");
+            // When - Using curly braces with square pattern
+            boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("{name}@company.com");
 
             // Then
             assertThat(hasPlaceholders).isFalse();
@@ -154,7 +154,7 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should return true when value contains single placeholder")
         void shouldReturnTrueWhenValueContainsSinglePlaceholder() {
             // Given
-            String value = "[name]@company.com";
+            String value = "{name}@company.com";
 
             // When
             boolean result = MaskMeFieldAccessUtil.hasFieldPlaceholders(value);
@@ -168,10 +168,10 @@ class MaskMeFieldAccessUtilTest {
         void shouldReturnTrueWhenValueContainsMultiplePlaceholders() {
             // Given
             List<String> testValues = Arrays.asList(
-                    "[name]-[email]",
-                    "User: [name], ID: [id], Status: [status]",
-                    "[firstName] [lastName]",
-                    "[prefix][suffix]"
+                    "{name}-{email}",
+                    "User: {name}, ID: {id}, Status: {status}",
+                    "{firstName} {lastName}",
+                    "{prefix}{suffix}"
             );
 
             for (String testValue : testValues) {
@@ -193,7 +193,7 @@ class MaskMeFieldAccessUtilTest {
                     "email@domain.com",
                     "",
                     "   ",
-                    "text with (parentheses) but no brackets"
+                    "text with (parentheses) but no curly braces"
             );
 
             for (String testValue : testValues) {
@@ -220,12 +220,12 @@ class MaskMeFieldAccessUtilTest {
         void shouldHandleMalformedPlaceholders() {
             // Given
             List<String> malformedValues = Arrays.asList(
-                    "[incomplete",
-                    "incomplete]",
-                    "[]",
-                    "[ ]",
-                    "[[nested]]",
-                    "[name with spaces]"
+                    "{incomplete",
+                    "incomplete}",
+                    "{}",
+                    "{ }",
+                    "{{nested}}",
+                    "{name with spaces}"
             );
 
             for (String malformedValue : malformedValues) {
@@ -246,7 +246,7 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should replace single placeholder with field value")
         void shouldReplaceSinglePlaceholderWithFieldValue() {
             // Given
-            String maskValue = "[name]@company.com";
+            String maskValue = "{name}@company.com";
             TestObject containingObject = new TestObject("John", "john@test.com", 25);
 
             // When
@@ -260,7 +260,7 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should replace multiple placeholders with field values")
         void shouldReplaceMultiplePlaceholdersWithFieldValues() {
             // Given
-            String maskValue = "User: [name], Email: [email], Age: [age]";
+            String maskValue = "User: {name}, Email: {email}, Age: {age}";
             TestObject containingObject = new TestObject("Jane", "jane@test.com", 30);
 
             // When
@@ -274,7 +274,7 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should replace same placeholder multiple times")
         void shouldReplaceSamePlaceholderMultipleTimes() {
             // Given
-            String maskValue = "[name] [name] [name]";
+            String maskValue = "{name} {name} {name}";
             TestObject containingObject = new TestObject("Echo", "echo@test.com", 1);
 
             // When
@@ -302,13 +302,13 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should return original value when containing object is null")
         void shouldReturnOriginalValueWhenContainingObjectIsNull() {
             // Given
-            String maskValue = "[name]@company.com";
+            String maskValue = "{name}@company.com";
 
             // When
             String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, null);
 
             // Then
-            assertThat(result).isEqualTo("[name]@company.com");
+            assertThat(result).isEqualTo("{name}@company.com");
         }
 
         @Test
@@ -328,14 +328,14 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should leave placeholder unchanged when field not found")
         void shouldLeavePlaceholderUnchangedWhenFieldNotFound() {
             // Given
-            String maskValue = "[name] - [nonExistentField] - [email]";
+            String maskValue = "{name} - {nonExistentField} - {email}";
             TestObject containingObject = new TestObject("John", "john@test.com", 25);
 
             // When
             String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
 
             // Then
-            assertThat(result).isEqualTo("John - [nonExistentField] - john@test.com");
+            assertThat(result).isEqualTo("John - {nonExistentField} - john@test.com");
         }
     }
 
@@ -461,7 +461,7 @@ class MaskMeFieldAccessUtilTest {
             TestObject containingObject = new TestObject("John", "john@test.com", 25);
 
             // When
-            String result1 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("[name]", containingObject);
+            String result1 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("{name}", containingObject);
             String result2 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("***", containingObject);
 
             // Then
@@ -474,12 +474,12 @@ class MaskMeFieldAccessUtilTest {
         void shouldHandleNullInputsGracefully() {
             // When
             String result1 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(null, new TestObject("John", "john@test.com", 25));
-            String result2 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("[name]", null);
+            String result2 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("{name}", null);
             String result3 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(null, null);
 
             // Then
             assertThat(result1).isNull();
-            assertThat(result2).isEqualTo("[name]");
+            assertThat(result2).isEqualTo("{name}");
             assertThat(result3).isNull();
         }
     }

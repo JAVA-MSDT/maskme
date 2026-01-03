@@ -17,7 +17,7 @@ The Field Masking is a modern, annotation-based solution for dynamically masking
 - ✅ **Original Value Manipulation** – Transform original values when the mask is blank
 - ✅ **Modular Converter Architecture** – Clean, extensible type conversion
 - ✅ **Field-Specific Logic** - Context-aware masking based on field names
-- ✅ **Placeholder Support** – Dynamic field referencing with `[fieldName]` syntax
+- ✅ **Placeholder Support** – Dynamic field referencing with `{fieldName}` syntax
 
 ## 🏗️ Project Structure
 ```text
@@ -113,16 +113,16 @@ public record UserDto(
         @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "1000")
         Long id,
         
-        @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "[id]-[genderId]")
+        @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "{id}-{genderId}")
         String name,
         
-        @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "[name] it is me")
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "{name} it is me")
         String email,
         
         @MaskMe(conditions = {AlwaysMaskMeCondition.class})
         String password,
         
-        @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "[PHONE_MASKED]")
+        @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "{PHONE_MASKED}")
         String phone,
         
         AddressDto address,
@@ -318,37 +318,37 @@ public class UserController {
 
 ### Custom Placeholder Patterns
 
-The library allows you to customize the placeholder pattern used for field references. By default, it uses square brackets `[fieldName]`, but you can define your own pattern.
+The library allows you to customize the placeholder pattern used for field references. By default, it uses curly braces `{fieldName}`, but you can define your own pattern.
 
 #### Setting Custom Patterns
 
 ```java
-// Set custom pattern at application startup
-MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\{([^}]+)\\}"));
+// Set a custom pattern at application startup
+MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\[([^]]+)]"));
 
-// Now use curly braces instead of square brackets
+// Now use square brackets instead of curly braces
 public record UserDto(
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "{name}@masked.com")
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "[name]@masked.com")
     String email
 ) {}
 ```
 
 #### 📋 Complete Bracket Patterns
 
-| Bracket Type | Pattern | Java String | Example Match |
-|--------------|---------|-------------|---------------|
-| Square [] | `\[([^]]+)]` | `"\\[([^]]+)]"` | `[content]` |
-| Curly {} | `\{([^}]+)}` | `"\\{([^}]+)\\}"` | `{content}` |
-| Parentheses () | `\(([^)]+))` | `"\\(([^)]+)\\)"` | `(content)` |
-| Angle <> | `<([^>]+)>` | `"<([^>]+)>"` | `<content>` |
+| Bracket Type       | Pattern         | Java String         | Example Match |
+|--------------------|-----------------|---------------------|---------------|
+| Curly {}           | `\{([^}]+)}`    | `"\\{([^}]+)\\}"`   | `{content}`   |
+| Square []          | `\[([^]]+)]`    | `"\\[([^]]+)]"`     | `[content]`   |
+| Parentheses ()     | `\(([^)]+))`    | `"\\(([^)]+)\\)"`   | `(content)`   |
+| Angle <>           | `<([^>]+)>`     | `"<([^>]+)>"`       | `<content>`   |
 | Double Square [[]] | `\[\[([^]]+)]]` | `"\\[\\[([^]]+)]]"` | `[[content]]` |
 
 #### Pattern Examples
 
 ```java
-// Curly braces pattern
-MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\{([^}]+)\\}"));
-// Usage: "{name}@company.com" → "john@company.com"
+// Square brackets pattern
+MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\[([^]]+)]"));
+// Usage: "[name]@company.com" → "john@company.com"
 
 // Parentheses pattern  
 MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\(([^)]+)\\)"));
@@ -385,17 +385,17 @@ Pattern.compile("\\{([^}]+)([^}]+)\\}")
 
 The library includes intelligent field-specific processing:
 
-- **Placeholder support**: Use `[fieldName]` to reference other field values
+- **Placeholder support**: Use `{fieldName}` to reference other field values
 
 ```java
 public record UserDto(
     @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "****")
     String name, // Results in "****"
     
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "[name] it is me")
-    String email, // Results in "john@[name] it is me.domain" if the original is "john@company.com"
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "{name} it is me")
+    String email, // Results in "john@{name} it is me.domain" if the original is "john@company.com"
     
-    @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "[id]-[genderId]")
+    @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "{id}-{genderId}")
     String displayName // Results in "123-M" if id=123 and genderId="M"
 ) {}
 ```
@@ -630,6 +630,62 @@ public record OrderDto(
 ) {}
 ```
 
+### Example 4: Nested Object Masking
+
+The library automatically processes nested objects and applies masking to any fields with `@MaskMe` annotations:
+
+```java
+public class User {
+    private String name;
+    
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "****")
+    private String ssn;
+    
+    private Address address; // Nested object - will be processed automatically
+    
+    // getters and setters
+}
+
+public class Address {
+    @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "***")
+    private String street;
+    
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "00000")
+    private String zipCode;
+    
+    private String city; // No masking annotation - remains unchanged
+    
+    // getters and setters
+}
+
+// Usage
+User user = userService.getUser(1L);
+User maskedUser = MaskMeInitializer.mask(user, MaskMeOnInput.class, "maskMe");
+// Both user.ssn and user.address.street, user.address.zipCode will be masked
+```
+
+**For Records:**
+```java
+public record UserDto(
+    String name,
+    
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "****")
+    String ssn,
+    
+    AddressDto address // Nested record - processed automatically
+) {}
+
+public record AddressDto(
+    @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "***")
+    String street,
+    
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "00000")
+    String zipCode,
+    
+    String city // No annotation - unchanged
+) {}
+```
+
 ## ⚠️ Important Notes
 
 ### 1. Thread Safety
@@ -827,7 +883,7 @@ public List<UserDto> getUsers(@RequestHeader("MaskMe-Input") String input) {
 - ✨ **Switch Expressions**: Modern Java syntax
 - ✨ **Type Support**: Common type conversion
 - ✨ **Field-Specific Processing**: Context-aware masking based on field names
-- ✨ **Placeholder Support**: Dynamic field referencing with `[fieldName]`
+- ✨ **Placeholder Support**: Dynamic field referencing with `{fieldName}`
 - ✨ **Comprehensive Test Coverage**: Full test suite for all components
 
 ## 📄 License

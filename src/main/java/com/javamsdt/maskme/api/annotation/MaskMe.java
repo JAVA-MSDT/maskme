@@ -29,7 +29,7 @@ import java.lang.annotation.Target;
  * @Mask(conditions = {AdminOnlyCondition.class}, maskValue = "***")
  * private String sensitiveData;
  *
- * @Mask(conditions = {RoleBasedCondition.class}, maskValue = "[name]")
+ * @Mask(conditions = {RoleBasedCondition.class}, maskValue = "{name}")
  * private String email;
  * private String name;
  *
@@ -60,12 +60,12 @@ public @interface MaskMe {
 
     /**
      * The value to use when masking the field.
-     * Supports field placeholders like [fieldName] for context-aware masking.
+     * Supports field placeholders like {fieldName} for context-aware masking.
      * Empty string triggers original value manipulation in converters.
      *
      * <p>Examples:
      * - "***" - Simple maskme
-     * - "[name]@company.com" - Email domain replacement
+     * - "{name}@company.com" - Email domain replacement
      * - "" - Trigger converter-specific logic
      *
      * @return the MaskMe value or placeholder pattern

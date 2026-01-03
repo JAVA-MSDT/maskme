@@ -19,7 +19,7 @@ import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
  * <p>This converter is the primary handler for String fields in the masking system,
  * providing essential string processing capabilities including:
  * <ul>
- *   <li>Field placeholder resolution (e.g., "[name]@company.com")</li>
+ *   <li>Field placeholder resolution (e.g., "{name}@company.com")</li>
  *   <li>Blank value handling with the default mask application</li>
  *   <li>Direct string value passthrough for non-blank masks</li>
  * </ul>
@@ -36,7 +36,7 @@ import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
  * maskValue="***" → "***"
  *
  * // Placeholder replacement
- * maskValue="[name]@masked.com", name="john" → "john@masked.com"
+ * maskValue="{name}@masked.com", name="john" → "john@masked.com"
  *
  * // Blank value fallback
  * maskValue="" → "****" (default mask)
@@ -71,8 +71,8 @@ public class MaskMeStringMaskMeConverter implements MaskMeConverter {
      * 4. Return null if a target type is not String
      *
      * <p>Placeholder processing examples:
-     * - "[name]" with name="John" becomes "John"
-     * - "User: [name]" with name="Jane" becomes "User: Jane"
+     * - "{name}" with name="John" becomes "John"
+     * - "User: {name}" with name="Jane" becomes "User: Jane"
      * - "***" remains "***" (no placeholders)
      *
      * @param value            the string mask value to process

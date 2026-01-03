@@ -106,7 +106,7 @@ class MaskMeStringMaskMeConverterTest {
             @DisplayName("Should process placeholder replacement")
             void shouldProcessPlaceholderReplacement() {
                 // Given
-                String maskValue = "[name]@masked.com";
+                String maskValue = "{name}@masked.com";
                 TestObject containingObject = new TestObject("John", "john@test.com");
 
                 // When
@@ -120,7 +120,7 @@ class MaskMeStringMaskMeConverterTest {
             @DisplayName("Should process multiple placeholder replacements")
             void shouldProcessMultiplePlaceholderReplacements() {
                 // Given
-                String maskValue = "User: [name], Email: [email]";
+                String maskValue = "User: {name}, Email: {email}";
                 TestObject containingObject = new TestObject("Jane", "jane@test.com");
 
                 // When

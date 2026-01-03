@@ -21,17 +21,17 @@ import java.util.regex.Pattern;
  * Provides unified access to field values for both regular classes and records,
  * with support for context-aware masking using field placeholders.
  *
- * <p>Placeholder format: [fieldName] where fieldName is any field in the containing object
+ * <p>Placeholder format: {fieldName} where fieldName is any field in the containing object
  *
  * <p>Use cases:
- * - Replace [name] with actual name field value in email masks
+ * - Replace {name} with actual name field value in email masks
  * - Access field values for context-aware converter logic
  * - Support dynamic MaskMe patterns
  * - Enable cross-field referencing in masking scenarios
  *
  * <p>Example usage:
  * <pre>{@code
- * // MaskMe value: "[name]@masked.com"
+ * // MaskMe value: "{name}@masked.com"
  * // Object: {name: "john", email: "john@real.com"}
  * // Result: "john@masked.com"
  * }</pre>
@@ -73,7 +73,7 @@ public class MaskMeFieldAccessUtil {
 
     /**
      * Returns the user-defined pattern if set, otherwise returns the default pattern.
-     * The default pattern uses square brackets: [fieldName]
+     * The default pattern uses curly braces: {fieldName}
      *
      * @return the active pattern for field placeholder detection
      * @since 1.0.0
@@ -114,13 +114,13 @@ public class MaskMeFieldAccessUtil {
     }
 
     /**
-     * Detects if a MaskMe value contains field placeholders in [fieldName] format.
+     * Detects if a MaskMe value contains field placeholders in {fieldName} format.
      * Used to determine if a placeholder replacement is needed.
      *
      * <p>Examples:
-     * - "[name]@company.com" → true
+     * - "{name}@company.com" → true
      * - "***" → false
-     * - "user-[id]-masked" → true
+     * - "user-{id}-masked" → true
      *
      * @param value the MaskMe value to check
      * @return true if placeholders are present
@@ -134,7 +134,7 @@ public class MaskMeFieldAccessUtil {
      * Processes multiple placeholders and handles missing fields gracefully.
      *
      * <p>Replacement process:
-     * 1. Find all [fieldName] patterns
+     * 1. Find all {fieldName} patterns
      * 2. Extract field values from the object containing the field
      * 3. Replace placeholders with string representation of values
      * 4. Return processed MaskMe value
@@ -157,7 +157,7 @@ public class MaskMeFieldAccessUtil {
         matcher.reset();
 
         while (matcher.find()) {
-            String placeholder = matcher.group(0); // [fieldName]
+            String placeholder = matcher.group(0); // {fieldName}
             String fieldName = matcher.group(1);   // fieldName
 
             Object fieldValue = getFieldValue(containingObject, fieldName);

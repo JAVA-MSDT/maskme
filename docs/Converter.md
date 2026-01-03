@@ -91,19 +91,30 @@ public class CustomEmailConverter implements Converter {
     public Object convert(String maskValue, Class<?> targetType,
                          Object originalValue, Object containingObject,
                          String fieldName) {
-        
-        // Only handle email fields
-        if (!"email".equals(fieldName)) {
-            return null; // Let other converters handle it
-        }
+        // The processedValue is the original value from the field, it is important to use it
+        // to allow masking based on another filed value
+        // @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "{name} it is me")
+        // String email,
+        // ADD THIS LINE TO ANY CUSTOM CONVERTER SO THAT YOU CAN USE VALUE FROM ANOTHER FIELD BY DEFAULT IF IT IS PROVIDED
+        String processedValue = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
         
         // Your custom email masking logic
+        // option 1, replace the domain with "example.com"
         if (originalValue instanceof String email && email.contains("@")) {
             String[] parts = email.split("@");
             return parts[0].charAt(0) + "***@" + parts[1].charAt(0) + "***.com";
         }
-        
-        return "[EMAIL PROTECTED]";
+
+        // option 2, return the value from another filed if it is processed.
+        if (fieldName.contains("email")) {
+            if(value.isEmpty()) {
+                return "[EMAIL PROTECTED]";
+            }
+            return processValue;
+        }
+
+        // Only handle email fields
+        return null; // Let other converters handle it
     }
 }
 ```
@@ -127,6 +138,7 @@ public class SensitiveDataConverter implements Converter {
                          Object originalValue, Object containingObject,
                          String fieldName) {
 
+        // HERE YOU CAN DIRECTLY MODIFY THE FIELD BY IT IS NAME FOR STATIC MASKING
         return switch (fieldName) {
             case "ssn" -> "XXX-XX-" + maskValue.substring(7);
             case "creditCard" -> maskValue.substring(0, 4) + "-****-****-" +
@@ -191,7 +203,7 @@ public class CustomDateConverter implements Converter {
                          String fieldName) {
         
         if ("birthDate".equals(fieldName)) {
-            return LocalDate.of(1900, 1, 1); // Always use 1900-01-01 for birthdates
+            return LocalDate.of(1900, 1, 1); // Always use 1900-01-01 for birthdates.
         }
         
         if ("hiringDate".equals(fieldName)) {
