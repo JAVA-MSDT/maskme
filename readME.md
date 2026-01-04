@@ -20,6 +20,7 @@ The Field Masking is a modern, annotation-based solution for dynamically masking
 - ✅ **Placeholder Support** – Dynamic field referencing with `{fieldName}` syntax
 
 ## 🏗️ Project Structure
+// TODO: Update the structure to match the project
 ```text
 maskme/
 ├── src/
@@ -51,7 +52,7 @@ maskme/
 
 ### Gradle
 ```groovy
-implementation 'com.masking:masking-library:2.0.0'
+implementation 'com.masking:masking-library:1.0.0'
 ```
 ## 📜 License & Commercial Use
 
