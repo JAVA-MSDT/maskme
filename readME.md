@@ -54,7 +54,7 @@ maskme/
 ```groovy
 implementation 'com.masking:masking-library:1.0.0'
 ```
-## 📜 License & Commercial Use
+## 📜 License & Commercial Use // TODO" Need some update to fit for everyone
 
 This software is **freely available** under the **GNU Affero General Public License v3.0 (AGPLv3)**.
 
