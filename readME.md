@@ -20,23 +20,61 @@ The Field Masking is a modern, annotation-based solution for dynamically masking
 - ✅ **Placeholder Support** – Dynamic field referencing with `{fieldName}` syntax
 
 ## 🏗️ Project Structure
-// TODO: Update the structure to match the project
 ```text
 maskme/
 ├── src/
 │   ├── main/java/com/javamsdt/maskme/
+│   │   ├── api/
+│   │   │   ├── annotation/
+│   │   │   │   └── MaskMe.java
+│   │   │   ├── condition/
+│   │   │   │   ├── MaskConditionFactory.java
+│   │   │   │   ├── MaskMeCondition.java
+│   │   │   │   └── MaskMeFrameworkProvider.java
+│   │   │   ├── converter/
+│   │   │   │   ├── MaskMeConverter.java
+│   │   │   │   └── MaskMeConverterRegistry.java
+│   │   │   ├── exception/
+│   │   │   │   └── MaskMeException.java
+│   │   │   ├── processor/
+│   │   │   │   └── MaskMeProcessor.java
+│   │   │   └── utils/
+│   │   │       └── MaskMeFieldAccessUtil.java
+│   │   ├── implementation/
+│   │   │   ├── condition/
+│   │   │   │   ├── AlwaysMaskMeCondition.java
+│   │   │   │   └── MaskMeOnInput.java
+│   │   │   └── converter/
+│   │   │       ├── MaskMeDateTimeMaskMeConverter.java
+│   │   │       ├── MaskMeFallbackMaskMeConverter.java
+│   │   │       ├── MaskMeNumberMaskMeConverter.java
+│   │   │       ├── MaskMePrimitiveMaskMeConverter.java
+│   │   │       ├── MaskMeSpecialTypeMaskMeConverter.java
+│   │   │       └── MaskMeStringMaskMeConverter.java
+│   │   └── MaskMeInitializer.java
 │   └── test/java/com/javamsdt/maskme/
+│       ├── api/
+│       │   ├── condition/
+│       │   ├── converter/
+│       │   ├── exception/
+│       │   ├── processor/
+│       │   └── utils/
+│       ├── implementation/
+│       │   ├── condition/
+│       │   └── converter/
+│       └── MaskMeInitializerTest.java
 ├── docs/
-│   ├── USER_GUIDE.md
-│   └── DEVELOPER_GUIDE.md
-├── examples/
-├── .github/workflows/
-│   └── maven.yml
-├── README.md
-├── LICENSE
-├── CONTRIBUTING.md
+│   └── Converter.md
+├── .github/
+│   └── actions/
+│       └── maven.yml
+├── target/
+├── .gitignore
 ├── CODE_OF_CONDUCT.md
-└── pom.xml
+├── CONTRIBUTING.md
+├── LICENSE.md
+├── pom.xml
+└── readME.md
 ```
 
 ## 📦 Installation
