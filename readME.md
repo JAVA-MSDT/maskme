@@ -1,81 +1,25 @@
-# Field Masking
+# MaskMe - Field Masking Library
 
 ## 📋 Overview
 
-The Field Masking is a modern, annotation-based solution for dynamically masking sensitive data in Java objects. It supports both regular Java classes and Java Records, with conditional masking based on runtime inputs and Spring integration.
+MaskMe is a modern, annotation-based Java library for dynamically masking sensitive data in objects. It supports both regular Java classes and Java Records, with conditional masking based on runtime inputs and framework integration.
 
-## 🚀 Features
+## 🚀 Key Features
 
 - ✅ **Annotation-based masking** - Simple `@MaskMe` annotation
 - ✅ **Conditional masking** – Mask based on runtime conditions
-- ✅ **Spring Integration** – Full Spring Context support with dependency injection
-- ✅ **Type-safe** - Comprehensive type conversion system
-- ✅ **Framework-agnostic** - Works with any Java project
+- ✅ **Multiple masking conditions** - If any condition meets, field will be masked
+- ✅ **Custom masking conditions** - Implement your own business logic
+- ✅ **Custom converters** - Override default type conversion behavior
+- ✅ **Custom input field regex** - Define your own placeholder patterns
+- ✅ **Framework-agnostic** - Works with any Java project (Spring, Quarkus, etc.)
 - ✅ **Thread-safe** - Proper handling of concurrent requests
-- ✅ **No modification of originals** – Returns new masked instances
 - ✅ **Supports both Classes and Records**
-- ✅ **Original Value Manipulation** – Transform original values when the mask is blank
-- ✅ **Modular Converter Architecture** – Clean, extensible type conversion
-- ✅ **Field-Specific Logic** - Context-aware masking based on field names
-- ✅ **Placeholder Support** – Dynamic field referencing with `{fieldName}` syntax
-
-## 🏗️ Project Structure
-```text
-maskme/
-├── src/
-│   ├── main/java/com/javamsdt/maskme/
-│   │   ├── api/
-│   │   │   ├── annotation/
-│   │   │   │   └── MaskMe.java
-│   │   │   ├── condition/
-│   │   │   │   ├── MaskConditionFactory.java
-│   │   │   │   ├── MaskMeCondition.java
-│   │   │   │   └── MaskMeFrameworkProvider.java
-│   │   │   ├── converter/
-│   │   │   │   ├── MaskMeConverter.java
-│   │   │   │   └── MaskMeConverterRegistry.java
-│   │   │   ├── exception/
-│   │   │   │   └── MaskMeException.java
-│   │   │   ├── processor/
-│   │   │   │   └── MaskMeProcessor.java
-│   │   │   └── utils/
-│   │   │       └── MaskMeFieldAccessUtil.java
-│   │   ├── implementation/
-│   │   │   ├── condition/
-│   │   │   │   ├── AlwaysMaskMeCondition.java
-│   │   │   │   └── MaskMeOnInput.java
-│   │   │   └── converter/
-│   │   │       ├── MaskMeDateTimeMaskMeConverter.java
-│   │   │       ├── MaskMeFallbackMaskMeConverter.java
-│   │   │       ├── MaskMeNumberMaskMeConverter.java
-│   │   │       ├── MaskMePrimitiveMaskMeConverter.java
-│   │   │       ├── MaskMeSpecialTypeMaskMeConverter.java
-│   │   │       └── MaskMeStringMaskMeConverter.java
-│   │   └── MaskMeInitializer.java
-│   └── test/java/com/javamsdt/maskme/
-│       ├── api/
-│       │   ├── condition/
-│       │   ├── converter/
-│       │   ├── exception/
-│       │   ├── processor/
-│       │   └── utils/
-│       ├── implementation/
-│       │   ├── condition/
-│       │   └── converter/
-│       └── MaskMeInitializerTest.java
-├── docs/
-│   └── Converter.md
-├── .github/
-│   └── actions/
-│       └── maven.yml
-├── target/
-├── .gitignore
-├── CODE_OF_CONDUCT.md
-├── CONTRIBUTING.md
-├── LICENSE.md
-├── pom.xml
-└── readME.md
-```
+- ✅ **Masking subclasses** - Automatically processes nested objects
+- ✅ **Field referencing** – Dynamic field referencing with `{fieldName}` syntax
+- ✅ **Type-safe** - Comprehensive type conversion system
+- ✅ **No modification of originals** – Returns new masked instances
+- ✅ **Flexibility** - Adapt to your specific use cases
 
 ## 📦 Installation
 
@@ -90,61 +34,12 @@ maskme/
 
 ### Gradle
 ```groovy
-implementation 'com.masking:masking-library:1.0.0'
-```
-## 📜 License & Commercial Use // TODO" Need some update to fit for everyone
-
-This software is **freely available** under the **GNU Affero General Public License v3.0 (AGPLv3)**.
-
-### What this means for you:
-*   ✅ **Individuals, students, and open-source projects** can use, modify, and share this library freely.
-*   ✅ **Internal company use** (not distributed or offered as a service) is typically permitted.
-*   ⚠️  **The AGPLv3 "copyleft" condition applies:** If you modify this library and offer it **as a service** (SaaS, web API, etc.), you **must publicly release the source code** of your modifications.
-
-### Need a commercial license?
-
-**Commercial licenses include:**
-*   Legal permission for closed-source, commercial use.
-*   Exemption from the AGPLv3 source code release obligation.
-*   Direct support from the maintainer.
-
-**For [commercial licensing](LICENSE.md) inquiries, please contact:**  
-**Ahmed Samy**  
-📧 serenitydiver@hotmail.com
-
-## 🎯 Core Components
-
-### 1. `@MaskMe` Annotation
-
-```java
-@Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT})
-@Retention(RetentionPolicy.RUNTIME)
-public @interface MaskMe {
-   String DEFAULT_MASK_VALUE = "****";
-    Class<? extends MaskCondition>[] conditions();
-    String maskValue() default DEFAULT_MASK_VALUE;
-}
+implementation 'com.javamsdt:maskme:1.0.0'
 ```
 
-### 2. `MaskMeCondition` Interface
+## 🚀 Quick Start Guide
 
-```java
-public interface MaskMeCondition {
-    boolean shouldMask(Object fieldValue, Object containingObject);
-    
-    default void setInput(Object input) {
-        // Default implementation
-    }
-}
-```
-
-### 3. `MaskMeProcessor` Class
-
-The main processing class that handles masking logic.
-
-## 📖 Basic Usage
-
-### 1. Define Your DTO with `@MaskMe` Annotations
+### Step 1: Annotate Your Data Classes
 
 #### For Records:
 ```java
@@ -164,7 +59,7 @@ public record UserDto(
         @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "{PHONE_MASKED}")
         String phone,
         
-        AddressDto address,
+        AddressDto address, // Nested objects are processed automatically
         
         @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "01/01/1800")
         LocalDate birthDate,
@@ -196,11 +91,21 @@ public class User {
 }
 ```
 
-### 2. Implement Mask Conditions
+### Step 2: Create Masking Conditions
 
-#### Spring-Managed Condition (Recommended):
+#### Always Mask Condition:
 ```java
-@Component
+public class AlwaysMaskMeCondition implements MaskMeCondition {
+    @Override
+    public boolean shouldMask(Object fieldValue, Object containingObject) {
+        return true;
+    }
+}
+```
+
+#### Conditional Masking Based on Input:
+```java
+@Component // Spring-managed for dependency injection
 public class MaskMeOnInput implements MaskMeCondition {
     
     @Autowired
@@ -217,44 +122,11 @@ public class MaskMeOnInput implements MaskMeCondition {
     
     @Override
     public boolean shouldMask(Object fieldValue, Object containingObject) {
-        // Can use injected services
+        // Can use injected services for business logic
         if (userService != null) {
-            // Business logic using service
+            System.out.println("Do something here :)");
+            // Your business logic here
         }
-        return input != null && input.equalsIgnoreCase("maskMe");
-    }
-}
-```
-
-#### Always Mask Condition:
-```java
-public class AlwaysMaskMeCondition implements MaskMeCondition {
-    @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
-        return true;
-    }
-}
-```
-
-#### Legacy Non-Spring Condition:
-```java
-public class MaskMeOnInput implements MaskMeCondition {
-    
-    private String input;
-    
-    public MaskMeOnInput() {
-        this.input = "";
-    }
-    
-    @Override
-    public void setInput(Object input) {
-        if (input instanceof String) {
-            this.input = (String) input;
-        }
-    }
-    
-    @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
         return input != null && input.equalsIgnoreCase("maskMe");
     }
 }
@@ -281,7 +153,7 @@ public class MaskPhone implements MaskMeCondition {
 }
 ```
 
-### 3. Use in Controller
+### Step 3: Use in Your Application
 
 #### Option A: Using MaskMeInitializer (Recommended)
 ```java
@@ -317,7 +189,7 @@ public class UserController {
 }
 ```
 
-#### Option B: Using MaskMeProcessor Directly, in case you would like more control in finally block
+#### Option B: Using MaskMeProcessor Directly
 ```java
 @RestController
 @RequestMapping("/users")
@@ -338,7 +210,7 @@ public class UserController {
             processor.setConditionInput(MaskPhone.class, maskPhone);
             return processor.process(userMapper.toDto(userService.findUserById(id)));
         } finally {
-            processor.clearInputs();
+            processor.clearInputs(); // Always clear to prevent memory leaks
         }
     }
 }
@@ -353,217 +225,11 @@ public class UserController {
 - ✅ **Memory Safe**: Automatic ThreadLocal cleanup prevents leaks
 - ✅ **Same Functionality**: Maintains all class-to-input mapping capabilities
 
-## 🔧 Advanced Features
+## 🔧 Advanced Usage
 
-### Custom Placeholder Patterns
+### Multiple Masking Conditions
 
-The library allows you to customize the placeholder pattern used for field references. By default, it uses curly braces `{fieldName}`, but you can define your own pattern.
-
-#### Setting Custom Patterns
-
-```java
-// Set a custom pattern at application startup
-MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\[([^]]+)]"));
-
-// Now use square brackets instead of curly braces
-public record UserDto(
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "[name]@masked.com")
-    String email
-) {}
-```
-
-#### 📋 Complete Bracket Patterns
-
-| Bracket Type       | Pattern         | Java String         | Example Match |
-|--------------------|-----------------|---------------------|---------------|
-| Curly {}           | `\{([^}]+)}`    | `"\\{([^}]+)\\}"`   | `{content}`   |
-| Square []          | `\[([^]]+)]`    | `"\\[([^]]+)]"`     | `[content]`   |
-| Parentheses ()     | `\(([^)]+))`    | `"\\(([^)]+)\\)"`   | `(content)`   |
-| Angle <>           | `<([^>]+)>`     | `"<([^>]+)>"`       | `<content>`   |
-| Double Square [[]] | `\[\[([^]]+)]]` | `"\\[\\[([^]]+)]]"` | `[[content]]` |
-
-#### Pattern Examples
-
-```java
-// Square brackets pattern
-MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\[([^]]+)]"));
-// Usage: "[name]@company.com" → "john@company.com"
-
-// Parentheses pattern  
-MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\(([^)]+)\\)"));
-// Usage: "User: (name), ID: (id)" → "User: john, ID: 123"
-
-// Angle brackets pattern
-MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("<([^>]+)>"));
-// Usage: "<name>-<age>" → "john-25"
-
-// Double square brackets pattern
-MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\[\\[([^]]+)]]"));
-// Usage: "[[name]]-[[id]]" → "john-123"
-```
-
-#### ⚠️ Pattern Safety Guidelines
-
-- **Capturing Group**: Ensure your pattern has exactly one capturing group `()` that captures the field name
-- **Escaping**: Properly escape special regex characters (e.g., `\\[` for literal `[`)
-- **Testing**: Test your pattern thoroughly to avoid corrupting masked values
-- **Reset**: Call `MaskMeFieldAccessUtil.setUserPattern(null)` to reset to default
-
-```java
-// ✅ Correct - One capturing group
-Pattern.compile("\\{([^}]+)\\}")
-
-// ❌ Incorrect - No capturing group
-Pattern.compile("\\{[^}]+\\}")
-
-// ❌ Incorrect - Multiple capturing groups
-Pattern.compile("\\{([^}]+)([^}]+)\\}")
-```
-
-### Field-Specific Processing
-
-The library includes intelligent field-specific processing:
-
-- **Placeholder support**: Use `{fieldName}` to reference other field values
-
-```java
-public record UserDto(
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "****")
-    String name, // Results in "****"
-    
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "{name} it is me")
-    String email, // Results in "john@{name} it is me.domain" if the original is "john@company.com"
-    
-    @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "{id}-{genderId}")
-    String displayName // Results in "123-M" if id=123 and genderId="M"
-) {}
-```
-
-### Original Value Manipulation
-
-When `maskValue` is blank/empty, converters can manipulate the original field value:
-
-```java
-public record FinancialDto(
-    @MaskMe(conditions = {SensitiveDataCondition.class}, maskValue = "") // Empty mask value
-    BigDecimal amount
-) {}
-```
-
-**Result**: If `amount = 123.45`, it becomes `100.00` (rounded to nearest 50)
-
----
-
-## Custom Converter
-### 📋 Overview
-The Masking Library provides a flexible maskMeConverter system that allows you to **override or extend** default type conversion behavior. You can create custom converters for specific field types or field names, giving you full control over how masked values are generated.
-
-### 🎯 Why Use Custom Converters?
-- **Override default behavior** for specific field types
-- **Add field-specific logic** based on field names
-- **Implement business-specific masking rules**
-- **Handle custom data types** not supported by default
-- **Priority-based execution** ensures your converters run first
-
-### 🔧 How It Works
-
-```java
-public class CustomNumberConverter implements Converter {
-    
-    @Override
-    public boolean canConvert(Class<?> type) {
-        return type == BigDecimal.class;
-    }
-    
-    @Override
-    public Object convert(String value, Class<?> targetType, Object originalValue) {
-        if (value.isBlank() && originalValue instanceof BigDecimal original) {
-            // Custom manipulation logic
-            return original.multiply(new BigDecimal("0.5")); // Half the value
-        }
-        return new BigDecimal(value);
-    }
-}
-```
-
-### [🔄 Custom Converter Usage Guide](docs/Converter.md)
-
-🔧 Framework Configuration
-
-* The library provides a framework-agnostic.
-* Works with any framework, by registering the framework context to initialize and load the beans.
-* Provided example of Spring applications' configuration.
-* Implement similar based on the framework you are using.
-
-### Spring Integration with Framework Provider
-
-```java
-@Configuration
-@RequiredArgsConstructor
-public class MaskingConfiguration {
-
-   private final ApplicationContext applicationContext;
-
-   @PostConstruct
-   public void registerCustomConverters() {
-      registerMaskConditionProvider();
-      // Clear Global, to avoid any memory leak from a previous application run.
-      MaskMeConverterRegistry.clearGlobal();
-      // Register user's custom converters
-      MaskMeConverterRegistry.registerGlobal(new CustomStringConverter());
-   }
-
-   // Add it to avoid Failed to get bean of type exception,
-   // they are pure java, and they belong to the
-   // library, when they are used in your application,
-   // the context will try to load them, so it will fail,
-   // that is why you can declare them as beans or just use your
-   // custom conditions   
-   @Bean
-   public AlwaysMaskMeCondition alwaysMaskMeCondition() {
-      return new AlwaysMaskMeCondition();
-   }
-
-   // Add it to avoid Failed to get bean of type exception,
-   // they are pure java, and they belong to the
-   // library, when they are used in your application,
-   // the context will try to load them, so it will fail,
-   // that is why you can declare them as beans or just use your
-   // custom conditions
-   @Bean
-   public MaskMeOnInput maskMeOnInput() {
-      return new MaskMeOnInput();
-   }
-
-   public void registerMaskConditionProvider() {
-      // One-time registration at startup
-      MaskConditionFactory.setFrameworkProvider(new MaskMeFrameworkProvider() {
-         @Override
-         public <T> T getInstance(Class<T> type) {
-            try {
-               return applicationContext.getBean(type);
-            } catch (Exception e) {
-               log.warn("Failed to get bean of type {} from the application context", type.getName(), e);
-               throw new MaskMeException("Failed to get bean of type " + type.getName() + " from the application context", e);
-            }
-         }
-      });
-   }
-
-   @PreDestroy
-   public void destroy() {
-      // to avoid any memory leak from the current application run.
-      // that way you will avoid any custom register to live in memory
-      // due to the live reference from this run      
-       MaskMeConverterRegistry.clearGlobal();
-   }
-}
-```
-
-## 🛠 Advanced Usage
-
-### Multiple Conditions
-- If any condition meets will mask.
+If any condition meets, the field will be masked:
 
 ```java
 public record SensitiveDataDto(
@@ -575,7 +241,9 @@ public record SensitiveDataDto(
 ) {}
 ```
 
-### Custom Condition with Complex Logic
+### Custom Masking Conditions
+
+Create complex business logic for masking:
 
 ```java
 public class RoleBasedCondition implements MaskMeCondition {
@@ -599,7 +267,184 @@ public class RoleBasedCondition implements MaskMeCondition {
 }
 ```
 
-## 📝 Examples
+### Field Referencing with Placeholders
+
+Use `{fieldName}` to reference other field values:
+
+```java
+public record UserDto(
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "****")
+    String name, // Results in "****"
+    
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "{name}@masked.com")
+    String email, // Results in "john@masked.com" if original name is "john"
+    
+    @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "{id}-{genderId}")
+    String displayName // Results in "123-M" if id=123 and genderId="M"
+) {}
+```
+
+### Custom Input Field Regex Patterns
+
+Customize the placeholder pattern used for field references:
+
+```java
+// Set a custom pattern at application startup
+
+import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
+
+class StartupConfiguration {
+    public void setupOnceOnStartup() {
+        MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\[([^]]+)]"));
+    }
+}
+// Now use square brackets instead of curly braces
+public record UserDto(
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "[name]@masked.com")
+        String email
+) {
+}
+```
+
+#### Available Bracket Patterns
+
+| Bracket Type       | Pattern            | Java String             | Example Match |
+|--------------------|--------------------|-------------------------|---------------|
+| Curly {}           | `\\{([^}]+)\\}`    | `"\\\\{([^}]+)\\\\}"`   | `{content}`   |
+| Square []          | `\\[([^]]+)]`      | `"\\\\[([^]]+)]"`       | `[content]`   |
+| Parentheses ()     | `\\(([^)]+)\\)`    | `"\\\\(([^)]+)\\\\)"`   | `(content)`   |
+| Angle <>           | `<([^>]+)>`        | `"<([^>]+)>"`           | `<content>`   |
+| Double Square [[]] | `\\[\\[([^]]+)]]`  | `"\\\\[\\\\[([^]]+)]]"` | `[[content]]` |
+
+### Nested Object Masking
+
+The library automatically processes nested objects:
+
+```java
+public record UserDto(
+    String name,
+    
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "****")
+    String ssn,
+    
+    AddressDto address // Nested record - processed automatically
+) {}
+
+public record AddressDto(
+    @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "***")
+    String street,
+    
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "00000")
+    String zipCode,
+    
+    String city // No annotation - unchanged
+) {}
+
+// Usage
+UserDto user = userService.getUser(1L);
+UserDto maskedUser = MaskMeInitializer.mask(user, MaskMeOnInput.class, "maskMe");
+// Both user.ssn and user.address.street, user.address.zipCode will be masked
+```
+
+### Custom Converters
+
+Override default type conversion behavior:
+
+```java
+public class CustomEmailConverter implements Converter {
+    
+    @Override
+    public int getPriority() {
+        return 10; // Higher priority than defaults (0)
+    }
+    
+    @Override
+    public boolean canConvert(Class<?> type) {
+        return type == String.class;
+    }
+    
+    @Override
+    public Object convert(String maskValue, Class<?> targetType,
+                         Object originalValue, Object containingObject,
+                         String fieldName) {
+        
+        // Process field references like {name}
+        String processedValue = MaskMeFieldAccessUtil
+            .getMaskedValueFromAnotherFieldOrMaskedValue(maskValue, containingObject);
+        
+        // Custom email masking logic
+        if (fieldName.contains("email") && originalValue instanceof String email) {
+            if (email.contains("@")) {
+                String[] parts = email.split("@");
+                return parts[0].charAt(0) + "***@" + parts[1];
+            }
+        }
+        
+        return processedValue.isEmpty() ? "[EMAIL PROTECTED]" : processedValue;
+    }
+}
+```
+
+For detailed converter usage, see [Custom Converter Guide](docs/Converter.md).
+
+## 🔧 Framework Configuration
+
+### Spring Integration
+
+```java
+@Configuration
+@RequiredArgsConstructor
+public class MaskingConfiguration {
+
+    private final ApplicationContext applicationContext;
+
+    @PostConstruct
+    public void registerCustomConverters() {
+        registerMaskConditionProvider();
+        // Clear Global to avoid memory leaks
+        MaskMeConverterRegistry.clearGlobal();
+        // Register custom converters
+        MaskMeConverterRegistry.registerGlobal(new CustomEmailConverter());
+    }
+
+    @Bean
+    public AlwaysMaskMeCondition alwaysMaskMeCondition() {
+        return new AlwaysMaskMeCondition();
+    }
+
+    @Bean
+    public MaskMeOnInput maskMeOnInput() {
+        return new MaskMeOnInput();
+    }
+
+    public void registerMaskConditionProvider() {
+        MaskConditionFactory.setFrameworkProvider(new MaskMeFrameworkProvider() {
+            @Override
+            public <T> T getInstance(Class<T> type) {
+                try {
+                    return applicationContext.getBean(type);
+                } catch (Exception e) {
+                    log.warn("Failed to get bean of type {} from application context", 
+                        type.getName(), e);
+                    throw new MaskMeException("Failed to get bean of type " + 
+                        type.getName() + " from application context", e);
+                }
+            }
+        });
+    }
+
+    @PreDestroy
+    public void destroy() {
+        MaskMeConverterRegistry.clearGlobal();
+    }
+}
+```
+
+### Other Frameworks
+
+The library is framework-agnostic. Implement similar configuration based on your framework by registering the framework context to initialize and load beans.
+
+## 📝 Usage Examples
 
 ### Example 1: Basic Masking
 
@@ -608,10 +453,6 @@ public class RoleBasedCondition implements MaskMeCondition {
 public class UserController {
     
     private final UserService userService;
-    
-    public UserController(UserService userService) {
-        this.userService = userService;
-    }
     
     @GetMapping("/user/{id}")
     public UserDto getUser(@PathVariable Long id) {
@@ -632,12 +473,6 @@ public record UserDto(
 ```java
 @RestController
 public class UserController {
-    
-    private final UserService userService;
-    
-    public UserController(UserService userService) {
-        this.userService = userService;
-    }
     
     @GetMapping("/user/{id}/conditional")
     public UserDto getConditionalUser(@PathVariable Long id,
@@ -665,135 +500,9 @@ public record OrderDto(
     @MaskMe(conditions = {PriceMaskCondition.class})
     BigDecimal totalPrice,
     
-    List<@MaskMe(conditions = {ProductMaskCondition.class}) ProductDto> products // needs validation.
+    List<ProductDto> products // Nested objects processed automatically
 ) {}
 ```
-
-### Example 4: Nested Object Masking
-
-The library automatically processes nested objects and applies masking to any fields with `@MaskMe` annotations:
-
-```java
-public class User {
-    private String name;
-    
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "****")
-    private String ssn;
-    
-    private Address address; // Nested object - will be processed automatically
-    
-    // getters and setters
-}
-
-public class Address {
-    @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "***")
-    private String street;
-    
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "00000")
-    private String zipCode;
-    
-    private String city; // No masking annotation - remains unchanged
-    
-    // getters and setters
-}
-
-// Usage
-User user = userService.getUser(1L);
-User maskedUser = MaskMeInitializer.mask(user, MaskMeOnInput.class, "maskMe");
-// Both user.ssn and user.address.street, user.address.zipCode will be masked
-```
-
-**For Records:**
-```java
-public record UserDto(
-    String name,
-    
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "****")
-    String ssn,
-    
-    AddressDto address // Nested record - processed automatically
-) {}
-
-public record AddressDto(
-    @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "***")
-    String street,
-    
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "00000")
-    String zipCode,
-    
-    String city // No annotation - unchanged
-) {}
-```
-
-## ⚠️ Important Notes
-
-### 1. Thread Safety
-The library uses `ThreadLocal` for condition inputs, making it thread-safe for concurrent requests.
-
-### 2. Memory Management
-Always use `try-finally` to clear inputs:
-
-```java
-try {
-    processor.setConditionInput(AlwaysMaskMeCondition.class, input);
-    return processor.process(dto);
-} finally {
-    processor.clearInputs();
-}
-```
-
-### 3. Record Support
-For Java Records, annotations must be placed on the record components:
-
-```java
-// ✓ Correct
-public record UserDto(
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class})
-    String email
-) {}
-
-// ✗ Incorrect - won't work
-public record UserDto(String email) {
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class})
-    public String email() {
-        return email;
-    }
-}
-```
-
-### 4. Type Conversion
-
-The library uses a modular maskMeConverter system that automatically converts mask values to appropriate types:
-
-| Field Type     | Mask Value      | Result                     | Converter Used       |
-|----------------|-----------------|----------------------------|----------------------|
-| `String`       | `"***"`         | `"***"`                    | PrimitiveConverter   |
-| `LocalDate`    | `"1900-01-01"`  | `LocalDate.of(1900, 1, 1)` | DateTimeConverter    |
-| `Integer`      | `"0"`           | `0`                        | NumberConverter      |
-| `BigDecimal`   | `""` (blank)    | `0`                        | NumberConverter      |
-| `UUID`         | `"uuid-string"` | `UUID.fromString(...)`     | SpecialTypeConverter |
-| Custom Object  | Any             | `null` or reflection       | FallbackConverter    |
-
-### 5. Supported Types by the default.
-
-#### NumberConverter
-- All numeric primitives and wrappers (byte, int, long, float, double)
-- BigDecimal, BigInteger
-
-#### DateTimeConverter  
-- LocalDate, LocalDateTime, LocalTime
-- Instant, ZonedDateTime, OffsetDateTime
-- Year, YearMonth, MonthDay
-- Legacy java.util.Date, java.sql types
-
-#### SpecialTypeConverter
-- UUID
-- File, Path
-- Enums (case-insensitive)
-
-#### PrimitiveConverter
-- String, Character, Boolean
-- Handles primitive and wrapper types
 
 ## 🧪 Testing
 
@@ -813,7 +522,7 @@ class MaskingTest {
         
         // Then
         assertNotEquals(original, masked);
-        assertEquals("[id]-[genderId]", masked.name());
+        assertEquals("1-null", masked.name()); // {id}-{genderId} pattern
         assertEquals("john@email.com", masked.email());
     }
 }
@@ -835,59 +544,109 @@ public class UserControllerTest {
                 .header("Mask-Input", "MaskMe")
                 .header("Mask-Phone", "YES"))
                 .andExpect(status().isOk())
-                .andExpected(jsonPath("$.name").value("[id]-[genderId]"))
-                .andExpected(jsonPath("$.phone").value("[PHONE_MASKED]"));
+                .andExpected(jsonPath("$.name").value("1-null"))
+                .andExpected(jsonPath("$.phone").value("{PHONE_MASKED}"));
     }
 }
 ```
+
+## ⚠️ Important Notes
+
+### Thread Safety
+The library uses `ThreadLocal` for condition inputs, making it thread-safe for concurrent requests.
+
+### Memory Management
+Always use `try-finally` to clear inputs when using MaskMeProcessor directly:
+
+```java
+@RestController
+public class UserController {
+
+    @GetMapping("/user/{id}")
+    public UserDto getConditionalUser(@PathVariable Long id) {
+        try {
+            processor.setConditionInput(AlwaysMaskMeCondition.class, input);
+            return processor.process(dto);
+        } finally {
+            processor.clearInputs();
+        }
+    }
+}
+```
+
+### Record Support
+For Java Records, annotations must be placed on the record components:
+
+```java
+// ✓ Correct
+public record UserDto(
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class})
+    String email
+) {}
+
+// ✗ Incorrect - won't work
+public record UserDto(String email) {
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class})
+    public String email() {
+        return email;
+    }
+}
+```
+
+### Supported Types
+
+The library automatically converts mask values to appropriate types:
+
+| Field Type     | Mask Value      | Result                     |
+|----------------|-----------------|----------------------------|
+| `String`       | `"***"`         | `"***"`                    |
+| `LocalDate`    | `"1900-01-01"`  | `LocalDate.of(1900, 1, 1)` |
+| `Integer`      | `"0"`           | `0`                        |
+| `BigDecimal`   | `""` (blank)    | `0`                        |
+| `UUID`         | `"uuid-string"` | `UUID.fromString(...)`     |
+| Custom Object  | Any             | `null` or reflection       |
+
+#### Supported Types by Default:
+
+- **Numbers**: All numeric primitives, wrappers, BigDecimal, BigInteger
+- **Dates**: LocalDate, LocalDateTime, Instant, ZonedDateTime, etc.
+- **Special**: UUID, File, Path, Enums
+- **Primitives**: String, Character, Boolean
 
 ## 🔍 Troubleshooting
 
 ### Common Issues
 
 1. **Type conversion errors**
-    - Provide valid mask values for the field type
-    - For custom objects, consider returning `null`
+   - Provide valid mask values for the field type
+   - For custom objects, consider returning `null`
 
 2. **Memory leaks**
-    - Use MaskMeInitializer for automatic cleanup
-    - Or always use `clearInputs()` in finally block when using MaskMeProcessor directly
-3. **Exception**
-      - NoSuchBeanDefinitionException (AlwaysMaskMeCondition and/or MaskMeOnInput).
-        - You can ignore the exception because the library is pure java and those beans will not be registered in the context by default.
-        - You can declare them as beans in your configuration.
-        - ```java
-              @Bean
-              public AlwaysMaskMeCondition alwaysMaskMeCondition() {
-                  return new AlwaysMaskMeCondition();
-              }
+   - Use MaskMeInitializer for automatic cleanup
+   - Or always use `clearInputs()` in finally block
 
-             @Bean
-             public MaskMeOnInput maskMeOnInput() {
-                return new MaskMeOnInput();
-             }
-          ```
+3. **NoSuchBeanDefinitionException**
+   - Declare AlwaysMaskMeCondition and MaskMeOnInput as beans in your configuration
+   ```java
+   @Bean
+   public AlwaysMaskMeCondition alwaysMaskMeCondition() {
+       return new AlwaysMaskMeCondition();
+   }
 
-## 📊 Performance Considerations
-
-- **No caching**: The library doesn't cache reflection results to avoid memory leaks
-- **Lightweight**: Minimal overhead for processing
-- **Thread-local storage**: Condition inputs are stored per thread
+   @Bean
+   public MaskMeOnInput maskMeOnInput() {
+       return new MaskMeOnInput();
+   }
+   ```
 
 ## 📊 Performance & Best Practices
 
-### Performance Optimizations
-
-- **Switch Expressions**: Modern Java syntax for efficient type matching
-- **Chain of Responsibility**: Early exit when maskMeConverter found
-- **ThreadLocal Management**: Proper cleanup prevents memory leaks
-
 ### Best Practices
 
-1. **Use Spring Components**: Prefer `@Component` conditions for dependency injection or similar based on the framework.
+1. **Use Spring Components**: Prefer `@Component` conditions for dependency injection
 2. **Clear Inputs**: Always use try-finally blocks to clear ThreadLocal inputs
 3. **Blank Mask Values**: Use empty strings to trigger original value manipulation
-4. **Type Safety**: Leverage the maskMeConverter system for automatic type conversion
+4. **Type Safety**: Leverage the converter system for automatic type conversion
 
 ```java
 // ✅ Good - Using MaskMeInitializer (Recommended)
@@ -910,24 +669,33 @@ public List<UserDto> getUsers(@RequestHeader("MaskMe-Input") String input) {
 }
 ```
 
-## 📝 Changelog
-
-### v1.0.0
-- ✨ Basic annotation-based masking, `@MaskMe` annotation.
-- ✨ Record and class support
-- ✨ ThreadLocal condition inputs
-- ✨ **Spring or other framework Integration**: Full ApplicationContext support
-- ✨ **Modular Converters**: Specialized maskMeConverter architecture
-- ✨ **Original Value Manipulation**: Transform values when the mask is blank
-- ✨ **Switch Expressions**: Modern Java syntax
-- ✨ **Type Support**: Common type conversion
-- ✨ **Field-Specific Processing**: Context-aware masking based on field names
-- ✨ **Placeholder Support**: Dynamic field referencing with `{fieldName}`
-- ✨ **Comprehensive Test Coverage**: Full test suite for all components
-
 ## 📄 License
 
 This software is **freely available** under the **GNU Affero General Public License v3.0 (AGPLv3)**.
 
+### What this means for you:
+*   ✅ **Individuals, students, and open-source projects** can use, modify, and share this library freely.
+*   ✅ **Internal company use** (not distributed or offered as a service) is typically permitted.
+*   ⚠️  **The AGPLv3 "copyleft" condition applies:** If you modify this library and offer it **as a service** (SaaS, web API, etc.), you **must publicly release the source code** of your modifications.
+
+### Need a commercial license?
+
+**Commercial licenses include:**
+*   Legal permission for closed-source, commercial use.
+*   Exemption from the AGPLv3 source code release obligation.
+*   Direct support from the maintainer.
+
+**For [commercial licensing](LICENSE.md) inquiries, please contact:**  
+**Ahmed Samy**  
+📧 serenitydiver@hotmail.com
+
 ---
+
+## 📚 Additional Resources
+
+- [Custom Converter Usage Guide](docs/Converter.md) - Detailed guide on creating and using custom converters
+- [Library Internal Architecture](docs/library-internal-architecture.md) - Technical details about the library's internal structure
+
+---
+
 **Happy Masking! 🔒**
