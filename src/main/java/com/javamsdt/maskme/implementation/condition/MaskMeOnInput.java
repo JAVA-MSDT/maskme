@@ -7,6 +7,7 @@
 package com.javamsdt.maskme.implementation.condition;
 
 import com.javamsdt.maskme.api.condition.MaskMeCondition;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 
 /**
  * Conditional mask implementation that compares runtime input values to determine masking behavior.
@@ -43,6 +44,8 @@ import com.javamsdt.maskme.api.condition.MaskMeCondition;
  */
 public class MaskMeOnInput implements MaskMeCondition {
 
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeOnInput.class);
+    
     private String input;
     private static final String EXPECTED_INPUT = "maskMe";
 
@@ -62,7 +65,9 @@ public class MaskMeOnInput implements MaskMeCondition {
      */
     @Override
     public boolean shouldMask(Object fieldValue, Object containingObject) {
-        return input != null && input.equalsIgnoreCase(EXPECTED_INPUT);
+        boolean result = input != null && input.equalsIgnoreCase(EXPECTED_INPUT);
+        logger.debug(() -> "MaskMeOnInput evaluation: input='" + input + "', result=" + result);
+        return result;
     }
 
     /**
@@ -81,6 +86,9 @@ public class MaskMeOnInput implements MaskMeCondition {
     public void setInput(Object input) {
         if (input instanceof String) {
             this.input = (String) input;
+            logger.debug(() -> "Input set to: " + this.input);
+        } else {
+            logger.debug(() -> "Invalid input type: " + (input != null ? input.getClass().getSimpleName() : "null"));
         }
     }
 }

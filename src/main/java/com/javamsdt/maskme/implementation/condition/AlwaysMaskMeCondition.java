@@ -8,6 +8,7 @@ package com.javamsdt.maskme.implementation.condition;
 
 
 import com.javamsdt.maskme.api.condition.MaskMeCondition;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 
 /**
  * Simple mask condition that always returns true for masking evaluation.
@@ -37,6 +38,8 @@ import com.javamsdt.maskme.api.condition.MaskMeCondition;
  */
 public class AlwaysMaskMeCondition implements MaskMeCondition {
 
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(AlwaysMaskMeCondition.class);
+
     /**
      * Always returns true to indicate that masking should occur.
      * This method provides unconditional masking behavior and ignores
@@ -52,6 +55,7 @@ public class AlwaysMaskMeCondition implements MaskMeCondition {
      */
     @Override
     public boolean shouldMask(Object fieldValue, Object containingObject) {
+        logger.debug("AlwaysMaskMeCondition: returning true");
         return true;
     }
 }

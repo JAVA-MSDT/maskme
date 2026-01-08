@@ -66,15 +66,73 @@ public class UserController {
 
 ## 📚 Documentation
 
+### 🔧 **Logging Configuration**
+
+MaskMe includes zero-overhead logging that's disabled by default for production performance. Enable it for debugging and monitoring.
+
+#### **Configuration Options**
+
+**Via application.properties:**
+```properties
+maskme.logging.enabled=true
+maskme.logging.level=DEBUG
+```
+
+**Via application.yml:**
+```yaml
+maskme:
+  logging:
+    enabled: true
+    level: INFO
+```
+
+**Via environment variables:**
+```bash
+export MASKME_LOGGING_ENABLED=true
+export MASKME_LOGGING_LEVEL=WARN
+```
+
+**Programmatically:**
+```java
+class AppConfig {
+    private void dummyConfig() {
+        // Enable with specific level
+        MaskMeLogger.enable(Level.DEBUG);
+
+        // Disable completely
+        MaskMeLogger.disable();
+    }
+
+}
+```
+
+#### **Log Levels**
+- `DEBUG`: Detailed operation traces (condition creation, field processing)
+- `INFO`: High-level operations (processor initialization, framework setup)
+- `WARN`: Recoverable issues (fallback conversions, missing fields)
+- `ERROR`: Critical failures (condition creation errors, invalid inputs)
+
+#### **What Gets Logged**
+- Framework provider registration
+- Condition creation and evaluation
+- Field type conversions
+- Placeholder replacements
+- Processing errors and fallbacks
+
+#### **Performance Notes**
+- **Zero cost when disabled** - No performance impact in production
+- Uses lazy evaluation with suppliers for expensive operations
+- Thread-safe logging with minimal overhead
+
 ### 📖 **Detailed Guides**
 
-| Guide                                                                                    | Description                                                        |
-|------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
-| **[Spring Framework Integration](docs/spring-framework-guide.md)**                       | Complete Spring Boot setup, configuration, and usage examples      |
-| **[Quarkus Framework Integration](docs/quarkus-framework-guide.md)**                     | CDI integration, native compilation, and Quarkus-specific features |
-| **[Custom Conditions & Field Patterns](docs/custom-conditions-and-field-patterns.md)**   | Creating custom masking conditions and configuring field patterns  |
-| **[Custom Converters](docs/Converter.md)**                                               | Creating and using custom type converters for advanced masking     |
-| **[Library Architecture](docs/library-internal-architecture.md)**                        | Technical details about internal structure and design patterns     |
+| Guide                                                                                   | Description                                                         |
+|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------|
+| **[Library Architecture](docs/library-internal-architecture.md)**                       | Technical details about internal structure and design patterns      |
+| **[Spring Framework Integration](docs/spring-framework-guide.md)**                      | Complete Spring Boot setup, configuration, and usage examples       |
+| **[Quarkus Framework Integration](docs/quarkus-framework-guide.md)**                    | CDI integration, native compilation, and Quarkus-specific features  |
+| **[Custom Conditions & Field Patterns](docs/custom-conditions-and-field-patterns.md)**  | Creating custom masking conditions and configuring field patterns   |
+| **[Custom Converters](docs/Converter.md)**                                              | Creating and using custom type converters for advanced masking      |
 
 ### 🔧 **Core Concepts**
 

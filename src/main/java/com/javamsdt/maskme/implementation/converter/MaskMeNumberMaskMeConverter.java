@@ -8,6 +8,7 @@ package com.javamsdt.maskme.implementation.converter;
 
 import com.javamsdt.maskme.api.converter.MaskMeConverter;
 import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -49,6 +50,8 @@ import java.util.Set;
  * @since 1.0.0
  */
 public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
+
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeNumberMaskMeConverter.class);
 
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
             Byte.class, byte.class,
@@ -100,18 +103,28 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
 
         value = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
+        String finalValue = value;
+        logger.debug(() -> "Converting number type: " + targetType.getSimpleName() + " with value: " + finalValue);
 
-        return switch (targetType.getName()) {
-            case "java.lang.Byte", "byte" -> handleByte(value);
-            case "java.lang.Short", "short" -> handleShort(value);
-            case "java.lang.Integer", "int" -> handleInteger(value);
-            case "java.lang.Long", "long" -> handleLong(value);
-            case "java.lang.Float", "float" -> handleFloat(value);
-            case "java.lang.Double", "double" -> handleDouble(value);
-            case "java.math.BigInteger" -> handleBigInteger(value);
-            case "java.math.BigDecimal" -> handleBigDecimal(value);
-            default -> null;
-        };
+        try {
+            return switch (targetType.getName()) {
+                case "java.lang.Byte", "byte" -> handleByte(finalValue);
+                case "java.lang.Short", "short" -> handleShort(finalValue);
+                case "java.lang.Integer", "int" -> handleInteger(finalValue);
+                case "java.lang.Long", "long" -> handleLong(finalValue);
+                case "java.lang.Float", "float" -> handleFloat(finalValue);
+                case "java.lang.Double", "double" -> handleDouble(finalValue);
+                case "java.math.BigInteger" -> handleBigInteger(finalValue);
+                case "java.math.BigDecimal" -> handleBigDecimal(finalValue);
+                default -> {
+                    logger.warn(() -> "Unsupported number type: " + targetType.getSimpleName());
+                    yield null;
+                }
+            };
+        } catch (Exception e) {
+            logger.error(() -> "Number conversion failed for " + targetType.getSimpleName() + ": " + e.getMessage());
+            return null;
+        }
     }
 
     /**
@@ -124,8 +137,11 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      */
     private BigDecimal handleBigDecimal(String value) {
         try {
-            return new BigDecimal(value);
+            BigDecimal result = new BigDecimal(value);
+            logger.debug(() -> "BigDecimal conversion successful: " + result);
+            return result;
         } catch (NumberFormatException e) {
+            logger.debug(() -> "Invalid BigDecimal value '" + value + "', using zero");
             return BigDecimal.ZERO;
         }
     }
@@ -140,8 +156,11 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      */
     private BigInteger handleBigInteger(String value) {
         try {
-            return new BigInteger(value);
+            BigInteger result = new BigInteger(value);
+            logger.debug(() -> "BigInteger conversion successful: " + result);
+            return result;
         } catch (NumberFormatException e) {
+            logger.debug(() -> "Invalid BigInteger value '" + value + "', using zero: " + e.getMessage());
             return BigInteger.ZERO;
         }
     }
@@ -155,9 +174,13 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * @return double representation or 0.0 for invalid input
      */
     private double handleDouble(String value) {
+        logger.debug(() -> "Parsing double value: " + value);
         try {
-            return Double.parseDouble(value);
+            double result = Double.parseDouble(value);
+            logger.debug(() -> "Double conversion successful: " + result);
+            return result;
         } catch (NumberFormatException e) {
+            logger.debug(() -> "Invalid double value '" + value + "', using 0.0: " + e.getMessage());
             return 0;
         }
     }
@@ -171,9 +194,13 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * @return float representation or 0.0f for invalid input
      */
     private float handleFloat(String value) {
+        logger.debug(() -> "Parsing float value: " + value);
         try {
-            return Float.parseFloat(value);
+            float result = Float.parseFloat(value);
+            logger.debug(() -> "Float conversion successful: " + result);
+            return result;
         } catch (NumberFormatException e) {
+            logger.debug(() -> "Invalid float value '" + value + "', using 0.0f: " + e.getMessage());
             return 0;
         }
     }
@@ -187,9 +214,13 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * @return long representation or 0L for invalid input
      */
     private long handleLong(String value) {
+        logger.debug(() -> "Parsing long value: " + value);
         try {
-            return Long.parseLong(value);
+            long result = Long.parseLong(value);
+            logger.debug(() -> "Long conversion successful: " + result);
+            return result;
         } catch (NumberFormatException e) {
+            logger.debug(() -> "Invalid long value '" + value + "', using 0L: " + e.getMessage());
             return 0;
         }
     }
@@ -203,9 +234,13 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * @return int representation or 0 for invalid input
      */
     private int handleInteger(String value) {
+        logger.debug(() -> "Parsing integer value: " + value);
         try {
-            return Integer.parseInt(value);
+            int result = Integer.parseInt(value);
+            logger.debug(() -> "Integer conversion successful: " + result);
+            return result;
         } catch (NumberFormatException e) {
+            logger.debug(() -> "Invalid integer value '" + value + "', using 0: " + e.getMessage());
             return 0;
         }
     }
@@ -219,9 +254,13 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * @return short representation or 0 for invalid input
      */
     private short handleShort(String value) {
+        logger.debug(() -> "Parsing short value: " + value);
         try {
-            return Short.parseShort(value);
+            short result = Short.parseShort(value);
+            logger.debug(() -> "Short conversion successful: " + result);
+            return result;
         } catch (NumberFormatException e) {
+            logger.debug(() -> "Invalid short value '" + value + "', using 0: " + e.getMessage());
             return 0;
         }
     }
@@ -235,9 +274,13 @@ public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
      * @return byte representation or 0 for invalid input
      */
     private byte handleByte(String value) {
+        logger.debug(() -> "Parsing byte value: " + value);
         try {
-            return Byte.parseByte(value);
+            byte result = Byte.parseByte(value);
+            logger.debug(() -> "Byte conversion successful: " + result);
+            return result;
         } catch (NumberFormatException e) {
+            logger.debug(() -> "Invalid byte value '" + value + "', using 0: " + e.getMessage());
             return 0;
         }
     }

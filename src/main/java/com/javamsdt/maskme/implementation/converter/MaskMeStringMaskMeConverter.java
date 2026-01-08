@@ -10,6 +10,7 @@ package com.javamsdt.maskme.implementation.converter;
 import com.javamsdt.maskme.api.annotation.MaskMe;
 import com.javamsdt.maskme.api.converter.MaskMeConverter;
 import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 
 /**
  * MaskMeConverter specifically designed for String type fields with context-aware processing.
@@ -46,6 +47,8 @@ import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
  * @since 1.0.0
  */
 public class MaskMeStringMaskMeConverter implements MaskMeConverter {
+
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeStringMaskMeConverter.class);
 
     /**
      * Determines if this converter can handle the specified type.
@@ -86,14 +89,21 @@ public class MaskMeStringMaskMeConverter implements MaskMeConverter {
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
 
         if (value == null) {
+            logger.debug("Null string value, using default mask");
             return targetType == String.class ? MaskMe.DEFAULT_MASK_VALUE : null;
         }
 
+        String finalValue = value;
+        logger.debug(() -> "Converting string value: " + finalValue);
         value = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
 
         if (targetType == String.class) {
-            return value.isBlank() ? MaskMe.DEFAULT_MASK_VALUE : value;
+            String result = value.isBlank() ? MaskMe.DEFAULT_MASK_VALUE : value;
+            logger.debug(() -> "String conversion result: " + result);
+            return result;
         }
+        
+        logger.warn(() -> "Non-string target type: " + targetType.getSimpleName());
         return null;
     }
 

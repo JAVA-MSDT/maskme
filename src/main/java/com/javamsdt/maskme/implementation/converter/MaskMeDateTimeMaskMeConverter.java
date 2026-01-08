@@ -8,6 +8,7 @@ package com.javamsdt.maskme.implementation.converter;
 
 import com.javamsdt.maskme.api.converter.MaskMeConverter;
 import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 
 import java.sql.Timestamp;
 import java.time.*;
@@ -42,6 +43,8 @@ import java.util.Set;
  * @since 1.0.0
  */
 public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
+
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeDateTimeMaskMeConverter.class);
 
     public static final Instant INSTANT_DEFAULT = Instant.parse("1900-01-01T00:00:00.00Z");
 
@@ -95,6 +98,8 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
                 default -> null;
             };
         } catch (Exception e) {
+            String finalValue = value;
+            logger.debug(() -> "Date/time conversion failed for '" + finalValue + "': " + e.getMessage());
             return null;
         }
     }
@@ -106,9 +111,13 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
      * @return parsed MonthDay or MonthDay.of(1, 1) if parsing fails
      */
     private MonthDay handleMonthDay(String value) {
+        logger.debug(() -> "Parsing MonthDay value: " + value);
         try {
-            return MonthDay.parse(value, DateTimeFormatter.ofPattern("MM-dd"));
+            MonthDay result = MonthDay.parse(value, DateTimeFormatter.ofPattern("MM-dd"));
+            logger.debug(() -> "MonthDay conversion successful: " + result);
+            return result;
         } catch (DateTimeParseException e) {
+            logger.debug(() -> "Invalid MonthDay value '" + value + "', using 01-01: " + e.getMessage());
             return MonthDay.of(1, 1);
         }
     }
@@ -120,9 +129,13 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
      * @return parsed YearMonth or YearMonth.of(571, 4) if parsing fails
      */
     private YearMonth handleYearMonth(String value) {
+        logger.debug(() -> "Parsing YearMonth value: " + value);
         try {
-            return YearMonth.parse(value, DateTimeFormatter.ofPattern("yyyy-MM"));
+            YearMonth result = YearMonth.parse(value, DateTimeFormatter.ofPattern("yyyy-MM"));
+            logger.debug(() -> "YearMonth conversion successful: " + result);
+            return result;
         } catch (DateTimeParseException e) {
+            logger.debug(() -> "Invalid YearMonth value '" + value + "', using 571-04: " + e.getMessage());
             return YearMonth.of(571, 4);
         }
     }
@@ -134,9 +147,13 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
      * @return parsed OffsetDateTime or default if parsing fails
      */
     private OffsetDateTime handleOffsetDateTime(String value) {
+        logger.debug(() -> "Parsing OffsetDateTime value: " + value);
         try {
-            return OffsetDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+            OffsetDateTime result = OffsetDateTime.parse(value, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+            logger.debug(() -> "OffsetDateTime conversion successful: " + result);
+            return result;
         } catch (DateTimeParseException e) {
+            logger.debug(() -> "Invalid OffsetDateTime value '" + value + "', using default: " + e.getMessage());
             return OffsetDateTime.parse("1900-01-01T00:00:00+00:00", DateTimeFormatter.ISO_OFFSET_DATE_TIME);
         }
     }
@@ -148,9 +165,13 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
      * @return parsed ZonedDateTime or default if parsing fails
      */
     private ZonedDateTime handleZonedDateTime(String value) {
+        logger.debug(() -> "Parsing ZonedDateTime value: " + value);
         try {
-            return ZonedDateTime.parse(value, DateTimeFormatter.ISO_ZONED_DATE_TIME);
+            ZonedDateTime result = ZonedDateTime.parse(value, DateTimeFormatter.ISO_ZONED_DATE_TIME);
+            logger.debug(() -> "ZonedDateTime conversion successful: " + result);
+            return result;
         } catch (DateTimeParseException e) {
+            logger.debug(() -> "Invalid ZonedDateTime value '" + value + "', using default: " + e.getMessage());
             return ZonedDateTime.ofInstant(INSTANT_DEFAULT, ZoneId.systemDefault());
         }
     }
@@ -159,12 +180,16 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
      * Converts string to LocalTime with fallback to LocalTime.MIN.
      *
      * @param value string in ISO local time format
-     * @return parsed LocalTime or LocalTime.MIN if parsing fails
+     * @return parsed LocalTime or LocalTime. MIN if parsing fails
      */
     private LocalTime handleLocalTime(String value) {
+        logger.debug(() -> "Parsing LocalTime value: " + value);
         try {
-            return LocalTime.parse(value, DateTimeFormatter.ISO_LOCAL_TIME);
+            LocalTime result = LocalTime.parse(value, DateTimeFormatter.ISO_LOCAL_TIME);
+            logger.debug(() -> "LocalTime conversion successful: " + result);
+            return result;
         } catch (DateTimeParseException e) {
+            logger.debug(() -> "Invalid LocalTime value '" + value + "', using MIN: " + e.getMessage());
             return LocalTime.MIN;
         }
     }
@@ -176,10 +201,13 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
      * @return SQL Date or default if parsing fails
      */
     private java.sql.Date handleSqlDate(String value) {
+        logger.debug(() -> "Parsing SQL Date value: " + value);
         LocalDate localDate = handleLocalDate(value);
-        return java.sql.Date.valueOf(Objects
+        java.sql.Date result = java.sql.Date.valueOf(Objects
                 .requireNonNullElseGet(localDate,
                         () -> LocalDate.parse("1900-01-01", DateTimeFormatter.ISO_LOCAL_DATE)));
+        logger.debug(() -> "SQL Date conversion result: " + result);
+        return result;
     }
 
     /**
@@ -189,10 +217,14 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
      * @return SQL Time or default if parsing fails
      */
     private java.sql.Time handleSqlTime(String value) {
+        logger.debug(() -> "Parsing SQL Time value: " + value);
         try {
             LocalTime localTime = LocalTime.parse(value, DateTimeFormatter.ISO_LOCAL_TIME);
-            return java.sql.Time.valueOf(localTime);
+            java.sql.Time result = java.sql.Time.valueOf(localTime);
+            logger.debug(() -> "SQL Time conversion successful: " + result);
+            return result;
         } catch (DateTimeParseException e) {
+            logger.debug(() -> "Invalid SQL Time value '" + value + "', using MIN: " + e.getMessage());
             return java.sql.Time.valueOf(LocalTime.MIN);
         }
     }
@@ -205,12 +237,17 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
      * @return parsed LocalDate or LocalDate.of(1900, 1, 1) if all formats fail
      */
     private LocalDate handleLocalDate(String value) {
+        logger.debug(() -> "Parsing LocalDate value: " + value);
         for (DateTimeFormatter formatter : DATE_FORMATTERS) {
             try {
-                return LocalDate.parse(value, formatter);
+                LocalDate result = LocalDate.parse(value, formatter);
+                logger.debug(() -> "LocalDate conversion successful with formatter " + formatter + ": " + result);
+                return result;
             } catch (DateTimeParseException ignored) {
+                logger.debug(() -> "LocalDate parsing failed with formatter: " + formatter);
             }
         }
+        logger.debug(() -> "All LocalDate formatters failed for '" + value + "', using default 1900-01-01");
         return LocalDate.of(1900, 1, 1);
     }
 
@@ -222,12 +259,17 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
      * @return parsed LocalDateTime or default if all formats fail
      */
     private LocalDateTime handleLocalDateTime(String value) {
+        logger.debug(() -> "Parsing LocalDateTime value: " + value);
         for (DateTimeFormatter formatter : DATE_TIME_FORMATTERS) {
             try {
-                return LocalDateTime.parse(value, formatter);
+                LocalDateTime result = LocalDateTime.parse(value, formatter);
+                logger.debug(() -> "LocalDateTime conversion successful with formatter " + formatter + ": " + result);
+                return result;
             } catch (DateTimeParseException ignored) {
+                logger.debug(() -> "LocalDateTime parsing failed with formatter: " + formatter);
             }
         }
+        logger.debug(() -> "All LocalDateTime formatters failed for '" + value + "', using default 1900-01-01T00:00:00");
         return LocalDateTime.parse("1900-01-01T00:00:00", DateTimeFormatter.ISO_LOCAL_DATE_TIME);
     }
 
@@ -239,15 +281,22 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
      * @return parsed Instant or INSTANT_DEFAULT if parsing fails
      */
     private Instant handleInstant(String value) {
+        logger.debug(() -> "Parsing Instant value: " + value);
         try {
-            return Instant.parse(value);
+            Instant result = Instant.parse(value);
+            logger.debug(() -> "Instant ISO parsing successful: " + result);
+            return result;
         } catch (DateTimeParseException e) {
+            logger.debug(() -> "Instant ISO parsing failed, trying epoch: " + e.getMessage());
             try {
                 long epoch = Long.parseLong(value);
-                return value.length() <= 10 ?
+                Instant result = value.length() <= 10 ?
                         Instant.ofEpochSecond(epoch) :
                         Instant.ofEpochMilli(epoch);
+                logger.debug(() -> "Instant epoch conversion successful: " + result);
+                return result;
             } catch (NumberFormatException ex) {
+                logger.debug(() -> "Instant epoch parsing failed for '" + value + "', using default: " + ex.getMessage());
                 return INSTANT_DEFAULT;
             }
         }
@@ -260,12 +309,19 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
      * @return parsed Year or Year.of(571) if parsing fails
      */
     private Year handleYear(String value) {
+        logger.debug(() -> "Parsing Year value: " + value);
         try {
-            return Year.parse(value);
+            Year result = Year.parse(value);
+            logger.debug(() -> "Year direct parsing successful: " + result);
+            return result;
         } catch (DateTimeParseException e) {
+            logger.debug(() -> "Year direct parsing failed, trying integer: " + e.getMessage());
             try {
-                return Year.of(Integer.parseInt(value));
+                Year result = Year.of(Integer.parseInt(value));
+                logger.debug(() -> "Year integer conversion successful: " + result);
+                return result;
             } catch (NumberFormatException ex) {
+                logger.debug(() -> "Year integer parsing failed for '" + value + "', using 571: " + ex.getMessage());
                 return Year.of(Integer.parseInt("571"));
             }
         }
@@ -278,14 +334,21 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
      * @return parsed Date or default if parsing fails
      */
     private java.util.Date handleUtilDate(String value) {
+        logger.debug(() -> "Parsing util.Date value: " + value);
         try {
             Instant instant = Instant.parse(value);
-            return java.util.Date.from(instant);
+            java.util.Date result = java.util.Date.from(instant);
+            logger.debug(() -> "util.Date ISO conversion successful: " + result);
+            return result;
         } catch (DateTimeParseException e) {
+            logger.debug(() -> "util.Date ISO parsing failed, trying epoch: " + e.getMessage());
             try {
                 long epoch = Long.parseLong(value);
-                return new java.util.Date(epoch);
+                java.util.Date result = new java.util.Date(epoch);
+                logger.debug(() -> "util.Date epoch conversion successful: " + result);
+                return result;
             } catch (NumberFormatException ex) {
+                logger.debug(() -> "util.Date epoch parsing failed for '" + value + "', using default: " + ex.getMessage());
                 return Date.from(INSTANT_DEFAULT);
             }
         }
@@ -298,14 +361,21 @@ public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
      * @return parsed Timestamp or default if parsing fails
      */
     private java.sql.Timestamp handleSqlTimestamp(String value) {
+        logger.debug(() -> "Parsing SQL Timestamp value: " + value);
         try {
             Instant instant = Instant.parse(value);
-            return java.sql.Timestamp.from(instant);
+            java.sql.Timestamp result = java.sql.Timestamp.from(instant);
+            logger.debug(() -> "SQL Timestamp ISO conversion successful: " + result);
+            return result;
         } catch (Exception e) {
+            logger.debug(() -> "SQL Timestamp ISO parsing failed, trying epoch: " + e.getMessage());
             try {
                 long epoch = Long.parseLong(value);
-                return new java.sql.Timestamp(epoch);
+                java.sql.Timestamp result = new java.sql.Timestamp(epoch);
+                logger.debug(() -> "SQL Timestamp epoch conversion successful: " + result);
+                return result;
             } catch (NumberFormatException ex) {
+                logger.debug(() -> "SQL Timestamp epoch parsing failed for '" + value + "', using default: " + ex.getMessage());
                 return Timestamp.from(INSTANT_DEFAULT);
             }
         }

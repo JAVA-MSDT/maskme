@@ -8,6 +8,7 @@ package com.javamsdt.maskme.api.condition;
 
 
 import com.javamsdt.maskme.api.exception.MaskMeException;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 
 /**
  * Factory for creating MaskMeCondition instances with optional framework support.
@@ -23,6 +24,8 @@ import com.javamsdt.maskme.api.exception.MaskMeException;
  */
 public class MaskConditionFactory {
 
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskConditionFactory.class);
+
     // Single framework provider (null for pure Java)
     private static volatile MaskMeFrameworkProvider maskMeFrameworkProvider = null;
 
@@ -37,6 +40,7 @@ public class MaskConditionFactory {
      * @param provider your framework's provider implementation
      */
     public static void setFrameworkProvider(MaskMeFrameworkProvider provider) {
+        logger.info(() -> "Setting framework provider: " + (provider != null ? provider.getClass().getSimpleName() : "null"));
         maskMeFrameworkProvider = provider;
     }
 
@@ -73,16 +77,19 @@ public class MaskConditionFactory {
      * @throws MaskMeException if the condition cannot be created
      */
     public static <T extends MaskMeCondition> T createCondition(Class<T> conditionClass) {
+        logger.debug(() -> "Creating condition: " + conditionClass.getSimpleName());
+        
         // Try framework context first
         if (maskMeFrameworkProvider != null) {
             try {
                 T instance = maskMeFrameworkProvider.getInstance(conditionClass);
                 if (instance != null) {
+                    logger.debug(() -> "Created via framework: " + conditionClass.getSimpleName());
                     return instance;
                 }
-                // Provider returned null, fall through to reflection
+                logger.debug("Framework provider returned null, falling back to reflection");
             } catch (Exception e) {
-                // Provider failed, fall through to reflection
+                logger.warn(() -> "Framework provider failed for " + conditionClass.getSimpleName() + ": " + e.getMessage());
             }
         }
 
@@ -99,10 +106,13 @@ public class MaskConditionFactory {
      * @throws MaskMeException if reflection-based instantiation fails
      */
     private static <T extends MaskMeCondition> T getConditionUsingReflection(Class<T> conditionClass) {
-        // Reflection fallback for non-Spring contexts or non-managed beans
+        logger.debug(() -> "Using reflection for: " + conditionClass.getSimpleName());
         try {
-            return conditionClass.getDeclaredConstructor().newInstance();
+            T instance = conditionClass.getDeclaredConstructor().newInstance();
+            logger.debug(() -> "Created via reflection: " + conditionClass.getSimpleName());
+            return instance;
         } catch (Exception e) {
+            logger.error(() -> "Reflection failed for " + conditionClass.getSimpleName() + ": " + e.getMessage());
             throw new MaskMeException("Failed to create condition: " + conditionClass.getName(), e);
         }
     }

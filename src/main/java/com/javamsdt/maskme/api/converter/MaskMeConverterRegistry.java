@@ -9,6 +9,7 @@ package com.javamsdt.maskme.api.converter;
 import com.javamsdt.maskme.api.exception.MaskMeException;
 import com.javamsdt.maskme.api.processor.MaskMeProcessor;
 import com.javamsdt.maskme.implementation.converter.*;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -62,6 +63,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public class MaskMeConverterRegistry {
 
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeConverterRegistry.class);
+
     private MaskMeConverterRegistry() {
         throw new MaskMeException("MaskMeConverterRegistry is not to be initialized");
     }
@@ -113,6 +116,7 @@ public class MaskMeConverterRegistry {
      */
     public static void registerGlobal(MaskMeConverter maskMeConverter) {
         if (maskMeConverter != null) {
+            logger.debug(() -> "Registering global converter: " + maskMeConverter.getClass().getSimpleName());
             GLOBAL_MASK_ME_CONVERTERS.add(maskMeConverter);
         }
     }
@@ -278,17 +282,21 @@ public class MaskMeConverterRegistry {
                                             Object originalValue, Object containingObject,
                                             String fieldName) {
 
+        logger.debug(() -> "Converting " + fieldType.getSimpleName() + " field: " + fieldName);
+        
         for (MaskMeConverter maskMeConverter : getAllActiveConverters()) {
             if (maskMeConverter.canConvert(fieldType)) {
+                logger.debug(() -> "Trying converter: " + maskMeConverter.getClass().getSimpleName());
                 Object result = maskMeConverter.convert(maskValue, fieldType, originalValue,
                         containingObject, fieldName);
                 if (result != null || !shouldTryNextConverter(maskMeConverter)) {
+                    logger.debug(() -> "Conversion successful with: " + maskMeConverter.getClass().getSimpleName());
                     return result;
                 }
             }
         }
 
-        // Unlikely to reach this part because we have default converters that cover almost all of those scenarios.
+        logger.warn(() -> "No converter found for type: " + fieldType.getSimpleName());
         return getDefaultValue(fieldType);
     }
 

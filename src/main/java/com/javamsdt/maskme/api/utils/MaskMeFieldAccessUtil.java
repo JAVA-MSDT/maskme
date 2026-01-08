@@ -8,6 +8,7 @@ package com.javamsdt.maskme.api.utils;
 
 
 import com.javamsdt.maskme.api.exception.MaskMeException;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -40,6 +41,8 @@ import java.util.regex.Pattern;
  * @since 1.0.0
  */
 public class MaskMeFieldAccessUtil {
+
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeFieldAccessUtil.class);
 
     private MaskMeFieldAccessUtil() {
         throw new MaskMeException("MaskMeFieldAccessUtil is not to be initialized");
@@ -100,6 +103,7 @@ public class MaskMeFieldAccessUtil {
             return null;
         }
 
+        logger.debug(() -> "Getting field value: " + fieldName + " from " + containingObject.getClass().getSimpleName());
         Class<?> clazz = containingObject.getClass();
 
         try {
@@ -109,6 +113,7 @@ public class MaskMeFieldAccessUtil {
                 return getRegularFieldValue(containingObject, fieldName);
             }
         } catch (Exception e) {
+            logger.debug(() -> "Failed to get field '" + fieldName + "': " + e.getMessage());
             return null;
         }
     }
@@ -153,6 +158,7 @@ public class MaskMeFieldAccessUtil {
             return maskValue;
         }
 
+        logger.debug(() -> "Replacing placeholders in: " + maskValue);
         String result = maskValue;
         matcher.reset();
 
@@ -163,6 +169,9 @@ public class MaskMeFieldAccessUtil {
             Object fieldValue = getFieldValue(containingObject, fieldName);
             if (fieldValue != null) {
                 result = result.replace(placeholder, fieldValue.toString());
+                logger.debug(() -> "Replaced " + placeholder + " with " + fieldValue);
+            } else {
+                logger.debug(() -> "No value found for placeholder: " + placeholder);
             }
         }
 

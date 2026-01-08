@@ -5,6 +5,7 @@ import com.javamsdt.maskme.api.condition.MaskConditionFactory;
 import com.javamsdt.maskme.api.condition.MaskMeCondition;
 import com.javamsdt.maskme.api.converter.MaskMeConverterRegistry;
 import com.javamsdt.maskme.api.exception.MaskMeException;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -29,7 +30,7 @@ import java.util.logging.Logger;
  */
 public final class MaskMeProcessor {
 
-    private static final Logger LOGGER = Logger.getLogger(MaskMeProcessor.class.getName());
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeProcessor.class);
     private final ThreadLocal<Map<Class<?>, Object>> conditionInputs = new ThreadLocal<>();
 
     // Prevent infinite recursion with circular references
@@ -37,7 +38,7 @@ public final class MaskMeProcessor {
             ThreadLocal.withInitial(() -> Collections.newSetFromMap(new IdentityHashMap<>()));
 
     public MaskMeProcessor() {
-        LOGGER.info("MaskMeProcessor initialized");
+        logger.info("MaskMeProcessor initialized");
     }
 
     /**
@@ -53,6 +54,7 @@ public final class MaskMeProcessor {
      * @param input          the runtime input for the condition
      */
     public void setConditionInput(Class<? extends MaskMeCondition> conditionClass, Object input) {
+        logger.debug(() -> "Setting input for condition: " + conditionClass.getSimpleName());
         Map<Class<?>, Object> inputs = conditionInputs.get();
         if (inputs == null) {
             inputs = new HashMap<>();
@@ -78,7 +80,7 @@ public final class MaskMeProcessor {
     public void clearInputs() {
         Map<Class<?>, Object> inputs = conditionInputs.get();
         if (inputs != null) {
-            LOGGER.info("Conditional inputs have " + inputs.size() + " Objects.");
+            logger.debug(() -> "Clearing " + inputs.size() + " condition inputs");
             conditionInputs.remove();
         }
         processingObjects.remove();
@@ -103,9 +105,11 @@ public final class MaskMeProcessor {
             return null;
         }
 
+        logger.debug(() -> "Processing object: " + object.getClass().getSimpleName());
+
         // Check for circular references
         if (processingObjects.get().contains(object)) {
-            LOGGER.warning("Circular reference detected, returning original object");
+            logger.warn("Circular reference detected, returning original object");
             return object;
         }
 
@@ -115,8 +119,10 @@ public final class MaskMeProcessor {
             Class<?> clazz = object.getClass();
 
             if (clazz.isRecord()) {
+                logger.debug(() -> "Processing as record: " + clazz.getSimpleName());
                 return processRecord(object);
             } else {
+                logger.debug(() -> "Processing as regular class: " + clazz.getSimpleName());
                 return processRegularClass(object);
             }
         } finally {
@@ -169,10 +175,10 @@ public final class MaskMeProcessor {
             return result;
 
         } catch (NoSuchMethodException ns) {
-            LOGGER.warning("No default constructor found for class: " + object.getClass().getName());
+            logger.error(() -> "No default constructor for: " + object.getClass().getSimpleName());
             throw new MaskMeException("No default constructor found for class: " + object.getClass().getName());
         } catch (Exception e) {
-            LOGGER.warning("Failed to process regular class: " + e.getMessage());
+            logger.error(() -> "Failed to process class " + object.getClass().getSimpleName() + ": " + e.getMessage());
             return object;
         }
     }
@@ -220,7 +226,7 @@ public final class MaskMeProcessor {
             return (T) constructor.newInstance(args);
 
         } catch (Exception e) {
-            LOGGER.warning("Failed to process recordToProcess:  " + e.getMessage());
+            logger.error(() -> "Failed to process record " + recordToProcess.getClass().getSimpleName() + ": " + e.getMessage());
             return recordToProcess;
         }
     }
@@ -381,7 +387,7 @@ public final class MaskMeProcessor {
                     return true;
                 }
             } catch (Exception e) {
-                LOGGER.warning("Failed to instantiate condition: " + conditionClass.getName());
+                logger.error(() -> "Failed to create condition " + conditionClass.getSimpleName() + ": " + e.getMessage());
                 throw new MaskMeException("Failed to instantiate condition: " + conditionClass.getName(), e);
             }
         }

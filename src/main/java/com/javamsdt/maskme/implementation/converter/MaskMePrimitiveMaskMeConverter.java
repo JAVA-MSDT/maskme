@@ -8,6 +8,7 @@ package com.javamsdt.maskme.implementation.converter;
 
 import com.javamsdt.maskme.api.converter.MaskMeConverter;
 import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 
 import java.util.Set;
 
@@ -29,6 +30,8 @@ import java.util.Set;
  */
 public class MaskMePrimitiveMaskMeConverter implements MaskMeConverter {
 
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMePrimitiveMaskMeConverter.class);
+
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
             Character.class, char.class,
             Boolean.class, boolean.class
@@ -41,15 +44,25 @@ public class MaskMePrimitiveMaskMeConverter implements MaskMeConverter {
 
     @Override
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
+        logger.debug(() -> "Converting primitive type: " + targetType.getSimpleName());
+        
         // Handle context placeholders first
         String processedValue = MaskMeFieldAccessUtil.hasFieldPlaceholders(value) ?
                 MaskMeFieldAccessUtil.replaceFieldPlaceholders(value, containingObject) : value;
 
-        return switch (targetType.getName()) {
-            case "java.lang.Character", "char" -> handleCharacterConversion(processedValue);
-            case "java.lang.Boolean", "boolean" -> handleBooleanConversion(processedValue, targetType);
-            default -> null;
-        };
+        try {
+            return switch (targetType.getName()) {
+                case "java.lang.Character", "char" -> handleCharacterConversion(processedValue);
+                case "java.lang.Boolean", "boolean" -> handleBooleanConversion(processedValue, targetType);
+                default -> {
+                    logger.warn(() -> "Unsupported primitive type: " + targetType.getSimpleName());
+                    yield null;
+                }
+            };
+        } catch (Exception e) {
+            logger.error(() -> "Primitive conversion failed for " + targetType.getSimpleName() + ": " + e.getMessage());
+            return null;
+        }
     }
 
 
@@ -62,9 +75,12 @@ public class MaskMePrimitiveMaskMeConverter implements MaskMeConverter {
      */
     private Object handleCharacterConversion(String value) {
         if (value.isBlank()) {
+            logger.debug("Empty character value, using '*'");
             return '*';
         }
-        return value.charAt(0);
+        char result = value.charAt(0);
+        logger.debug(() -> "Character conversion result: '" + result + "'");
+        return result;
     }
 
     /**
@@ -80,15 +96,21 @@ public class MaskMePrimitiveMaskMeConverter implements MaskMeConverter {
      */
     private Object handleBooleanConversion(String value, Class<?> targetType) {
         if (value == null) {
+            logger.debug("Null boolean value");
             return targetType == boolean.class ? false : null;
         }
 
+        boolean result;
         if ("true".equalsIgnoreCase(value) || "1".equals(value)) {
-            return true;
+            result = true;
+        } else if ("false".equalsIgnoreCase(value) || "0".equals(value)) {
+            result = false;
+        } else {
+            logger.debug(() -> "Invalid boolean value '" + value + "', using default");
+            result = targetType == boolean.class ? false : null;
         }
-        if ("false".equalsIgnoreCase(value) || "0".equals(value)) {
-            return false;
-        }
-        return targetType == boolean.class ? false : null;
+        
+        logger.debug(() -> "Boolean conversion: '" + value + "' -> " + result);
+        return result;
     }
 }

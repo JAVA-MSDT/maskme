@@ -7,6 +7,7 @@
 package com.javamsdt.maskme.implementation.converter;
 
 import com.javamsdt.maskme.api.converter.MaskMeConverter;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 
 import java.lang.reflect.InvocationTargetException;
 
@@ -35,6 +36,8 @@ import java.lang.reflect.InvocationTargetException;
  */
 public class MaskMeFallbackMaskMeConverter implements MaskMeConverter {
 
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeFallbackMaskMeConverter.class);
+
     @Override
     public boolean canConvert(Class<?> type) {
         return true; // Always can attempt conversion as a fallback
@@ -42,14 +45,22 @@ public class MaskMeFallbackMaskMeConverter implements MaskMeConverter {
 
     @Override
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
+        logger.debug(() -> "Fallback conversion for: " + targetType.getSimpleName());
+        
         // Try string constructor
         try {
-            return targetType.getConstructor(String.class).newInstance(value);
+            Object result = targetType.getConstructor(String.class).newInstance(value);
+            logger.debug(() -> "String constructor succeeded for: " + targetType.getSimpleName());
+            return result;
         } catch (Exception e) {
+            logger.debug(() -> "String constructor failed for " + targetType.getSimpleName() + ": " + e.getMessage());
             // Try default constructor with setValue method
             try {
-                return getInstanceFromDefaultConstructor(value, targetType);
+                Object result = getInstanceFromDefaultConstructor(value, targetType);
+                logger.debug(() -> "Default constructor succeeded for: " + targetType.getSimpleName());
+                return result;
             } catch (Exception ex) {
+                logger.warn(() -> "All fallback methods failed for: " + targetType.getSimpleName());
                 return null;
             }
         }
@@ -69,11 +80,17 @@ public class MaskMeFallbackMaskMeConverter implements MaskMeConverter {
      */
     private static Object getInstanceFromDefaultConstructor(String value, Class<?> targetType) throws InstantiationException,
             IllegalAccessException, InvocationTargetException, NoSuchMethodException {
+        logger.debug(() -> "Creating instance via default constructor for: " + targetType.getSimpleName());
+        
         Object instance = targetType.getDeclaredConstructor().newInstance();
+        logger.debug(() -> "Default constructor successful for: " + targetType.getSimpleName());
+        
         try {
             targetType.getMethod("setValue", String.class).invoke(instance, value);
+            logger.debug(() -> "setValue method successful for: " + targetType.getSimpleName());
             return instance;
         } catch (Exception ex) {
+            logger.debug(() -> "setValue method not found or failed for " + targetType.getSimpleName() + ", returning empty instance: " + ex.getMessage());
             // Return the empty instance
             return instance;
         }

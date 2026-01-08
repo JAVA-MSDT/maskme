@@ -8,6 +8,7 @@ package com.javamsdt.maskme.implementation.converter;
 
 import com.javamsdt.maskme.api.converter.MaskMeConverter;
 import com.javamsdt.maskme.api.utils.MaskMeFieldAccessUtil;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 
 import java.io.File;
 import java.nio.file.InvalidPathException;
@@ -41,6 +42,8 @@ import java.util.UUID;
  */
 public class MaskMeSpecialTypeMaskMeConverter implements MaskMeConverter {
 
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeSpecialTypeMaskMeConverter.class);
+
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
             UUID.class, File.class, Path.class
     );
@@ -54,45 +57,58 @@ public class MaskMeSpecialTypeMaskMeConverter implements MaskMeConverter {
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
 
         value = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
+        String finalValue = value;
+        logger.debug(() -> "Converting special type: " + targetType.getSimpleName() + " with value: " + finalValue);
+        
         try {
-
             if (targetType.isEnum()) {
-                return convertEnum(value, targetType);
+                return convertEnum(finalValue, targetType);
             }
 
             return switch (targetType.getName()) {
-                case "java.util.UUID" -> handleUuid(value);
-                case "java.io.File" -> handleFile(value);
-                case "java.nio.file.Path" -> handlePath(value);
-                default -> null;
+                case "java.util.UUID" -> handleUuid(finalValue);
+                case "java.io.File" -> handleFile(finalValue);
+                case "java.nio.file.Path" -> handlePath(finalValue);
+                default -> {
+                    logger.warn(() -> "Unsupported special type: " + targetType.getSimpleName());
+                    yield null;
+                }
             };
         } catch (Exception e) {
+            logger.error(() -> "Special type conversion failed for " + targetType.getSimpleName() + ": " + e.getMessage());
             return null;
         }
     }
 
     private Path handlePath(String value) {
-
         Path fallbackPath = Path.of("/path-to-the-heaven");
         if (value.isBlank()) {
+            logger.debug("Empty path value, using fallback");
             return fallbackPath;
         }
 
         try {
-            return Path.of(value);
+            Path result = Path.of(value);
+            logger.debug(() -> "Path conversion successful: " + result);
+            return result;
         } catch (InvalidPathException e) {
+            logger.debug(() -> "Invalid path '" + value + "', using fallback: " + e.getMessage());
             return fallbackPath;
         }
     }
 
     private File handleFile(String value) {
+        logger.debug(() -> "Creating File from: " + value);
         return new File(value);
     }
 
     private UUID handleUuid(String value) {
         try {
-            return UUID.fromString(value);
+            UUID result = UUID.fromString(value);
+            logger.debug(() -> "UUID conversion successful: " + result);
+            return result;
         } catch (IllegalArgumentException e) {
+            logger.debug(() -> "Invalid UUID '" + value + "', using default: " + e.getMessage());
             return UUID.fromString("00000000-0000-0000-0000-000000000000");
         }
     }
@@ -107,16 +123,23 @@ public class MaskMeSpecialTypeMaskMeConverter implements MaskMeConverter {
      */
     @SuppressWarnings("unchecked")
     private Object convertEnum(String value, Class<?> enumType) {
+        logger.debug(() -> "Converting enum " + enumType.getSimpleName() + " with value: " + value);
+        
         try {
             Class<Enum> enumClass = (Class<Enum>) enumType;
-            return Enum.valueOf(enumClass, value.toUpperCase());
+            Enum result = Enum.valueOf(enumClass, value.toUpperCase());
+            logger.debug(() -> "Enum conversion successful: " + result);
+            return result;
         } catch (IllegalArgumentException e) {
+            logger.debug(() -> "Exact enum match failed for '" + value + "', trying case-insensitive");
             // Try a case-insensitive match
             for (Enum<?> constant : enumType.asSubclass(Enum.class).getEnumConstants()) {
                 if (constant.name().equalsIgnoreCase(value)) {
+                    logger.debug(() -> "Case-insensitive enum match found: " + constant);
                     return constant;
                 }
             }
+            logger.warn(() -> "No enum constant found for '" + value + "' in " + enumType.getSimpleName());
             return null;
         }
     }
