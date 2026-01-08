@@ -1,5 +1,6 @@
 package com.javamsdt.maskme.implementation.converter;
 
+import com.javamsdt.maskme.logging.MaskMeLogger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -9,6 +10,7 @@ import java.sql.Time;
 import java.sql.Timestamp;
 import java.time.*;
 import java.util.Date;
+import java.util.logging.Level;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -20,6 +22,7 @@ class MaskMeDateTimeMaskMeConverterTest {
 
     @BeforeEach
     void setUp() {
+        MaskMeLogger.enable(Level.FINE);
         converter = new MaskMeDateTimeMaskMeConverter();
     }
 

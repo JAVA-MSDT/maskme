@@ -5,6 +5,7 @@ import com.javamsdt.maskme.api.condition.MaskMeCondition;
 import com.javamsdt.maskme.api.exception.MaskMeException;
 import com.javamsdt.maskme.implementation.condition.AlwaysMaskMeCondition;
 import com.javamsdt.maskme.implementation.condition.MaskMeOnInput;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -19,6 +20,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.logging.Level;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -32,6 +34,7 @@ class MaskMeInitializerTest {
     @BeforeEach
     void setUp() {
         MaskMeInitializer.clearProcessor();
+        MaskMeLogger.enable(Level.FINE);
     }
 
     @AfterEach

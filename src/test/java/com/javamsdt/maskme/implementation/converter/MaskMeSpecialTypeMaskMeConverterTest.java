@@ -1,5 +1,7 @@
 package com.javamsdt.maskme.implementation.converter;
 
+import com.javamsdt.maskme.logging.MaskMeLogger;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -7,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.UUID;
+import java.util.logging.Level;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -14,6 +17,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class MaskMeSpecialTypeMaskMeConverterTest {
 
     private final MaskMeSpecialTypeMaskMeConverter converter = new MaskMeSpecialTypeMaskMeConverter();
+
+    @BeforeEach
+    void setUp() {
+        MaskMeLogger.enable(Level.FINE);
+    }
 
     @Nested
     @DisplayName("canConvert method")

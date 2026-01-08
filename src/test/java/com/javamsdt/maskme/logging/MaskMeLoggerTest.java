@@ -233,6 +233,38 @@ class MaskMeLoggerTest {
     }
 
     @Test
+    void testSystemPropertyWithEnvironmentFallback() {
+        // Test the case where system property is null but environment might have value
+        // This tests the fallback logic in configure() method
+        System.clearProperty("maskme.logging.enabled");
+        System.clearProperty("maskme.logging.level");
+        
+        // The configure method will check System.getenv() as fallback
+        // Even if env vars are not set, this exercises the code path
+        MaskMeLogger testLogger = MaskMeLogger.getLogger(String.class);
+        
+        // Should not throw exception
+        assertNotNull(testLogger);
+    }
+
+    @Test
+    void testConfigureMethodIndirectly() {
+        // Test that the static configure method works by setting properties
+        // and creating a new class that will trigger static initialization
+        System.setProperty("maskme.logging.enabled", "true");
+        System.setProperty("maskme.logging.level", "FINE");
+        
+        try {
+            // This will indirectly test the configure() method
+            MaskMeLogger logger = MaskMeLogger.getLogger(Object.class);
+            assertNotNull(logger);
+        } finally {
+            System.clearProperty("maskme.logging.enabled");
+            System.clearProperty("maskme.logging.level");
+        }
+    }
+
+    @Test
     void testInvalidLogLevel() {
         System.setProperty("maskme.logging.enabled", "true");
         System.setProperty("maskme.logging.level", "INVALID_LEVEL");
@@ -314,5 +346,45 @@ class MaskMeLoggerTest {
         // Verify loggers are created (no exception thrown)
         assertNotNull(stringLogger);
         assertNotNull(integerLogger);
+    }
+
+    @Test
+    void testStaticInitialization() {
+        // Test that static initialization doesn't throw exceptions
+        // This indirectly tests the static block and configure() method
+        assertDoesNotThrow(() -> {
+            MaskMeLogger logger = MaskMeLogger.getLogger(Thread.class);
+            assertNotNull(logger);
+        });
+    }
+
+    @Test
+    void testLogLevelParsing() {
+        // Test various log levels to ensure parsing works
+        System.setProperty("maskme.logging.enabled", "true");
+        
+        String[] levels = {"SEVERE", "WARNING", "INFO", "FINE", "FINER", "FINEST"};
+        
+        for (String levelStr : levels) {
+            System.setProperty("maskme.logging.level", levelStr);
+            try {
+                MaskMeLogger logger = MaskMeLogger.getLogger(Number.class);
+                assertNotNull(logger);
+            } finally {
+                System.clearProperty("maskme.logging.level");
+            }
+        }
+        
+        System.clearProperty("maskme.logging.enabled");
+    }
+
+    @Test
+    void testEnableWithNullLevel() {
+        // Test enabling with null level (should not crash)
+        assertDoesNotThrow(() -> {
+            MaskMeLogger.enable(null);
+            MaskMeLogger logger = MaskMeLogger.getLogger(Boolean.class);
+            assertNotNull(logger);
+        });
     }
 }

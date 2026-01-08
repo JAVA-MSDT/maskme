@@ -455,6 +455,28 @@ class MaskMeFieldAccessUtilTest {
     class UtilityMethodTests {
 
         @Test
+        @DisplayName("Should throw exception when trying to instantiate utility class")
+        void shouldThrowExceptionWhenTryingToInstantiateUtilityClass() {
+            // When & Then
+            assertThat(org.junit.jupiter.api.Assertions.assertThrows(
+                    com.javamsdt.maskme.api.exception.MaskMeException.class,
+                    () -> {
+                        try {
+                            java.lang.reflect.Constructor<MaskMeFieldAccessUtil> constructor = 
+                                MaskMeFieldAccessUtil.class.getDeclaredConstructor();
+                            constructor.setAccessible(true);
+                            constructor.newInstance();
+                        } catch (Exception e) {
+                            if (e.getCause() instanceof com.javamsdt.maskme.api.exception.MaskMeException) {
+                                throw (com.javamsdt.maskme.api.exception.MaskMeException) e.getCause();
+                            }
+                            throw new RuntimeException(e);
+                        }
+                    }
+            ).getMessage()).isEqualTo("MaskMeFieldAccessUtil is not to be initialized");
+        }
+
+        @Test
         @DisplayName("Should get masked value from another field or return masked value")
         void shouldGetMaskedValueFromAnotherFieldOrReturnMaskedValue() {
             // Given

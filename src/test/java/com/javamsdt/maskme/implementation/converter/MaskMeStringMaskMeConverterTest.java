@@ -1,10 +1,13 @@
 package com.javamsdt.maskme.implementation.converter;
 
 import com.javamsdt.maskme.api.annotation.MaskMe;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+
+import java.util.logging.Level;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -24,6 +27,7 @@ class MaskMeStringMaskMeConverterTest {
     @BeforeEach
     void setUp() {
         converter = new MaskMeStringMaskMeConverter();
+        MaskMeLogger.enable(Level.FINE);
     }
 
     @Nested

@@ -1,5 +1,6 @@
 package com.javamsdt.maskme.implementation.condition;
 
+import com.javamsdt.maskme.logging.MaskMeLogger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -9,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.util.logging.Level;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -28,6 +30,7 @@ class AlwaysMaskMeConditionTest {
     @BeforeEach
     void setUp() {
         condition = new AlwaysMaskMeCondition();
+        MaskMeLogger.enable(Level.FINE);
     }
 
     @Nested

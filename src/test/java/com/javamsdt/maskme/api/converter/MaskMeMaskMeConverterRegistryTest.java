@@ -1,6 +1,7 @@
 package com.javamsdt.maskme.api.converter;
 
 import com.javamsdt.maskme.api.exception.MaskMeException;
+import com.javamsdt.maskme.logging.MaskMeLogger;
 import org.junit.jupiter.api.*;
 
 import java.math.BigDecimal;
@@ -11,6 +12,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -30,6 +32,7 @@ class MaskMeMaskMeConverterRegistryTest {
 
         testConverter = new TestMaskMeConverter();
         anotherTestConverter = new TestMaskMeConverter();
+        MaskMeLogger.enable(Level.FINE);
     }
 
     @AfterEach
