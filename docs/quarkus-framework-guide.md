@@ -30,7 +30,7 @@ public class MaskingConfiguration {
     }
 
     private void registerFrameworkProvider() {
-        MaskConditionFactory.setFrameworkProvider(new MaskMeFrameworkProvider() {
+        MaskMeConditionFactory.setFrameworkProvider(new MaskMeFrameworkProvider() {
             @Override
             public <T> T getInstance(Class<T> type) {
                 try {

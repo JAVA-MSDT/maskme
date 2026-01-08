@@ -34,9 +34,9 @@ import java.lang.reflect.InvocationTargetException;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskMeFallbackMaskMeConverter implements MaskMeConverter {
+public class MaskMeFallbackConverter implements MaskMeConverter {
 
-    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeFallbackMaskMeConverter.class);
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeFallbackConverter.class);
 
     @Override
     public boolean canConvert(Class<?> type) {
@@ -46,7 +46,7 @@ public class MaskMeFallbackMaskMeConverter implements MaskMeConverter {
     @Override
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
         logger.debug(() -> "Fallback conversion for: " + targetType.getSimpleName());
-        
+
         // Try string constructor
         try {
             Object result = targetType.getConstructor(String.class).newInstance(value);
@@ -81,10 +81,10 @@ public class MaskMeFallbackMaskMeConverter implements MaskMeConverter {
     private static Object getInstanceFromDefaultConstructor(String value, Class<?> targetType) throws InstantiationException,
             IllegalAccessException, InvocationTargetException, NoSuchMethodException {
         logger.debug(() -> "Creating instance via default constructor for: " + targetType.getSimpleName());
-        
+
         Object instance = targetType.getDeclaredConstructor().newInstance();
         logger.debug(() -> "Default constructor successful for: " + targetType.getSimpleName());
-        
+
         try {
             targetType.getMethod("setValue", String.class).invoke(instance, value);
             logger.debug(() -> "setValue method successful for: " + targetType.getSimpleName());

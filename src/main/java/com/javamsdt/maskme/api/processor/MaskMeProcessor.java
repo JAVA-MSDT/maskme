@@ -1,8 +1,8 @@
 package com.javamsdt.maskme.api.processor;
 
 import com.javamsdt.maskme.api.annotation.MaskMe;
-import com.javamsdt.maskme.api.condition.MaskConditionFactory;
 import com.javamsdt.maskme.api.condition.MaskMeCondition;
+import com.javamsdt.maskme.api.condition.MaskMeConditionFactory;
 import com.javamsdt.maskme.api.converter.MaskMeConverterRegistry;
 import com.javamsdt.maskme.api.exception.MaskMeException;
 import com.javamsdt.maskme.logging.MaskMeLogger;
@@ -12,7 +12,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.RecordComponent;
 import java.util.*;
-import java.util.logging.Logger;
 
 /**
  * Core engine for processing objects with @MaskMe annotations.
@@ -375,7 +374,7 @@ public final class MaskMeProcessor {
     private boolean shouldMask(MaskMe annotation, Object fieldValue, Object containingObject) {
         for (Class<? extends MaskMeCondition> conditionClass : annotation.conditions()) {
             try {
-                MaskMeCondition condition = MaskConditionFactory.createCondition(conditionClass);
+                MaskMeCondition condition = MaskMeConditionFactory.createCondition(conditionClass);
 
                 // Apply input if available
                 Map<Class<?>, Object> inputs = conditionInputs.get();

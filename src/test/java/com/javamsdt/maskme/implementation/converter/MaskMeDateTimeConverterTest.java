@@ -15,15 +15,15 @@ import java.util.logging.Level;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@DisplayName("MaskMeDateTimeMaskMeConverter Tests")
-class MaskMeDateTimeMaskMeConverterTest {
+@DisplayName("MaskMeDateTimeConverter Tests")
+class MaskMeDateTimeConverterTest {
 
-    private MaskMeDateTimeMaskMeConverter converter;
+    private MaskMeDateTimeConverter converter;
 
     @BeforeEach
     void setUp() {
         MaskMeLogger.enable(Level.FINE);
-        converter = new MaskMeDateTimeMaskMeConverter();
+        converter = new MaskMeDateTimeConverter();
     }
 
     @Nested
@@ -200,7 +200,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         void shouldReturnDefaultInstantForInvalidFormat() {
             Object result = converter.convert("invalid-instant", Instant.class, null, new Object(), "field");
 
-            assertThat(result).isEqualTo(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT);
+            assertThat(result).isEqualTo(MaskMeDateTimeConverter.INSTANT_DEFAULT);
         }
     }
 
@@ -293,7 +293,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         void shouldReturnDefaultZonedDatetimeForInvalidFormat() {
             Object result = converter.convert("invalid-zoned", ZonedDateTime.class, null, new Object(), "field");
 
-            ZonedDateTime expected = ZonedDateTime.ofInstant(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT, ZoneId.systemDefault());
+            ZonedDateTime expected = ZonedDateTime.ofInstant(MaskMeDateTimeConverter.INSTANT_DEFAULT, ZoneId.systemDefault());
             assertThat(result).isEqualTo(expected);
         }
     }
@@ -347,7 +347,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         void shouldReturnDefaultUtilDateForInvalidFormat() {
             Object result = converter.convert("invalid-date", java.util.Date.class, null, new Object(), "field");
 
-            Date expected = Date.from(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT);
+            Date expected = Date.from(MaskMeDateTimeConverter.INSTANT_DEFAULT);
             assertThat(result).isEqualTo(expected);
         }
     }
@@ -402,7 +402,7 @@ class MaskMeDateTimeMaskMeConverterTest {
         void shouldReturnDefaultSqlTimestampForInvalidFormat() {
             Object result = converter.convert("invalid-timestamp", java.sql.Timestamp.class, null, new Object(), "field");
 
-            Timestamp expected = Timestamp.from(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT);
+            Timestamp expected = Timestamp.from(MaskMeDateTimeConverter.INSTANT_DEFAULT);
             assertThat(result).isEqualTo(expected);
         }
     }
@@ -450,7 +450,7 @@ class MaskMeDateTimeMaskMeConverterTest {
             Object yearResult = converter.convert("", Year.class, null, new Object(), "field");
 
             assertThat(localDateResult).isEqualTo(LocalDate.of(1900, 1, 1));
-            assertThat(instantResult).isEqualTo(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT);
+            assertThat(instantResult).isEqualTo(MaskMeDateTimeConverter.INSTANT_DEFAULT);
             assertThat(yearResult).isEqualTo(Year.of(571));
         }
 
@@ -468,8 +468,8 @@ class MaskMeDateTimeMaskMeConverterTest {
             Object instantResult = converter.convert("not-a-number", Instant.class, null, new Object(), "field");
             Object utilDateResult = converter.convert("not-a-number", java.util.Date.class, null, new Object(), "field");
 
-            assertThat(instantResult).isEqualTo(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT);
-            assertThat(utilDateResult).isEqualTo(Date.from(MaskMeDateTimeMaskMeConverter.INSTANT_DEFAULT));
+            assertThat(instantResult).isEqualTo(MaskMeDateTimeConverter.INSTANT_DEFAULT);
+            assertThat(utilDateResult).isEqualTo(Date.from(MaskMeDateTimeConverter.INSTANT_DEFAULT));
         }
 
         @Test

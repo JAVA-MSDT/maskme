@@ -28,9 +28,9 @@ import java.util.Set;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskMePrimitiveMaskMeConverter implements MaskMeConverter {
+public class MaskMePrimitiveConverter implements MaskMeConverter {
 
-    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMePrimitiveMaskMeConverter.class);
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMePrimitiveConverter.class);
 
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
             Character.class, char.class,
@@ -45,7 +45,7 @@ public class MaskMePrimitiveMaskMeConverter implements MaskMeConverter {
     @Override
     public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
         logger.debug(() -> "Converting primitive type: " + targetType.getSimpleName());
-        
+
         // Handle context placeholders first
         String processedValue = MaskMeFieldAccessUtil.hasFieldPlaceholders(value) ?
                 MaskMeFieldAccessUtil.replaceFieldPlaceholders(value, containingObject) : value;
@@ -109,7 +109,7 @@ public class MaskMePrimitiveMaskMeConverter implements MaskMeConverter {
             logger.debug(() -> "Invalid boolean value '" + value + "', using default");
             result = targetType == boolean.class ? false : null;
         }
-        
+
         logger.debug(() -> "Boolean conversion: '" + value + "' -> " + result);
         return result;
     }

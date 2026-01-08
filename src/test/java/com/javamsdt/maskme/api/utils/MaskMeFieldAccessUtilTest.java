@@ -462,13 +462,13 @@ class MaskMeFieldAccessUtilTest {
                     com.javamsdt.maskme.api.exception.MaskMeException.class,
                     () -> {
                         try {
-                            java.lang.reflect.Constructor<MaskMeFieldAccessUtil> constructor = 
-                                MaskMeFieldAccessUtil.class.getDeclaredConstructor();
+                            java.lang.reflect.Constructor<MaskMeFieldAccessUtil> constructor =
+                                    MaskMeFieldAccessUtil.class.getDeclaredConstructor();
                             constructor.setAccessible(true);
                             constructor.newInstance();
                         } catch (Exception e) {
                             if (e.getCause() instanceof com.javamsdt.maskme.api.exception.MaskMeException) {
-                                throw (com.javamsdt.maskme.api.exception.MaskMeException) e.getCause();
+                                throw e.getCause();
                             }
                             throw new RuntimeException(e);
                         }
@@ -507,31 +507,13 @@ class MaskMeFieldAccessUtilTest {
     }
 
     // Test helper classes
-    private static class TestObject {
-        private final String name;
-        private final String email;
-        private final int age;
-
-        public TestObject(String name, String email, int age) {
-            this.name = name;
-            this.email = email;
-            this.age = age;
-        }
+        private record TestObject(String name, String email, int age) {
     }
 
     private record TestRecord(String name, String email, int age) {
     }
 
-    private static class ComplexObject {
-        private final String name;
-        private final LocalDate birthDate;
-        private final BigDecimal amount;
-
-        public ComplexObject(String name, LocalDate birthDate, BigDecimal amount) {
-            this.name = name;
-            this.birthDate = birthDate;
-            this.amount = amount;
-        }
+    private record ComplexObject(String name, LocalDate birthDate, BigDecimal amount) {
     }
 
     private static class ParentObject {

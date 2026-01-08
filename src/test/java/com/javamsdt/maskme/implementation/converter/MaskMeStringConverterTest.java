@@ -12,21 +12,21 @@ import java.util.logging.Level;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Comprehensive test suite for MaskMeStringMaskMeConverter class.
+ * Comprehensive test suite for MaskMeStringConverter class.
  * Tests string conversion, placeholder replacement, null handling,
  * and edge cases following best practices.
  *
  * @author Ahmed Samy
  * @since 1.0.0
  */
-@DisplayName("MaskMeStringMaskMeConverter Tests")
-class MaskMeStringMaskMeConverterTest {
+@DisplayName("MaskMeStringConverter Tests")
+class MaskMeStringConverterTest {
 
-    private MaskMeStringMaskMeConverter converter;
+    private MaskMeStringConverter converter;
 
     @BeforeEach
     void setUp() {
-        converter = new MaskMeStringMaskMeConverter();
+        converter = new MaskMeStringConverter();
         MaskMeLogger.enable(Level.FINE);
     }
 
@@ -353,21 +353,6 @@ class MaskMeStringMaskMeConverterTest {
     }
 
     // Test helper classes
-    private static class TestObject {
-        private final String name;
-        private final String email;
-
-        public TestObject(String name, String email) {
-            this.name = name;
-            this.email = email;
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public String getEmail() {
-            return email;
-        }
+        private record TestObject(String name, String email) {
     }
 }

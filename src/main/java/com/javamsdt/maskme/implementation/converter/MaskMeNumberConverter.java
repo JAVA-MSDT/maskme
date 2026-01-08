@@ -49,9 +49,9 @@ import java.util.Set;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskMeNumberMaskMeConverter implements MaskMeConverter {
+public class MaskMeNumberConverter implements MaskMeConverter {
 
-    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeNumberMaskMeConverter.class);
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeNumberConverter.class);
 
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
             Byte.class, byte.class,

@@ -10,10 +10,10 @@ import java.util.logging.Level;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DisplayName("MaskMePrimitiveMaskMeConverter Tests")
-class MaskMePrimitiveMaskMeConverterTest {
+@DisplayName("MaskMePrimitiveConverter Tests")
+class MaskMePrimitiveConverterTest {
 
-    private final MaskMePrimitiveMaskMeConverter converter = new MaskMePrimitiveMaskMeConverter();
+    private final MaskMePrimitiveConverter converter = new MaskMePrimitiveConverter();
 
     @BeforeEach
     void setUp() {

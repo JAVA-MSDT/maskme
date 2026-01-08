@@ -287,22 +287,7 @@ class AlwaysMaskMeConditionTest {
     }
 
     // Test helper classes
-    private static class TestObject {
-        private final String name;
-        private final int value;
-
-        public TestObject(String name, int value) {
-            this.name = name;
-            this.value = value;
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public int getValue() {
-            return value;
-        }
+        private record TestObject(String name, int value) {
     }
 
     private static class ComplexObject {

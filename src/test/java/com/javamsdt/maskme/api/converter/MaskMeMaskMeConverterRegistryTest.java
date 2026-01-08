@@ -14,9 +14,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.*;
 
 @DisplayName("MaskMeConverterRegistry Tests")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -72,11 +70,11 @@ class MaskMeMaskMeConverterRegistryTest {
 
             // When & Then
             assertThatThrownBy(() -> constructor.newInstance())
-                .isInstanceOf(java.lang.reflect.InvocationTargetException.class)
-                .satisfies(exception -> {
-                    assertThat(exception.getCause()).isInstanceOf(MaskMeException.class);
-                    assertThat(exception.getCause().getMessage()).isEqualTo("MaskMeConverterRegistry is not to be initialized");
-                });
+                    .isInstanceOf(java.lang.reflect.InvocationTargetException.class)
+                    .satisfies(exception -> {
+                        assertThat(exception.getCause()).isInstanceOf(MaskMeException.class);
+                        assertThat(exception.getCause().getMessage()).isEqualTo("MaskMeConverterRegistry is not to be initialized");
+                    });
         }
     }
 
@@ -748,19 +746,19 @@ class MaskMeMaskMeConverterRegistryTest {
     }
 
     // Test helper classes
-        private record TestMaskMeConverter(String result, int priority) implements MaskMeConverter {
-            public TestMaskMeConverter() {
-                this("TEST_RESULT", 50);
-            }
+    private record TestMaskMeConverter(String result, int priority) implements MaskMeConverter {
+        public TestMaskMeConverter() {
+            this("TEST_RESULT", 50);
+        }
 
         @Override
-            public boolean canConvert(Class<?> type) {
-                return type == String.class;
-            }
-
-            @Override
-            public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
-                return result;
-            }
+        public boolean canConvert(Class<?> type) {
+            return type == String.class;
         }
+
+        @Override
+        public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
+            return result;
+        }
+    }
 }

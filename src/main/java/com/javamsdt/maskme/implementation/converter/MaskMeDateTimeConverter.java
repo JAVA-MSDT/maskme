@@ -42,9 +42,9 @@ import java.util.Set;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskMeDateTimeMaskMeConverter implements MaskMeConverter {
+public class MaskMeDateTimeConverter implements MaskMeConverter {
 
-    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeDateTimeMaskMeConverter.class);
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeDateTimeConverter.class);
 
     public static final Instant INSTANT_DEFAULT = Instant.parse("1900-01-01T00:00:00.00Z");
 

@@ -82,7 +82,7 @@ public class MaskMeFieldAccessUtil {
      * @since 1.0.0
      */
     public static Pattern getUserPatternOrDefault() {
-        if(userPattern == null) {
+        if (userPattern == null) {
             return CONTEXT_PATTERN;
         }
         return userPattern;
@@ -182,7 +182,7 @@ public class MaskMeFieldAccessUtil {
      * Retrieves masked value by replacing field placeholders or returns original value.
      * Convenience method that combines placeholder detection and replacement.
      *
-     * @param value the mask value that may contain placeholders
+     * @param value            the mask value that may contain placeholders
      * @param containingObject the object to extract field values from
      * @return processed mask value with placeholders replaced, or original value if no placeholders
      */
@@ -196,10 +196,10 @@ public class MaskMeFieldAccessUtil {
      * Searches through record components to find matching field name.
      *
      * @param recordToProcess the record instance
-     * @param fieldName the name of the record component
+     * @param fieldName       the name of the record component
      * @return field value or null if not found
      * @throws InvocationTargetException if accessor method invocation fails
-     * @throws IllegalAccessException if accessor method is not accessible
+     * @throws IllegalAccessException    if accessor method is not accessible
      */
     private static Object getRecordFieldValue(Object recordToProcess, String fieldName) throws InvocationTargetException, IllegalAccessException {
         RecordComponent[] components = recordToProcess.getClass().getRecordComponents();
@@ -217,7 +217,7 @@ public class MaskMeFieldAccessUtil {
      * Extracts field value from a regular class using reflection.
      * Traverses inheritance hierarchy to find the field.
      *
-     * @param object the object instance
+     * @param object    the object instance
      * @param fieldName the name of the field
      * @return field value or null if not found or not accessible
      */

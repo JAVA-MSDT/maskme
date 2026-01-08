@@ -250,21 +250,6 @@ class MaskOnInputTest {
         }
     }
 
-    private static class ComplexObject {
-        private final String description;
-        private final int number;
-
-        public ComplexObject(String description, int number) {
-            this.description = description;
-            this.number = number;
-        }
-
-        public String getDescription() {
-            return description;
-        }
-
-        public int getNumber() {
-            return number;
-        }
+    private record ComplexObject(String description, int number) {
     }
 }

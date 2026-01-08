@@ -64,7 +64,7 @@ package com.javamsdt.maskme.api.condition;
  *
  *     public void registerMaskConditionProvider() {
  *         // One-time registration at startup
- *         MaskConditionFactory.setFrameworkProvider(new MaskMeFrameworkProvider() {
+ *         MaskMeConditionFactory.setFrameworkProvider(new MaskMeFrameworkProvider() {
  *             @Override
  *             public <T> T getInstance(Class<T> type) {
  *                 try {
@@ -97,7 +97,7 @@ package com.javamsdt.maskme.api.condition;
 public interface MaskMeFrameworkProvider {
     /**
      * Creates or retrieves a managed instance of the specified class type.
-     * This method is called by the MaskConditionFactory to get condition instances
+     * This method is called by the MaskMeConditionFactory to get condition instances
      * that may have dependencies injected by the underlying framework.
      *
      * <p>The implementation should:

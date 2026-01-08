@@ -88,12 +88,12 @@ public class MaskMeConverterRegistry {
 
     // Default converters (built-in, the lowest priority)
     private static final List<MaskMeConverter> DEFAULT_MASK_ME_CONVERTERS = List.of(
-            new MaskMeStringMaskMeConverter(),
-            new MaskMePrimitiveMaskMeConverter(),
-            new MaskMeNumberMaskMeConverter(),
-            new MaskMeDateTimeMaskMeConverter(),
-            new MaskMeSpecialTypeMaskMeConverter(),
-            new MaskMeFallbackMaskMeConverter()
+            new MaskMeStringConverter(),
+            new MaskMePrimitiveConverter(),
+            new MaskMeNumberConverter(),
+            new MaskMeDateTimeConverter(),
+            new MaskMeSpecialTypeConverter(),
+            new MaskMeFallbackConverter()
     );
 
     // Current request scope identifier (for web apps)
@@ -283,7 +283,7 @@ public class MaskMeConverterRegistry {
                                             String fieldName) {
 
         logger.debug(() -> "Converting " + fieldType.getSimpleName() + " field: " + fieldName);
-        
+
         for (MaskMeConverter maskMeConverter : getAllActiveConverters()) {
             if (maskMeConverter.canConvert(fieldType)) {
                 logger.debug(() -> "Trying converter: " + maskMeConverter.getClass().getSimpleName());
@@ -354,7 +354,7 @@ public class MaskMeConverterRegistry {
      * @return true if next converter should be tried, false to stop chain
      */
     private static boolean shouldTryNextConverter(MaskMeConverter maskMeConverter) {
-        return !(maskMeConverter instanceof MaskMeFallbackMaskMeConverter);
+        return !(maskMeConverter instanceof MaskMeFallbackConverter);
     }
 
     /**

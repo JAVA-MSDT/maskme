@@ -40,9 +40,9 @@ import java.util.UUID;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskMeSpecialTypeMaskMeConverter implements MaskMeConverter {
+public class MaskMeSpecialTypeConverter implements MaskMeConverter {
 
-    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeSpecialTypeMaskMeConverter.class);
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeSpecialTypeConverter.class);
 
     private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
             UUID.class, File.class, Path.class
@@ -59,7 +59,7 @@ public class MaskMeSpecialTypeMaskMeConverter implements MaskMeConverter {
         value = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
         String finalValue = value;
         logger.debug(() -> "Converting special type: " + targetType.getSimpleName() + " with value: " + finalValue);
-        
+
         try {
             if (targetType.isEnum()) {
                 return convertEnum(finalValue, targetType);
@@ -124,7 +124,7 @@ public class MaskMeSpecialTypeMaskMeConverter implements MaskMeConverter {
     @SuppressWarnings("unchecked")
     private Object convertEnum(String value, Class<?> enumType) {
         logger.debug(() -> "Converting enum " + enumType.getSimpleName() + " with value: " + value);
-        
+
         try {
             Class<Enum> enumClass = (Class<Enum>) enumType;
             Enum result = Enum.valueOf(enumClass, value.toUpperCase());

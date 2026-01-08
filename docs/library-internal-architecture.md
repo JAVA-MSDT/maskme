@@ -189,7 +189,7 @@ public interface MaskMeFrameworkProvider {
 ### Condition Factory
 
 ```java
-public class MaskConditionFactory {
+public class MaskMeConditionFactory {
     private static MaskMeFrameworkProvider frameworkProvider;
     
     public static void setFrameworkProvider(MaskMeFrameworkProvider provider) {
@@ -331,7 +331,7 @@ private static final ThreadLocal<Map<Class<? extends MaskMeCondition>, Object>>
 ### Framework Integration
 
 1. **Implement MaskMeFrameworkProvider**
-2. **Register with MaskConditionFactory**
+2. **Register with MaskMeConditionFactory**
 3. **Handle Bean Resolution**
 4. **Manage Lifecycle** (startup/shutdown)
 

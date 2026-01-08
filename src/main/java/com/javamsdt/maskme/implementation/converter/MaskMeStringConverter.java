@@ -46,9 +46,9 @@ import com.javamsdt.maskme.logging.MaskMeLogger;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskMeStringMaskMeConverter implements MaskMeConverter {
+public class MaskMeStringConverter implements MaskMeConverter {
 
-    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeStringMaskMeConverter.class);
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeStringConverter.class);
 
     /**
      * Determines if this converter can handle the specified type.
@@ -102,7 +102,7 @@ public class MaskMeStringMaskMeConverter implements MaskMeConverter {
             logger.debug(() -> "String conversion result: " + result);
             return result;
         }
-        
+
         logger.warn(() -> "Non-string target type: " + targetType.getSimpleName());
         return null;
     }

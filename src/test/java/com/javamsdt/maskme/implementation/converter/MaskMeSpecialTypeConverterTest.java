@@ -13,10 +13,10 @@ import java.util.logging.Level;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DisplayName("MaskMeSpecialTypeMaskMeConverter")
-class MaskMeSpecialTypeMaskMeConverterTest {
+@DisplayName("MaskMeSpecialTypeConverter")
+class MaskMeSpecialTypeConverterTest {
 
-    private final MaskMeSpecialTypeMaskMeConverter converter = new MaskMeSpecialTypeMaskMeConverter();
+    private final MaskMeSpecialTypeConverter converter = new MaskMeSpecialTypeConverter();
 
     @BeforeEach
     void setUp() {
@@ -251,7 +251,7 @@ class MaskMeSpecialTypeMaskMeConverterTest {
         void shouldUseCaseInsensitiveFallbackWhenExactUppercaseMatchFails() {
             // Use a value that won't match when converted to uppercase
             String value = "Active"; // This will become "ACTIVE" but enum constant is "ACTIVE"
-            
+
             Object result = converter.convert(value, TestStatusMixed.class, null, new Object(), "field");
 
             assertThat(result).isInstanceOf(TestStatusMixed.class);

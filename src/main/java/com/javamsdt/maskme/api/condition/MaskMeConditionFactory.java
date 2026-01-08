@@ -22,15 +22,15 @@ import com.javamsdt.maskme.logging.MaskMeLogger;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-public class MaskConditionFactory {
+public class MaskMeConditionFactory {
 
-    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskConditionFactory.class);
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeConditionFactory.class);
 
     // Single framework provider (null for pure Java)
     private static volatile MaskMeFrameworkProvider maskMeFrameworkProvider = null;
 
-    private MaskConditionFactory() {
-        throw new MaskMeException("MaskConditionFactory is not to be initialized");
+    private MaskMeConditionFactory() {
+        throw new MaskMeException("MaskMeConditionFactory is not to be initialized");
     }
 
     /**
@@ -78,7 +78,7 @@ public class MaskConditionFactory {
      */
     public static <T extends MaskMeCondition> T createCondition(Class<T> conditionClass) {
         logger.debug(() -> "Creating condition: " + conditionClass.getSimpleName());
-        
+
         // Try framework context first
         if (maskMeFrameworkProvider != null) {
             try {
@@ -100,7 +100,7 @@ public class MaskConditionFactory {
      * Creates condition instance using reflection as fallback mechanism.
      * Used when no framework provider is available or framework provider fails.
      *
-     * @param <T> the specific MaskMeCondition type
+     * @param <T>            the specific MaskMeCondition type
      * @param conditionClass the condition class to instantiate
      * @return new condition instance created via reflection
      * @throws MaskMeException if reflection-based instantiation fails

@@ -19,7 +19,7 @@ class MaskMeConverterTest {
                 return null;
             }
         };
-        
+
         assertThat(converter.priority()).isEqualTo(0);
     }
 }

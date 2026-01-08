@@ -12,11 +12,11 @@ package com.javamsdt.maskme.api.converter;
  * with full context awareness including original values and containing objects.
  *
  * <p>Implementations should handle specific type categories:
- * - MaskMePrimitiveMaskMeConverter: String, Character, Boolean
- * - MaskMeNumberMaskMeConverter: All numeric types with special logic
- * - MaskMeDateTimeMaskMeConverter: Temporal types
- * - MaskMeSpecialTypeMaskMeConverter: UUID, URL, Enum, etc.
- * - MaskMeFallbackMaskMeConverter: Reflection-based last resort
+ * - MaskMePrimitiveConverter: String, Character, Boolean
+ * - MaskMeNumberConverter: All numeric types with special logic
+ * - MaskMeDateTimeConverter: Temporal types
+ * - MaskMeSpecialTypeConverter: UUID, URL, Enum, etc.
+ * - MaskMeFallbackConverter: Reflection-based last resort
  *
  * <p>Use cases:
  * - Convert maskme strings to appropriate field types

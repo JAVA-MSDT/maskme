@@ -45,7 +45,7 @@ import com.javamsdt.maskme.logging.MaskMeLogger;
 public class MaskMeOnInput implements MaskMeCondition {
 
     private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeOnInput.class);
-    
+
     private String input;
     private static final String EXPECTED_INPUT = "maskMe";
 

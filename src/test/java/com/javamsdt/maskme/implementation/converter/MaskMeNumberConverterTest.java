@@ -12,10 +12,10 @@ import java.util.logging.Level;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DisplayName("MaskMeNumberMaskMeConverter Tests")
-class MaskMeNumberMaskMeConverterTest {
+@DisplayName("MaskMeNumberConverter Tests")
+class MaskMeNumberConverterTest {
 
-    private final MaskMeNumberMaskMeConverter converter = new MaskMeNumberMaskMeConverter();
+    private final MaskMeNumberConverter converter = new MaskMeNumberConverter();
 
     @BeforeEach
     void setUp() {
@@ -131,21 +131,21 @@ class MaskMeNumberMaskMeConverterTest {
         @DisplayName("should return zero for all numeric types with invalid values")
         void shouldReturnZeroForAllNumericTypesWithInvalidValues() {
             String invalidValue = "invalid";
-            
+
             // Primitive types
             assertThat(converter.convert(invalidValue, byte.class, null, new Object(), "field")).isEqualTo((byte) 0);
             assertThat(converter.convert(invalidValue, short.class, null, new Object(), "field")).isEqualTo((short) 0);
             assertThat(converter.convert(invalidValue, long.class, null, new Object(), "field")).isEqualTo(0L);
             assertThat(converter.convert(invalidValue, float.class, null, new Object(), "field")).isEqualTo(0.0f);
             assertThat(converter.convert(invalidValue, double.class, null, new Object(), "field")).isEqualTo(0.0d);
-            
+
             // Wrapper types
             assertThat(converter.convert(invalidValue, Byte.class, null, new Object(), "field")).isEqualTo((byte) 0);
             assertThat(converter.convert(invalidValue, Short.class, null, new Object(), "field")).isEqualTo((short) 0);
             assertThat(converter.convert(invalidValue, Long.class, null, new Object(), "field")).isEqualTo(0L);
             assertThat(converter.convert(invalidValue, Float.class, null, new Object(), "field")).isEqualTo(0.0f);
             assertThat(converter.convert(invalidValue, Double.class, null, new Object(), "field")).isEqualTo(0.0d);
-            
+
             // Big number types
             assertThat(converter.convert(invalidValue, BigInteger.class, null, new Object(), "field")).isEqualTo(BigInteger.ZERO);
             assertThat(converter.convert(invalidValue, BigDecimal.class, null, new Object(), "field")).isEqualTo(BigDecimal.ZERO);
