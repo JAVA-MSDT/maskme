@@ -6,113 +6,119 @@ import java.util.logging.Logger;
 
 /**
  * Zero-overhead logging for MaskMe library.
- * Logs are disabled by default for production performance.
+ * Framework-agnostic with minimal performance impact.
+ * Uses Java's built-in logger with string parameters for zero-cost when disabled.
  */
 public final class MaskMeLogger {
-
+    
     private static volatile boolean enabled = false;
-    private static volatile Level level = Level.INFO;
-
+    private static volatile Level currentLevel = Level.INFO;
+    
     static {
-        // Auto-configure from system properties or environment
         configure();
     }
-
+    
     private static void configure() {
-        String enabledProp = System.getProperty("maskme.logging.enabled",
-                System.getenv("MASKME_LOGGING_ENABLED"));
-        String levelProp = System.getProperty("maskme.logging.level",
-                System.getenv("MASKME_LOGGING_LEVEL"));
-
+        String enabledProp = System.getProperty("maskme.logging.enabled", 
+                            System.getenv("MASKME_LOGGING_ENABLED"));
+        String levelProp = System.getProperty("maskme.logging.level", 
+                          System.getenv("MASKME_LOGGING_LEVEL"));
+        
         if ("true".equalsIgnoreCase(enabledProp)) {
             enabled = true;
             if (levelProp != null) {
-                try {
-                    level = Level.parse(levelProp.toUpperCase());
-                } catch (IllegalArgumentException e) {
-                    // Fallback to INFO if invalid level
-                    level = Level.INFO;
-                }
+                currentLevel = parseLevel(levelProp);
             }
         }
     }
-
+    
+    private static Level parseLevel(String level) {
+        if (level == null) return Level.INFO;
+        return switch (level.toUpperCase()) {
+            case "ERROR", "SEVERE" -> Level.SEVERE;
+            case "WARN", "WARNING" -> Level.WARNING;
+            case "INFO" -> Level.INFO;
+            case "DEBUG", "FINE" -> Level.FINE;
+            case "FINER" -> Level.FINER;
+            case "FINEST" -> Level.FINEST;
+            default -> Level.INFO;
+        };
+    }
+    
     private final Logger logger;
-
+    
     private MaskMeLogger(String name) {
         this.logger = Logger.getLogger(name);
     }
-
-    /**
-     * Enable library logging with specified level.
-     * Call once at application startup: MaskMeLogger.enable(Level.DEBUG)
-     */
+    
     public static void enable(Level logLevel) {
-        level = logLevel;
+        currentLevel = logLevel != null ? logLevel : Level.INFO;
         enabled = true;
     }
-
-    /**
-     * Disable all library logging (default state).
-     */
+    
     public static void disable() {
         enabled = false;
     }
-
-    /**
-     * Get logger for a class. Use static import for cleaner code.
-     */
+    
     public static MaskMeLogger getLogger(Class<?> clazz) {
         return new MaskMeLogger(clazz.getName());
     }
-
-    // Zero-cost logging methods using suppliers for lazy evaluation
-    public void debug(Supplier<String> message) {
-        if (enabled && level.intValue() <= Level.FINE.intValue()) {
-            logger.fine(message.get());
-        }
-    }
-
-    public void info(Supplier<String> message) {
-        if (enabled && level.intValue() <= Level.INFO.intValue()) {
-            logger.info(message.get());
-        }
-    }
-
-    public void warn(Supplier<String> message) {
-        if (enabled && level.intValue() <= Level.WARNING.intValue()) {
-            logger.warning(message.get());
-        }
-    }
-
-    public void error(Supplier<String> message) {
-        if (enabled && level.intValue() <= Level.SEVERE.intValue()) {
-            logger.severe(message.get());
-        }
-    }
-
-    // Convenience methods for simple strings (still zero-cost when disabled)
+    
+    // Zero-cost string methods
     public void debug(String message) {
-        if (enabled && level.intValue() <= Level.FINE.intValue()) {
+        System.out.println("Message debug enabled: " + enabled);
+        System.out.println("Message debug currentLevel.intValue(): " + currentLevel.intValue());
+        System.out.println("Message debug Level.FINE.intValue(): " + Level.FINE.intValue());
+        if (enabled && currentLevel.intValue() <= Level.FINE.intValue()) {
+            System.out.println("Message debug: " + message);
             logger.fine(message);
         }
     }
-
+    
     public void info(String message) {
-        if (enabled && level.intValue() <= Level.INFO.intValue()) {
+        if (enabled && currentLevel.intValue() <= Level.INFO.intValue()) {
             logger.info(message);
         }
     }
-
+    
     public void warn(String message) {
-        if (enabled && level.intValue() <= Level.WARNING.intValue()) {
+        if (enabled && currentLevel.intValue() <= Level.WARNING.intValue()) {
             logger.warning(message);
         }
     }
-
+    
     public void error(String message) {
-        if (enabled && level.intValue() <= Level.SEVERE.intValue()) {
+        if (enabled && currentLevel.intValue() <= Level.SEVERE.intValue()) {
             logger.severe(message);
+        }
+    }
+    
+    // Zero-cost supplier methods for expensive operations
+    public void debug(Supplier<String> messageSupplier) {
+        System.out.println("messageSupplier debug enabled: " + enabled);
+        System.out.println("messageSupplier debug currentLevel.intValue(): " + currentLevel.intValue());
+        System.out.println("messageSupplier debug Level.FINE.intValue(): " + Level.FINE.intValue());
+        if (enabled && currentLevel.intValue() <= Level.FINE.intValue()) {
+            System.out.println("messageSupplier debug: " + messageSupplier.get());
+            logger.fine(messageSupplier.get());
+        }
+    }
+    
+    public void info(Supplier<String> messageSupplier) {
+        if (enabled && currentLevel.intValue() <= Level.INFO.intValue()) {
+            logger.info(messageSupplier.get());
+        }
+    }
+    
+    public void warn(Supplier<String> messageSupplier) {
+        if (enabled && currentLevel.intValue() <= Level.WARNING.intValue()) {
+            logger.warning(messageSupplier.get());
+        }
+    }
+    
+    public void error(Supplier<String> messageSupplier) {
+        if (enabled && currentLevel.intValue() <= Level.SEVERE.intValue()) {
+            logger.severe(messageSupplier.get());
         }
     }
 }

@@ -40,7 +40,7 @@ public class MaskMeConditionFactory {
      * @param provider your framework's provider implementation
      */
     public static void setFrameworkProvider(MaskMeFrameworkProvider provider) {
-        logger.info(() -> "Setting framework provider: " + (provider != null ? provider.getClass().getSimpleName() : "null"));
+        logger.info("Setting framework provider: " + (provider != null ? provider.getClass().getSimpleName() : "null"));
         maskMeFrameworkProvider = provider;
     }
 
@@ -77,19 +77,19 @@ public class MaskMeConditionFactory {
      * @throws MaskMeException if the condition cannot be created
      */
     public static <T extends MaskMeCondition> T createCondition(Class<T> conditionClass) {
-        logger.debug(() -> "Creating condition: " + conditionClass.getSimpleName());
+        logger.debug("Creating condition: " + conditionClass.getSimpleName());
 
         // Try framework context first
         if (maskMeFrameworkProvider != null) {
             try {
                 T instance = maskMeFrameworkProvider.getInstance(conditionClass);
                 if (instance != null) {
-                    logger.debug(() -> "Created via framework: " + conditionClass.getSimpleName());
+                    logger.debug("Created via framework: " + conditionClass.getSimpleName());
                     return instance;
                 }
                 logger.debug("Framework provider returned null, falling back to reflection");
             } catch (Exception e) {
-                logger.warn(() -> "Framework provider failed for " + conditionClass.getSimpleName() + ": " + e.getMessage());
+                logger.warn("Framework provider failed for " + conditionClass.getSimpleName() + ": " + e.getMessage());
             }
         }
 
@@ -106,13 +106,13 @@ public class MaskMeConditionFactory {
      * @throws MaskMeException if reflection-based instantiation fails
      */
     private static <T extends MaskMeCondition> T getConditionUsingReflection(Class<T> conditionClass) {
-        logger.debug(() -> "Using reflection for: " + conditionClass.getSimpleName());
+        logger.debug("Using reflection for: " + conditionClass.getSimpleName());
         try {
             T instance = conditionClass.getDeclaredConstructor().newInstance();
-            logger.debug(() -> "Created via reflection: " + conditionClass.getSimpleName());
+            logger.debug("Created via reflection: " + conditionClass.getSimpleName());
             return instance;
         } catch (Exception e) {
-            logger.error(() -> "Reflection failed for " + conditionClass.getSimpleName() + ": " + e.getMessage());
+            logger.error("Reflection failed for " + conditionClass.getSimpleName() + ": " + e.getMessage());
             throw new MaskMeException("Failed to create condition: " + conditionClass.getName(), e);
         }
     }
