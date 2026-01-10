@@ -66,8 +66,13 @@ public class MaskMeOnInput implements MaskMeCondition {
     @Override
     public boolean shouldMask(Object fieldValue, Object containingObject) {
         boolean result = input != null && input.equalsIgnoreCase(EXPECTED_INPUT);
-        logger.info(() -> "MaskMeOnInput evaluation: input='" + input + "', result=" + result);
-        logger.info( "shouldMask MaskMeOnInput evaluation: input='" + input + "', result=" + result);
+        logger.debug(() -> "debug MaskMeOnInput evaluation: input='" + input + "', result=" + result);
+        logger.debug("debug shouldMask MaskMeOnInput evaluation: input='" + input + "', result=" + result);
+        logger.warn(() -> "warn MaskMeOnInput evaluation: input='" + input + "', result=" + result);
+        logger.warn("warn shouldMask MaskMeOnInput evaluation: input='" + input + "', result=" + result);
+        logger.error(() -> "error MaskMeOnInput evaluation: input='" + input + "', result=" + result);
+        logger.error("error shouldMask MaskMeOnInput evaluation: input='" + input + "', result=" + result);
+
         return result;
     }
 
@@ -87,8 +92,8 @@ public class MaskMeOnInput implements MaskMeCondition {
     public void setInput(Object input) {
         if (input instanceof String) {
             this.input = (String) input;
-            logger.info(() -> "Input set to: " + this.input);
-            logger.info("setInput Input set to: " + this.input);
+            logger.debug(() -> "Input set to: " + this.input);
+            logger.debug("setInput Input set to: " + this.input);
         } else {
             logger.debug(() -> "Invalid input type: " + (input != null ? input.getClass().getSimpleName() : "null"));
         }
