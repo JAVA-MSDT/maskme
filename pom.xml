@@ -21,7 +21,7 @@
 		<url>https://github.com/JAVA-MSDT</url>
 	</organization>
 
-	<!-- ==================== LICENSE ==================== -->
+	<!-- ==================== Apache-2.0 license ==================== -->
 	<licenses>
 		<license>
 			<name>Apache License, Version 2.0</name>

@@ -1,12 +1,12 @@
 # Code of Conduct
 
 ## Our Pledge
-We are committed to making participation in the MaskMe project a harassment-free experience for everyone.
+We are committed to making communication in the MaskMe project a harassment-free experience for everyone.
 
 ## Project Management
 This project follows a **maintainer-driven model**:
 - The project owner maintains final decision authority
-- We welcome: bug reports, feature requests, and suggestions.
+- We welcome: bug reports, feature requests, and suggestions via GitHub issue.
 
 ## Expected Behavior
 - Use welcoming and inclusive language

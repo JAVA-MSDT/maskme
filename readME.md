@@ -127,13 +127,13 @@ class ApplicationStartup{
 
 ### 📖 **Detailed Guides**
 
-| Guide                                                                                   | Description                                                         |
-|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------|
-| **[Library Architecture](docs/library-internal-architecture.md)**                       | Technical details about internal structure and design patterns      |
-| **[Spring Framework Integration](docs/spring-framework-guide.md)**                      | Complete Spring Boot setup, configuration, and usage examples       |
-| **[Quarkus Framework Integration](docs/quarkus-framework-guide.md)**                    | CDI integration, native compilation, and Quarkus-specific features  |
-| **[Custom Conditions & Field Patterns](docs/custom-conditions-and-field-patterns.md)**  | Creating custom masking conditions and configuring field patterns   |
-| **[Custom Converters](docs/Converter.md)**                                              | Creating and using custom type converters for advanced masking      |
+| Guide                                                                                         | Description                                                         |
+|-----------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
+| **01. [Library Architecture](docs/01-library-internal-architecture.md)**                      | Technical details about internal structure and design patterns      |
+| **02. [Spring Framework Integration](docs/02-spring-framework-guide.md)**                     | Complete Spring Boot setup, configuration, and usage examples       |
+| **03. [Quarkus Framework Integration](docs/03-quarkus-framework-guide.md)**                   | CDI integration, native compilation, and Quarkus-specific features  |
+| **04. [Custom Conditions & Field Patterns](docs/04-custom-conditions-and-field-patterns.md)** | Creating custom masking conditions and configuring field patterns   |
+| **05. [Custom Converters](docs/05-converter.md)**                                             | Creating and using custom type converters for advanced masking      |
 
 ### 🔧 **Core Concepts**
 
