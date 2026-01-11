@@ -10,61 +10,87 @@ This document provides detailed information about the internal architecture and 
 
 ### High-Level Architecture Overview
 
-```mermaid
-graph TB
-    subgraph "Client Application"
-        A["@MaskMe Annotated Objects"]
-        B["MaskMeInitializer (Facade)"]
-    end
-    
-    subgraph "Core Processing Engine"
-        C["MaskMeProcessor"]
-        D["Field Discovery"]
-        E["Condition Evaluation"]
-        F["Type Conversion"]
-    end
-    
-    subgraph "Condition System"
-        G["MaskMeCondition Interface"]
-        H["Built-in Conditions"]
-        I["Custom Conditions"]
-        J["MaskMeConditionFactory"]
-    end
-    
-    subgraph "Type Conversion System"
-        K["ConverterRegistry"]
-        L["PrimitiveConverter"]
-        M["NumberConverter"]
-        N["DateTimeConverter"]
-        O["SpecialTypeConverter"]
-        P["Custom Converters"]
-    end
-    
-    subgraph "Framework Integration"
-        Q["MaskMeFrameworkProvider"]
-        R["Spring Integration"]
-        S["CDI Integration"]
-    end
-    
-    A --> B
-    B --> C
-    C --> D
-    C --> E
-    C --> F
-    E --> G
-    G --> H
-    G --> I
-    J --> H
-    J --> I
-    F --> K
-    K --> L
-    K --> M
-    K --> N
-    K --> O
-    K --> P
-    J --> Q
-    Q --> R
-    Q --> S
+### Project Structure
+
+```text
+maskme/
+├── src/
+│   ├── main/java/com/javamsdt/maskme/
+│   │   ├── api/
+│   │   │   ├── annotation/
+│   │   │   │   └── MaskMe.java
+│   │   │   ├── condition/
+│   │   │   │   ├── MaskMeCondition.java
+│   │   │   │   ├── MaskMeConditionFactory.java
+│   │   │   │   └── MaskMeFrameworkProvider.java
+│   │   │   ├── converter/
+│   │   │   │   ├── MaskMeConverter.java
+│   │   │   │   └── MaskMeConverterRegistry.java
+│   │   │   ├── exception/
+│   │   │   │   └── MaskMeException.java
+│   │   │   ├── processor/
+│   │   │   │   └── MaskMeProcessor.java
+│   │   │   └── utils/
+│   │   │       └── MaskMeFieldAccessUtil.java
+│   │   ├── implementation/
+│   │   │   ├── condition/
+│   │   │   │   ├── AlwaysMaskMeCondition.java
+│   │   │   │   └── MaskMeOnInput.java
+│   │   │   └── converter/
+│   │   │       ├── MaskMeDateTimeConverter.java
+│   │   │       ├── MaskMeFallbackConverter.java
+│   │   │       ├── MaskMeNumberConverter.java
+│   │   │       ├── MaskMePrimitiveConverter.java
+│   │   │       ├── MaskMeSpecialTypeConverter.java
+│   │   │       └── MaskMeStringConverter.java
+│   │   ├── logging/
+│   │   │   └── MaskMeLogger.java
+│   │   └── MaskMeInitializer.java
+│   └── test/java/com/javamsdt/maskme/
+│       ├── api/
+│       │   ├── annotation/
+│       │   │   └── MaskMeTest.java
+│       │   ├── condition/
+│       │   │   ├── MaskMeConditionFactoryTest.java
+│       │   │   └── MaskMeConditionTest.java
+│       │   ├── converter/
+│       │   │   ├── MaskMeConverterTest.java
+│       │   │   └── MaskMeMaskMeConverterRegistryTest.java
+│       │   ├── exception/
+│       │   │   └── MaskMeExceptionTest.java
+│       │   ├── processor/
+│       │   │   └── MaskMeProcessorTest.java
+│       │   └── utils/
+│       │       └── MaskMeFieldAccessUtilTest.java
+│       ├── implementation/
+│       │   ├── condition/
+│       │   │   ├── AlwaysMaskMeConditionTest.java
+│       │   │   └── MaskOnInputTest.java
+│       │   └── converter/
+│       │       ├── MaskMeDateTimeConverterTest.java
+│       │       ├── MaskMeFallbackConverterTest.java
+│       │       ├── MaskMeNumberConverterTest.java
+│       │       ├── MaskMePrimitiveConverterTest.java
+│       │       ├── MaskMeSpecialTypeConverterTest.java
+│       │       └── MaskMeStringConverterTest.java
+│       ├── logging/
+│       │   └── MaskMeLoggerTest.java
+│       └── MaskMeInitializerTest.java
+├── docs/
+│   ├── 01-library-internal-architecture.md
+│   ├── 02-spring-framework-guide.md
+│   ├── 03-quarkus-framework-guide.md
+│   ├── 04-custom-conditions-and-field-patterns.md
+│   └── 05-converter.md
+├── .github/
+│   └── actions/
+│       └── maven.yml
+├── .gitignore
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── LICENSE.txt
+├── pom.xml
+└── readME.md
 ```
 
 ### Component Interaction Flow
@@ -75,10 +101,10 @@ graph TB
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
 │  1. CLIENT CODE                                                             │
-│     ┌─────────────────┐    ┌──────────────────┐                             │
-│     │ Annotated POJO  │───▶│ MaskMeInitializer│                             │
-│     │ @MaskMe fields  │    │ (Static Facade)  │                             │
-│     └─────────────────┘    └──────────────────┘                             │
+│     ┌─────────────────┐     ┌───────────────────┐                           │
+│     │ Annotated POJO  │───▶ │ MaskMeInitializer │                           │
+│     │ @MaskMe fields  │     │ (Static Facade)   │                           │
+│     └─────────────────┘     └───────────────────┘                           │
 │                                       │                                     │
 │  2. CORE PROCESSING                   ▼                                     │
 │     ┌─────────────────────────────────────────────────────────────────┐     │
@@ -200,11 +226,11 @@ The library uses a modular converter system with the following hierarchy:
 ┌─────────────────────────────────────────────┐
 │           CONVERTER EXECUTION ORDER         │
 ├─────────────────────────────────────────────┤
-│ 1. USER CONVERTERS (Priority > 0)          │
-│    • Custom business logic                 │
-│    • Override default behavior             │
+│ 1. USER CONVERTERS (Priority > 0)           │
+│    • Custom business logic                  │
+│    • Override default behavior              │
 │                                             │
-│ 2. DEFAULT CONVERTERS (Priority = 0)       │
+│ 2. DEFAULT CONVERTERS (Priority = 0)        │
 │    • PrimitiveConverter                     │
 │    • NumberConverter                        │
 │    • DateTimeConverter                      │
@@ -259,7 +285,7 @@ The library uses a modular converter system with the following hierarchy:
 ├─────────────────────────────────────────────┤
 │ 1. THREAD-SCOPED (Highest Priority)         │
 │    • Test isolation                         │
-│    • Background job specific               │
+│    • Background job specific                │
 │                                             │
 │ 2. REQUEST-SCOPED (Web Applications)        │
 │    • User-specific converters               │
