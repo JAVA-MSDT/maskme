@@ -6,6 +6,118 @@
 
 This document provides detailed information about the internal architecture and components of the MaskMe library. This is intended for developers who want to understand how the library works internally, contribute to the project, or extend its functionality.
 
+## 🏛️ Project Architecture Diagram
+
+### High-Level Architecture Overview
+
+```mermaid
+graph TB
+    subgraph "Client Application"
+        A["@MaskMe Annotated Objects"]
+        B["MaskMeInitializer (Facade)"]
+    end
+    
+    subgraph "Core Processing Engine"
+        C["MaskMeProcessor"]
+        D["Field Discovery"]
+        E["Condition Evaluation"]
+        F["Type Conversion"]
+    end
+    
+    subgraph "Condition System"
+        G["MaskMeCondition Interface"]
+        H["Built-in Conditions"]
+        I["Custom Conditions"]
+        J["MaskMeConditionFactory"]
+    end
+    
+    subgraph "Type Conversion System"
+        K["ConverterRegistry"]
+        L["PrimitiveConverter"]
+        M["NumberConverter"]
+        N["DateTimeConverter"]
+        O["SpecialTypeConverter"]
+        P["Custom Converters"]
+    end
+    
+    subgraph "Framework Integration"
+        Q["MaskMeFrameworkProvider"]
+        R["Spring Integration"]
+        S["CDI Integration"]
+    end
+    
+    A --> B
+    B --> C
+    C --> D
+    C --> E
+    C --> F
+    E --> G
+    G --> H
+    G --> I
+    J --> H
+    J --> I
+    F --> K
+    K --> L
+    K --> M
+    K --> N
+    K --> O
+    K --> P
+    J --> Q
+    Q --> R
+    Q --> S
+```
+
+### Component Interaction Flow
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           MASKME PROCESSING FLOW                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  1. CLIENT CODE                                                             │
+│     ┌─────────────────┐    ┌──────────────────┐                             │
+│     │ Annotated POJO  │───▶│ MaskMeInitializer│                             │
+│     │ @MaskMe fields  │    │ (Static Facade)  │                             │
+│     └─────────────────┘    └──────────────────┘                             │
+│                                       │                                     │
+│  2. CORE PROCESSING                   ▼                                     │
+│     ┌─────────────────────────────────────────────────────────────────┐     │
+│     │                    MaskMeProcessor                              │     │
+│     │  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │     │
+│     │  │   Field     │  │ Condition   │  │    Type Conversion      │  │     │
+│     │  │ Discovery   │─▶│ Evaluation  │─▶│      & Assignment       │  │     │
+│     │  │ (Reflection)│  │   Engine    │  │                         │  │     │
+│     │  └─────────────┘  └─────────────┘  └─────────────────────────┘  │     │
+│     └─────────────────────────────────────────────────────────────────┘     │
+│                                       │                                     │
+│  3. CONDITION RESOLUTION              ▼                                     │
+│     ┌─────────────────────────────────────────────────────────────────┐     │
+│     │              MaskMeConditionFactory                             │     │
+│     │  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │     │
+│     │  │ Framework   │  │  Built-in   │  │      Custom             │  │     │
+│     │  │ Provider    │─▶│ Conditions  │  │    Conditions           │  │     │
+│     │  │ (DI Support)│  │             │  │                         │  │     │
+│     │  └─────────────┘  └─────────────┘  └─────────────────────────┘  │     │
+│     └─────────────────────────────────────────────────────────────────┘     │
+│                                       │                                     │
+│  4. TYPE CONVERSION                   ▼                                     │
+│     ┌─────────────────────────────────────────────────────────────────┐     │
+│     │                  ConverterRegistry                              │     │
+│     │  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │     │
+│     │  │   Scoped    │  │  Built-in   │  │      Custom             │  │     │
+│     │  │ Converters  │─▶│ Converters  │  │    Converters           │  │     │
+│     │  │(Thread/Req) │  │             │  │                         │  │     │
+│     │  └─────────────┘  └─────────────┘  └─────────────────────────┘  │     │
+│     └─────────────────────────────────────────────────────────────────┘     │
+│                                       │                                     │
+│  5. OUTPUT                            ▼                                     │
+│     ┌─────────────────┐                                                     │
+│     │ Masked Object   │◀─────────────────────────────────────────────────   │
+│     │ (Same Type)     │                                                     │
+│     └─────────────────┘                                                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
 ## 🎯 Core Components Architecture
 
 ### 1. `@MaskMe` Annotation
