@@ -82,11 +82,11 @@ class MaskMeLoggerTest {
 
         // Test supplier version
         maskMeLogger.debug(() -> "debug message");
-        verify(mockJavaLogger).fine("debug message");
+        verify(mockJavaLogger).info("[DEBUGGING] debug message");
 
         // Test string version
         maskMeLogger.debug("debug string");
-        verify(mockJavaLogger).fine("debug string");
+        verify(mockJavaLogger).info("[DEBUGGING] debug string");
     }
 
     @Test
@@ -268,7 +268,7 @@ class MaskMeLoggerTest {
         System.setProperty("maskme.logging.level", "INVALID_LEVEL");
 
         try {
-            // Should fallback to INFO level without throwing exception
+            // Should fall back to INFO level without throwing exception
             MaskMeLogger testLogger = MaskMeLogger.getLogger(String.class);
             assertTrue(true);
         } finally {
@@ -330,7 +330,7 @@ class MaskMeLoggerTest {
         maskMeLogger.warn("warn");
         maskMeLogger.error("error");
 
-        verify(mockJavaLogger).fine("debug");
+        verify(mockJavaLogger).info("[DEBUGGING] debug");
         verify(mockJavaLogger).info("info");
         verify(mockJavaLogger).warning("warn");
         verify(mockJavaLogger).severe("error");

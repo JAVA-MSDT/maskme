@@ -72,37 +72,28 @@ MaskMe includes zero-overhead logging that's disabled by default for production 
 
 #### **Configuration Options**
 
-**Via application.properties:**
-```properties
-maskme.logging.enabled=true
-maskme.logging.level=DEBUG
+**Via System Properties:**
+```bash
+-Dmaskme.logging.enabled=true -Dmaskme.logging.level=DEBUG
 ```
 
-**Via application.yml:**
-```yaml
-maskme:
-  logging:
-    enabled: true
-    level: INFO
-```
-
-**Via environment variables:**
+**Via Environment Variables:**
 ```bash
 export MASKME_LOGGING_ENABLED=true
-export MASKME_LOGGING_LEVEL=WARN
+export MASKME_LOGGING_LEVEL=DEBUG
 ```
 
 **Programmatically:**
 ```java
-class AppConfig {
-    private void dummyConfig() {
-        // Enable with specific level
-        MaskMeLogger.enable(Level.DEBUG);
+class ApplicationStartup{
+    public void runOnlyOnce() {
+       // Enable with specific level
+       MaskMeLogger.enable(Level.FINE);  // DEBUG level
+       MaskMeLogger.enable(Level.INFO);  // INFO level
 
-        // Disable completely
-        MaskMeLogger.disable();
+       // Disable completely
+       MaskMeLogger.disable();
     }
-
 }
 ```
 
@@ -111,6 +102,12 @@ class AppConfig {
 - `INFO`: High-level operations (processor initialization, framework setup)
 - `WARN`: Recoverable issues (fallback conversions, missing fields)
 - `ERROR`: Critical failures (condition creation errors, invalid inputs)
+
+#### **Level Mapping**
+- `DEBUG` → `Level.FINE` (Java logging)
+- `INFO` → `Level.INFO`
+- `WARN` → `Level.WARNING`
+- `ERROR` → `Level.SEVERE`
 
 #### **What Gets Logged**
 - Framework provider registration
@@ -123,6 +120,10 @@ class AppConfig {
 - **Zero cost when disabled** - No performance impact in production
 - Uses lazy evaluation with suppliers for expensive operations
 - Thread-safe logging with minimal overhead
+- Debug messages are prefixed with `[DEBUGGING]` for easy identification, 
+   - Due to the formating limitation between java standard logging and framework logging.
+   - `FINE` level doesn't log in the same format as others.
+   - eg, `2026-01-10T16:57:01.222+02:00  INFO 29836 --- [masking] [nio-9090-exec-3] c.j.m.i.condition.MaskMeOnInput          : [DEBUGGING] Input set to: maskMe`
 
 ### 📖 **Detailed Guides**
 
@@ -182,20 +183,6 @@ String data; // Masked if ANY condition returns true
 3. **Type conversion errors**
    - Provide valid mask values for the field type
    - Check supported types in converter documentation
-
-## 📄 License
-
-This software is **freely available** under the **GNU Affero General Public License v3.0 (AGPLv3)**.
-
-### What this means for you:
-*   ✅ **Individuals, students, and open-source projects** can use, modify, and share this library freely.
-*   ✅ **Internal company use** (not distributed or offered as a service) is typically permitted.
-*   ⚠️  **The AGPLv3 "copyleft" condition applies:** If you modify this library and offer it **as a service** (SaaS, web API, etc.), you **must publicly release the source code** of your modifications.
-
-### Need a commercial license?
-
-**For [commercial licensing](LICENSE.md) inquiries, please contact:**  
-**Ahmed Samy** 📧 serenitydiver@hotmail.com
 
 ---
 

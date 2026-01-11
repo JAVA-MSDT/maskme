@@ -41,6 +41,8 @@ public class MaskMeConditionFactory {
      */
     public static void setFrameworkProvider(MaskMeFrameworkProvider provider) {
         logger.info("Setting framework provider: " + (provider != null ? provider.getClass().getSimpleName() : "null"));
+        logger.info("Framework provider IS: " + (provider == null));
+        logger.info("Framework provider: " + provider.getClass().getPackageName());
         maskMeFrameworkProvider = provider;
     }
 

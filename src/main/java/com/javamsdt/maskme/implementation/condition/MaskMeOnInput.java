@@ -66,13 +66,8 @@ public class MaskMeOnInput implements MaskMeCondition {
     @Override
     public boolean shouldMask(Object fieldValue, Object containingObject) {
         boolean result = input != null && input.equalsIgnoreCase(EXPECTED_INPUT);
-        logger.debug(() -> "debug MaskMeOnInput evaluation: input='" + input + "', result=" + result);
-        logger.debug("debug shouldMask MaskMeOnInput evaluation: input='" + input + "', result=" + result);
-        logger.warn(() -> "warn MaskMeOnInput evaluation: input='" + input + "', result=" + result);
-        logger.warn("warn shouldMask MaskMeOnInput evaluation: input='" + input + "', result=" + result);
-        logger.error(() -> "error MaskMeOnInput evaluation: input='" + input + "', result=" + result);
-        logger.error("error shouldMask MaskMeOnInput evaluation: input='" + input + "', result=" + result);
-
+        logger.debug(() -> "evaluation: input='" + input + "', result=" + result);
+        logger.debug("evaluation: input='" + input + "', result=" + result);
         return result;
     }
 
