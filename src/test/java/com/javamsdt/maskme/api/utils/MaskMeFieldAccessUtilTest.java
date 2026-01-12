@@ -507,7 +507,7 @@ class MaskMeFieldAccessUtilTest {
     }
 
     // Test helper classes
-        private record TestObject(String name, String email, int age) {
+    private record TestObject(String name, String email, int age) {
     }
 
     private record TestRecord(String name, String email, int age) {

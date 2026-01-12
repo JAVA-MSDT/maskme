@@ -353,6 +353,6 @@ class MaskMeStringConverterTest {
     }
 
     // Test helper classes
-        private record TestObject(String name, String email) {
+    private record TestObject(String name, String email) {
     }
 }

@@ -287,7 +287,7 @@ class AlwaysMaskMeConditionTest {
     }
 
     // Test helper classes
-        private record TestObject(String name, int value) {
+    private record TestObject(String name, int value) {
     }
 
     private static class ComplexObject {
