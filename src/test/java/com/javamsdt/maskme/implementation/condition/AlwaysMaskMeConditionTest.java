@@ -42,10 +42,10 @@ class AlwaysMaskMeConditionTest {
         void shouldAlwaysReturnTrueRegardlessOfFieldValue() {
             // Given
             Object fieldValue = "sensitive data";
-            Object containingObject = new TestObject("test", 123);
+            Object objectContainingMaskedField = new TestObject("test", 123);
 
             // When
-            boolean result = condition.shouldMask(fieldValue, containingObject);
+            boolean result = condition.shouldMask(fieldValue, objectContainingMaskedField);
 
             // Then
             assertThat(result).isTrue();
@@ -56,10 +56,10 @@ class AlwaysMaskMeConditionTest {
         void shouldReturnTrueWhenFieldValueIsNull() {
             // Given
             Object fieldValue = null;
-            Object containingObject = new TestObject("test", 123);
+            Object objectContainingMaskedField = new TestObject("test", 123);
 
             // When
-            boolean result = condition.shouldMask(fieldValue, containingObject);
+            boolean result = condition.shouldMask(fieldValue, objectContainingMaskedField);
 
             // Then
             assertThat(result).isTrue();
@@ -67,13 +67,13 @@ class AlwaysMaskMeConditionTest {
 
         @Test
         @DisplayName("Should return true when containing object is null")
-        void shouldReturnTrueWhenContainingObjectIsNull() {
+        void shouldReturnTrueWhenobjectContainingMaskedFieldIsNull() {
             // Given
             Object fieldValue = "sensitive information";
-            Object containingObject = null;
+            Object objectContainingMaskedField = null;
 
             // When
-            boolean result = condition.shouldMask(fieldValue, containingObject);
+            boolean result = condition.shouldMask(fieldValue, objectContainingMaskedField);
 
             // Then
             assertThat(result).isTrue();
@@ -84,10 +84,10 @@ class AlwaysMaskMeConditionTest {
         void shouldReturnTrueWhenBothParametersAreNull() {
             // Given
             Object fieldValue = null;
-            Object containingObject = null;
+            Object objectContainingMaskedField = null;
 
             // When
-            boolean result = condition.shouldMask(fieldValue, containingObject);
+            boolean result = condition.shouldMask(fieldValue, objectContainingMaskedField);
 
             // Then
             assertThat(result).isTrue();
@@ -201,13 +201,13 @@ class AlwaysMaskMeConditionTest {
 
     @Nested
     @DisplayName("Different Containing Object Types Tests")
-    class DifferentContainingObjectTypesTests {
+    class DifferentobjectContainingMaskedFieldTypesTests {
 
         @Test
         @DisplayName("Should return true with simple containing objects")
-        void shouldReturnTrueWithSimpleContainingObjects() {
+        void shouldReturnTrueWithSimpleobjectContainingMaskedFields() {
             // Given
-            List<Object> containingObjects = Arrays.asList(
+            List<Object> objectContainingMaskedFields = Arrays.asList(
                     new TestObject("simple", 42),
                     new ComplexObject("complex", LocalDate.now(), new BigDecimal("100.50")),
                     "string as containing object",
@@ -215,9 +215,9 @@ class AlwaysMaskMeConditionTest {
                     true
             );
 
-            for (Object containingObject : containingObjects) {
+            for (Object objectContainingMaskedField : objectContainingMaskedFields) {
                 // When
-                boolean result = condition.shouldMask("sensitive", containingObject);
+                boolean result = condition.shouldMask("sensitive", objectContainingMaskedField);
 
                 // Then
                 assertThat(result).isTrue();
@@ -226,7 +226,7 @@ class AlwaysMaskMeConditionTest {
 
         @Test
         @DisplayName("Should return true with nested containing objects")
-        void shouldReturnTrueWithNestedContainingObjects() {
+        void shouldReturnTrueWithNestedobjectContainingMaskedFields() {
             // Given
             TestObject innerObject = new TestObject("inner", 1);
             ComplexObject outerObject = new ComplexObject("outer", LocalDate.now(), new BigDecimal("50.25"));
@@ -249,12 +249,12 @@ class AlwaysMaskMeConditionTest {
         void shouldReturnConsistentResultsForMultipleCalls() {
             // Given
             Object fieldValue = "consistent test";
-            Object containingObject = new TestObject("consistency", 999);
+            Object objectContainingMaskedField = new TestObject("consistency", 999);
 
             // When
-            boolean result1 = condition.shouldMask(fieldValue, containingObject);
-            boolean result2 = condition.shouldMask(fieldValue, containingObject);
-            boolean result3 = condition.shouldMask(fieldValue, containingObject);
+            boolean result1 = condition.shouldMask(fieldValue, objectContainingMaskedField);
+            boolean result2 = condition.shouldMask(fieldValue, objectContainingMaskedField);
+            boolean result3 = condition.shouldMask(fieldValue, objectContainingMaskedField);
 
             // Then
             assertThat(result1).isTrue();

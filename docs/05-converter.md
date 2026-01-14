@@ -89,14 +89,15 @@ public class CustomEmailConverter implements Converter {
     
     @Override
     public Object convert(String maskValue, Class<?> targetType,
-                         Object originalValue, Object containingObject,
-                         String fieldName) {
+                         Object originalValue, Object objectContainingMaskedField,
+                         String maskedFieldName) {
         // The processedValue is the original value from the field, it is important to use it
         // to allow masking based on another filed value
         // @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "{name} it is me")
         // String email,
         // ADD THIS LINE TO ANY CUSTOM CONVERTER SO THAT YOU CAN USE VALUE FROM ANOTHER FIELD BY DEFAULT IF IT IS PROVIDED
-        String processedValue = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
+        // If value is empty, the processedValue will be empty as well
+        String processedValue = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, objectContainingMaskedField);
         
         // Your custom email masking logic
         // option 1, replace the domain with "example.com"
@@ -107,10 +108,12 @@ public class CustomEmailConverter implements Converter {
 
         // option 2, return the value from another filed if it is processed.
         if (fieldName.contains("email")) {
-            if(value.isEmpty()) {
+            // By providing empty maskValue, you can trigger this condition
+            // eg, @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "")
+            if(processedValue.isEmpty()) { 
                 return "[EMAIL PROTECTED]";
             }
-            return processValue;
+            return processedValue;
         }
 
         // Only handle email fields
@@ -135,8 +138,8 @@ public class SensitiveDataConverter implements Converter {
     
     @Override
     public Object convert(String maskValue, Class<?> targetType,
-                         Object originalValue, Object containingObject,
-                         String fieldName) {
+                         Object originalValue, Object objectContainingMaskedField,
+                         String maskedFieldName) {
 
         // HERE YOU CAN DIRECTLY MODIFY THE FIELD BY IT IS NAME FOR STATIC MASKING
         return switch (fieldName) {
@@ -166,8 +169,8 @@ public class FinancialConverter implements Converter {
     
     @Override
     public Object convert(String maskValue, Class<?> targetType,
-                         Object originalValue, Object containingObject,
-                         String fieldName) {
+                         Object originalValue, Object objectContainingMaskedField,
+                         String maskedFieldName) {
         
         if ("salary".equals(fieldName) || "amount".equals(fieldName)) {
             if (maskValue.isEmpty() && originalValue instanceof BigDecimal) {
@@ -199,8 +202,8 @@ public class CustomDateConverter implements Converter {
     
     @Override
     public Object convert(String maskValue, Class<?> targetType,
-                         Object originalValue, Object containingObject,
-                         String fieldName) {
+                         Object originalValue, Object objectContainingMaskedField,
+                         String maskedFieldName) {
         
         if ("birthDate".equals(fieldName)) {
             return LocalDate.of(1900, 1, 1); // Always use 1900-01-01 for birthdates.
@@ -263,7 +266,7 @@ public Object convert(...) {
 You get access to:
 - `fieldName` - Name of the field being processed
 - `originalValue` - Original field value
-- `containingObject` - The entire object being masked
+- `objectContainingMaskedField` - The entire object being masked
 - `maskValue` - The value from `@Mask(maskValue="...")`
 
 ### **2. Choose Your Scope & Register**

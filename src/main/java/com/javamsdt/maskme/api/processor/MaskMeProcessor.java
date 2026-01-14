@@ -236,11 +236,11 @@ public final class MaskMeProcessor {
      * Prevents unnecessary processing of simple types and circular references.
      *
      * @param fieldOrComponent Field or RecordComponent being evaluated
-     * @param fieldValue       the actual field value
+     * @param fieldValue       the current field value
      * @return true if a field should be recursively processed
      */
-    private boolean shouldProcessEmbeddedObject(Object fieldOrComponent, Object fieldValue) {
-        if (fieldValue == null) {
+    private boolean shouldProcessEmbeddedObject(Object fieldOrComponent, Object maskedFieldValue) {
+        if (maskedFieldValue == null) {
             return false;
         }
 
@@ -256,7 +256,7 @@ public final class MaskMeProcessor {
         }
 
         // Check if the embedded object has any @MaskMe annotations
-        return hasMaskAnnotations(fieldValue.getClass());
+        return hasMaskAnnotations(maskedFieldValue.getClass());
     }
 
     /**
@@ -367,11 +367,11 @@ public final class MaskMeProcessor {
      * <p>Use case: Field masked when the user lacks an admin role
      *
      * @param annotation       the @MaskMe annotation containing conditions
-     * @param fieldValue       the current field value
-     * @param containingObject the object containing this field
+     * @param maskedFieldValue       the current field value
+     * @param objectContainingMaskedField the object containing this field
      * @return true if the field should be masked
      */
-    private boolean shouldMask(MaskMe annotation, Object fieldValue, Object containingObject) {
+    private boolean shouldMask(MaskMe annotation, Object maskedFieldValue, Object objectContainingMaskedField) {
         for (Class<? extends MaskMeCondition> conditionClass : annotation.conditions()) {
             try {
                 MaskMeCondition condition = MaskMeConditionFactory.createCondition(conditionClass);
@@ -382,7 +382,7 @@ public final class MaskMeProcessor {
                     condition.setInput(inputs.get(conditionClass));
                 }
 
-                if (condition.shouldMask(fieldValue, containingObject)) {
+                if (condition.shouldMask(maskedFieldValue, objectContainingMaskedField)) {
                     return true;
                 }
             } catch (Exception e) {
@@ -393,7 +393,7 @@ public final class MaskMeProcessor {
         return false;
     }
 
-    private Object convertToFieldType(String maskValue, Class<?> fieldType, Object originalValue, Object containingObject, String fieldName) {
-        return MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, originalValue, containingObject, fieldName);
+    private Object convertToFieldType(String maskValue, Class<?> fieldType, Object originalValue, Object objectContainingMaskedField, String fieldName) {
+        return MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, originalValue, objectContainingMaskedField, fieldName);
     }
 }

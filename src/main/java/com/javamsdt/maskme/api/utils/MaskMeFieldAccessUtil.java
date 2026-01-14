@@ -94,23 +94,23 @@ public class MaskMeFieldAccessUtil {
      *
      * <p>Use case: Get "name" field value.
      *
-     * @param containingObject the object containing the field
+     * @param objectContainingMaskedField the object containing the field
      * @param fieldName        the name of the field to access
      * @return field value or null if not found/accessible
      */
-    public static Object getFieldValue(Object containingObject, String fieldName) {
-        if (containingObject == null || fieldName == null) {
+    public static Object getFieldValue(Object objectContainingMaskedField, String fieldName) {
+        if (objectContainingMaskedField == null || fieldName == null) {
             return null;
         }
 
-        logger.debug(() -> "Getting field value: " + fieldName + " from " + containingObject.getClass().getSimpleName());
-        Class<?> clazz = containingObject.getClass();
+        logger.debug(() -> "Getting field value: " + fieldName + " from " + objectContainingMaskedField.getClass().getSimpleName());
+        Class<?> clazz = objectContainingMaskedField.getClass();
 
         try {
             if (clazz.isRecord()) {
-                return getRecordFieldValue(containingObject, fieldName);
+                return getRecordFieldValue(objectContainingMaskedField, fieldName);
             } else {
-                return getRegularFieldValue(containingObject, fieldName);
+                return getRegularFieldValue(objectContainingMaskedField, fieldName);
             }
         } catch (Exception e) {
             logger.debug(() -> "Failed to get field '" + fieldName + "': " + e.getMessage());
@@ -145,11 +145,11 @@ public class MaskMeFieldAccessUtil {
      * 4. Return processed MaskMe value
      *
      * @param maskValue        the MaskMe value containing placeholders
-     * @param containingObject the object to extract field values from
+     * @param objectContainingMaskedField the object to extract field values from
      * @return processed MaskMe value with placeholders replaced
      */
-    public static String replaceFieldPlaceholders(String maskValue, Object containingObject) {
-        if (maskValue == null || containingObject == null) {
+    public static String replaceFieldPlaceholders(String maskValue, Object objectContainingMaskedField) {
+        if (maskValue == null || objectContainingMaskedField == null) {
             return maskValue;
         }
 
@@ -166,7 +166,7 @@ public class MaskMeFieldAccessUtil {
             String placeholder = matcher.group(0); // {fieldName}
             String fieldName = matcher.group(1);   // fieldName
 
-            Object fieldValue = getFieldValue(containingObject, fieldName);
+            Object fieldValue = getFieldValue(objectContainingMaskedField, fieldName);
             if (fieldValue != null) {
                 result = result.replace(placeholder, fieldValue.toString());
                 logger.debug(() -> "Replaced " + placeholder + " with " + fieldValue);
@@ -183,12 +183,12 @@ public class MaskMeFieldAccessUtil {
      * Convenience method that combines placeholder detection and replacement.
      *
      * @param value            the mask value that may contain placeholders
-     * @param containingObject the object to extract field values from
+     * @param objectContainingMaskedField the object to extract field values from
      * @return processed mask value with placeholders replaced, or original value if no placeholders
      */
-    public static String getMaskedValueFromAnotherFieldOrMaskedValue(String value, Object containingObject) {
+    public static String getMaskedValueFromAnotherFieldOrMaskedValue(String value, Object objectContainingMaskedField) {
         return MaskMeFieldAccessUtil.hasFieldPlaceholders(value) ?
-                MaskMeFieldAccessUtil.replaceFieldPlaceholders(value, containingObject) : value;
+                MaskMeFieldAccessUtil.replaceFieldPlaceholders(value, objectContainingMaskedField) : value;
     }
 
     /**

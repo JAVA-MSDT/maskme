@@ -91,7 +91,7 @@ public class RoleBasedMaskCondition implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         return !securityIdentity.hasRole(requiredRole);
     }
 }
@@ -115,7 +115,7 @@ public class ConfigBasedCondition implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         return maskingEnabled && environment.equals(targetEnvironment);
     }
 }
@@ -241,10 +241,10 @@ public class QuarkusEmailConverter implements MaskMeConverter {
     
     @Override
     public Object convert(String maskValue, Class<?> targetType, Object originalValue, 
-                         Object containingObject, String fieldName) {
+                         Object objectContainingMaskedField, String maskedFieldName) {
         
         String processedValue = MaskMeFieldAccessUtil
-            .getMaskedValueFromAnotherFieldOrMaskedValue(maskValue, containingObject);
+            .getMaskedValueFromAnotherFieldOrMaskedValue(maskValue, objectContainingMaskedField);
         
         if (fieldName.toLowerCase().contains("email")) {
             String customMask = config.customMasks().get("email");
@@ -384,7 +384,7 @@ public class SecurityAwareMaskCondition implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         if (securityIdentity.isAnonymous()) {
             return true; // Mask for anonymous users
         }

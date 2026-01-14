@@ -36,7 +36,7 @@ package com.javamsdt.maskme.api.condition;
  *     }
  *
  *     @Override
- *     public boolean shouldMask(Object fieldValue, Object containingObject) {
+ *     public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
  *         return !securityService.hasRole(requiredRole);
  *     }
  * }

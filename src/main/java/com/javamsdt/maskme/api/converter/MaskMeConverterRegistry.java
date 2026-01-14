@@ -274,12 +274,12 @@ public class MaskMeConverterRegistry {
      * @param maskValue        the string value to convert (can be null)
      * @param fieldType        the target type for conversion
      * @param originalValue    the original field value for context
-     * @param containingObject the object containing this field
+     * @param objectContainingMaskedField the object containing this field
      * @param fieldName        the name of the field being processed
      * @return converted value or appropriate default
      */
     public static Object convertToFieldType(String maskValue, Class<?> fieldType,
-                                            Object originalValue, Object containingObject,
+                                            Object originalValue, Object objectContainingMaskedField,
                                             String fieldName) {
 
         logger.debug("Converting " + fieldType.getSimpleName() + " field: " + fieldName);
@@ -288,7 +288,7 @@ public class MaskMeConverterRegistry {
             if (maskMeConverter.canConvert(fieldType)) {
                 logger.debug("Trying converter: " + maskMeConverter.getClass().getSimpleName());
                 Object result = maskMeConverter.convert(maskValue, fieldType, originalValue,
-                        containingObject, fieldName);
+                        objectContainingMaskedField, fieldName);
                 if (result != null || !shouldTryNextConverter(maskMeConverter)) {
                     logger.debug("Conversion successful with: " + maskMeConverter.getClass().getSimpleName());
                     return result;

@@ -40,11 +40,11 @@ class MaskMeFieldAccessUtilTest {
             // Given
             Pattern curlyPattern = Pattern.compile("\\{([^}]+)\\}");
             MaskMeFieldAccessUtil.setUserPattern(curlyPattern);
-            TestObject containingObject = new TestObject("John", "john@test.com", 25);
+            TestObject objectContainingMaskedField = new TestObject("John", "john@test.com", 25);
 
             // When
             boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("{name}@company.com");
-            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("{name}@company.com", containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("{name}@company.com", objectContainingMaskedField);
 
             // Then
             assertThat(hasPlaceholders).isTrue();
@@ -57,11 +57,11 @@ class MaskMeFieldAccessUtilTest {
             // Given
             Pattern parenthesesPattern = Pattern.compile("\\(([^)]+)\\)");
             MaskMeFieldAccessUtil.setUserPattern(parenthesesPattern);
-            TestObject containingObject = new TestObject("Jane", "jane@test.com", 30);
+            TestObject objectContainingMaskedField = new TestObject("Jane", "jane@test.com", 30);
 
             // When
             boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("User: (name), Age: (age)");
-            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("User: (name), Age: (age)", containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("User: (name), Age: (age)", objectContainingMaskedField);
 
             // Then
             assertThat(hasPlaceholders).isTrue();
@@ -74,11 +74,11 @@ class MaskMeFieldAccessUtilTest {
             // Given
             Pattern anglePattern = Pattern.compile("<([^>]+)>");
             MaskMeFieldAccessUtil.setUserPattern(anglePattern);
-            TestObject containingObject = new TestObject("Bob", "bob@test.com", 35);
+            TestObject objectContainingMaskedField = new TestObject("Bob", "bob@test.com", 35);
 
             // When
             boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("<name>@masked.com");
-            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("<name>@masked.com", containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("<name>@masked.com", objectContainingMaskedField);
 
             // Then
             assertThat(hasPlaceholders).isTrue();
@@ -91,11 +91,11 @@ class MaskMeFieldAccessUtilTest {
             // Given
             Pattern doubleSquarePattern = Pattern.compile("\\[\\[([^]]+)]]");
             MaskMeFieldAccessUtil.setUserPattern(doubleSquarePattern);
-            TestObject containingObject = new TestObject("Alice", "alice@test.com", 28);
+            TestObject objectContainingMaskedField = new TestObject("Alice", "alice@test.com", 28);
 
             // When
             boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("[[name]]-[[age]]");
-            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("[[name]]-[[age]]", containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("[[name]]-[[age]]", objectContainingMaskedField);
 
             // Then
             assertThat(hasPlaceholders).isTrue();
@@ -247,10 +247,10 @@ class MaskMeFieldAccessUtilTest {
         void shouldReplaceSinglePlaceholderWithFieldValue() {
             // Given
             String maskValue = "{name}@company.com";
-            TestObject containingObject = new TestObject("John", "john@test.com", 25);
+            TestObject objectContainingMaskedField = new TestObject("John", "john@test.com", 25);
 
             // When
-            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, objectContainingMaskedField);
 
             // Then
             assertThat(result).isEqualTo("John@company.com");
@@ -261,10 +261,10 @@ class MaskMeFieldAccessUtilTest {
         void shouldReplaceMultiplePlaceholdersWithFieldValues() {
             // Given
             String maskValue = "User: {name}, Email: {email}, Age: {age}";
-            TestObject containingObject = new TestObject("Jane", "jane@test.com", 30);
+            TestObject objectContainingMaskedField = new TestObject("Jane", "jane@test.com", 30);
 
             // When
-            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, objectContainingMaskedField);
 
             // Then
             assertThat(result).isEqualTo("User: Jane, Email: jane@test.com, Age: 30");
@@ -275,10 +275,10 @@ class MaskMeFieldAccessUtilTest {
         void shouldReplaceSamePlaceholderMultipleTimes() {
             // Given
             String maskValue = "{name} {name} {name}";
-            TestObject containingObject = new TestObject("Echo", "echo@test.com", 1);
+            TestObject objectContainingMaskedField = new TestObject("Echo", "echo@test.com", 1);
 
             // When
-            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, objectContainingMaskedField);
 
             // Then
             assertThat(result).isEqualTo("Echo Echo Echo");
@@ -289,10 +289,10 @@ class MaskMeFieldAccessUtilTest {
         void shouldReturnOriginalValueWhenNoPlaceholdersExist() {
             // Given
             String maskValue = "***";
-            TestObject containingObject = new TestObject("John", "john@test.com", 25);
+            TestObject objectContainingMaskedField = new TestObject("John", "john@test.com", 25);
 
             // When
-            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, objectContainingMaskedField);
 
             // Then
             assertThat(result).isEqualTo("***");
@@ -300,7 +300,7 @@ class MaskMeFieldAccessUtilTest {
 
         @Test
         @DisplayName("Should return original value when containing object is null")
-        void shouldReturnOriginalValueWhenContainingObjectIsNull() {
+        void shouldReturnOriginalValueWhenobjectContainingMaskedFieldIsNull() {
             // Given
             String maskValue = "{name}@company.com";
 
@@ -315,10 +315,10 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should return original value when mask value is null")
         void shouldReturnOriginalValueWhenMaskValueIsNull() {
             // Given
-            TestObject containingObject = new TestObject("John", "john@test.com", 25);
+            TestObject objectContainingMaskedField = new TestObject("John", "john@test.com", 25);
 
             // When
-            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(null, containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(null, objectContainingMaskedField);
 
             // Then
             assertThat(result).isNull();
@@ -329,10 +329,10 @@ class MaskMeFieldAccessUtilTest {
         void shouldLeavePlaceholderUnchangedWhenFieldNotFound() {
             // Given
             String maskValue = "{name} - {nonExistentField} - {email}";
-            TestObject containingObject = new TestObject("John", "john@test.com", 25);
+            TestObject objectContainingMaskedField = new TestObject("John", "john@test.com", 25);
 
             // When
-            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, containingObject);
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, objectContainingMaskedField);
 
             // Then
             assertThat(result).isEqualTo("John - {nonExistentField} - john@test.com");
@@ -347,12 +347,12 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should get field value from regular class")
         void shouldGetFieldValueFromRegularClass() {
             // Given
-            TestObject containingObject = new TestObject("John", "john@test.com", 25);
+            TestObject objectContainingMaskedField = new TestObject("John", "john@test.com", 25);
 
             // When
-            Object nameResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "name");
-            Object emailResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "email");
-            Object ageResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "age");
+            Object nameResult = MaskMeFieldAccessUtil.getFieldValue(objectContainingMaskedField, "name");
+            Object emailResult = MaskMeFieldAccessUtil.getFieldValue(objectContainingMaskedField, "email");
+            Object ageResult = MaskMeFieldAccessUtil.getFieldValue(objectContainingMaskedField, "age");
 
             // Then
             assertThat(nameResult).isEqualTo("John");
@@ -364,12 +364,12 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should get field value from record")
         void shouldGetFieldValueFromRecord() {
             // Given
-            TestRecord containingObject = new TestRecord("Jane", "jane@test.com", 30);
+            TestRecord objectContainingMaskedField = new TestRecord("Jane", "jane@test.com", 30);
 
             // When
-            Object nameResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "name");
-            Object emailResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "email");
-            Object ageResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "age");
+            Object nameResult = MaskMeFieldAccessUtil.getFieldValue(objectContainingMaskedField, "name");
+            Object emailResult = MaskMeFieldAccessUtil.getFieldValue(objectContainingMaskedField, "email");
+            Object ageResult = MaskMeFieldAccessUtil.getFieldValue(objectContainingMaskedField, "age");
 
             // Then
             assertThat(nameResult).isEqualTo("Jane");
@@ -381,16 +381,16 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should get complex field values")
         void shouldGetComplexFieldValues() {
             // Given
-            ComplexObject containingObject = new ComplexObject(
+            ComplexObject objectContainingMaskedField = new ComplexObject(
                     "Complex",
                     LocalDate.of(2023, 1, 1),
                     new BigDecimal("999.99")
             );
 
             // When
-            Object nameResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "name");
-            Object dateResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "birthDate");
-            Object amountResult = MaskMeFieldAccessUtil.getFieldValue(containingObject, "amount");
+            Object nameResult = MaskMeFieldAccessUtil.getFieldValue(objectContainingMaskedField, "name");
+            Object dateResult = MaskMeFieldAccessUtil.getFieldValue(objectContainingMaskedField, "birthDate");
+            Object amountResult = MaskMeFieldAccessUtil.getFieldValue(objectContainingMaskedField, "amount");
 
             // Then
             assertThat(nameResult).isEqualTo("Complex");
@@ -402,10 +402,10 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should return null when field not found")
         void shouldReturnNullWhenFieldNotFound() {
             // Given
-            TestObject containingObject = new TestObject("John", "john@test.com", 25);
+            TestObject objectContainingMaskedField = new TestObject("John", "john@test.com", 25);
 
             // When
-            Object result = MaskMeFieldAccessUtil.getFieldValue(containingObject, "nonExistentField");
+            Object result = MaskMeFieldAccessUtil.getFieldValue(objectContainingMaskedField, "nonExistentField");
 
             // Then
             assertThat(result).isNull();
@@ -413,7 +413,7 @@ class MaskMeFieldAccessUtilTest {
 
         @Test
         @DisplayName("Should return null when containing object is null")
-        void shouldReturnNullWhenContainingObjectIsNull() {
+        void shouldReturnNullWhenobjectContainingMaskedFieldIsNull() {
             // When
             Object result = MaskMeFieldAccessUtil.getFieldValue(null, "name");
 
@@ -425,10 +425,10 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should return null when field name is null")
         void shouldReturnNullWhenFieldNameIsNull() {
             // Given
-            TestObject containingObject = new TestObject("John", "john@test.com", 25);
+            TestObject objectContainingMaskedField = new TestObject("John", "john@test.com", 25);
 
             // When
-            Object result = MaskMeFieldAccessUtil.getFieldValue(containingObject, null);
+            Object result = MaskMeFieldAccessUtil.getFieldValue(objectContainingMaskedField, null);
 
             // Then
             assertThat(result).isNull();
@@ -480,11 +480,11 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should get masked value from another field or return masked value")
         void shouldGetMaskedValueFromAnotherFieldOrReturnMaskedValue() {
             // Given
-            TestObject containingObject = new TestObject("John", "john@test.com", 25);
+            TestObject objectContainingMaskedField = new TestObject("John", "john@test.com", 25);
 
             // When
-            String result1 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("{name}", containingObject);
-            String result2 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("***", containingObject);
+            String result1 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("{name}", objectContainingMaskedField);
+            String result2 = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue("***", objectContainingMaskedField);
 
             // Then
             assertThat(result1).isEqualTo("John");

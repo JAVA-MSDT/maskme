@@ -163,14 +163,14 @@ public @interface MaskMe {
 **Key Features**:
 - Supports fields, parameters, and record components
 - Runtime retention for reflection-based processing
-- Multiple condition support through array
+- Multiple condition support through an array
 - Default mask value fallback
 
 ### 2. `MaskMeCondition` Interface
 
 ```java
 public interface MaskMeCondition {
-    boolean shouldMask(Object fieldValue, Object containingObject);
+    boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField);
     
     default void setInput(Object input) {
         // Default implementation
@@ -214,7 +214,7 @@ public interface MaskMeCondition {
 **Benefits**:
 - Reduces boilerplate code
 - Prevents memory leaks through automatic cleanup
-- Provides cleaner API for common use cases
+- Provides a cleaner API for common use cases
 
 ## 🔄 Type Conversion System
 
@@ -242,7 +242,7 @@ The library uses a modular converter system with the following hierarchy:
 ### Built-in Converters
 
 #### 1. PrimitiveConverter
-- **Handles**: String, Character, Boolean, primitives and wrappers
+- **Handles**: String, Character, Boolean, primitives, and wrappers
 - **Priority**: 0
 - **Special Features**: Handles null values and primitive type conversion
 
@@ -349,7 +349,7 @@ public class MaskMeConditionFactory {
 
 ### Field Discovery Process
 
-1. **Class Analysis**: Determine if object is a Record or regular class
+1. **Class Analysis**: Determine if an object is a Record or regular class
 2. **Field Extraction**: 
    - Records: Use record components
    - Classes: Use declared fields
@@ -400,7 +400,7 @@ The library supports dynamic field referencing using configurable patterns:
 1. **Pattern Matching**: Find all field references in mask value
 2. **Field Lookup**: Resolve field names to actual values
 3. **Value Substitution**: Replace references with actual field values
-4. **Type Conversion**: Convert final string to target field type
+4. **Type Conversion**: Convert the final string to a target field type
 
 ## 🧵 Thread Safety Architecture
 
@@ -422,7 +422,7 @@ private static final ThreadLocal<Map<Class<? extends MaskMeCondition>, Object>>
 
 #### Automatic Cleanup (MaskMeInitializer)
 - ThreadLocal cleanup in finally blocks
-- No manual intervention required
+- No manual intervention is required
 - Exception-safe cleanup
 
 #### Manual Cleanup (MaskMeProcessor)
@@ -457,7 +457,7 @@ private static final ThreadLocal<Map<Class<? extends MaskMeCondition>, Object>>
 1. **Implement Converter Interface**
 2. **Set Appropriate Priority** (> 0 to override defaults)
 3. **Register in Appropriate Scope**
-4. **Handle Field Context** (fieldName, originalValue, containingObject)
+4. **Handle Field Context** (fieldName, originalValue, objectContainingMaskedField)
 
 ### Custom Condition Development
 

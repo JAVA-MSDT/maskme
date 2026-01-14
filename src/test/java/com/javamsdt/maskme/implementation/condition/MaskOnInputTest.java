@@ -156,7 +156,7 @@ class MaskOnInputTest {
 
         @Test
         @DisplayName("Should ignore field value and containing object parameters")
-        void shouldIgnoreFieldValueAndContainingObjectParameters() {
+        void shouldIgnoreFieldValueAndobjectContainingMaskedFieldParameters() {
             // Given
             condition.setInput(EXPECTED_INPUT);
 

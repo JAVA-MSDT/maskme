@@ -22,11 +22,11 @@ public interface MaskMeCondition {
     
     /**
      * Determines if field should be masked
-     * @param fieldValue Current field value
-     * @param containingObject Object containing this field
+     * @param maskedFieldValue Current field value
+     * @param objectContainingMaskedField Object containing this field
      * @return true if field should be masked
      */
-    boolean shouldMask(Object fieldValue, Object containingObject);
+    boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField);
 }
 ```
 
@@ -36,7 +36,7 @@ public interface MaskMeCondition {
 ```java
 public class AlwaysMaskMeCondition implements MaskMeCondition {
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         return true; // Always mask
     }
 }
@@ -55,7 +55,7 @@ public class MaskMeOnInput implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         return input != null && input.equalsIgnoreCase("maskMe");
     }
 }
@@ -77,7 +77,7 @@ public class EnvironmentBasedCondition implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         return "production".equalsIgnoreCase(environment);
     }
 }
@@ -108,7 +108,7 @@ public class RoleBasedCondition implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         // Get current user role from security context
         String currentUserRole = getCurrentUserRole();
         return !requiredRole.equals(currentUserRole);
@@ -139,11 +139,11 @@ public class ValueBasedCondition implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         if (fieldValue instanceof Number && thresholdValue instanceof Number) {
-            double fieldVal = ((Number) fieldValue).doubleValue();
+            double maskedFieldVal = ((Number) fieldValue).doubleValue();
             double threshold = ((Number) thresholdValue).doubleValue();
-            return fieldVal > threshold;
+            return maskedFieldVal > threshold;
         }
         return false;
     }
@@ -180,7 +180,7 @@ public class TimeBasedCondition implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         LocalTime now = LocalTime.now();
         return now.isAfter(startTime) && now.isBefore(endTime);
     }
@@ -216,24 +216,24 @@ public class BusinessRuleCondition implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         return switch (ruleType) {
-            case "GDPR_COMPLIANCE" -> isGdprApplicable(containingObject);
+            case "GDPR_COMPLIANCE" -> isGdprApplicable(objectContainingMaskedField);
             case "AUDIT_MODE" -> configService.isAuditModeEnabled();
-            case "USER_CONSENT" -> !hasUserConsent(containingObject);
+            case "USER_CONSENT" -> !hasUserConsent(objectContainingMaskedField);
             default -> false;
         };
     }
     
-    private boolean isGdprApplicable(Object containingObject) {
-        if (containingObject instanceof UserDto user) {
+    private boolean isGdprApplicable(Object objectContainingMaskedField) {
+        if (objectContainingMaskedField instanceof UserDto user) {
             return userService.isEuResident(user.getId());
         }
         return false;
     }
     
-    private boolean hasUserConsent(Object containingObject) {
-        if (containingObject instanceof UserDto user) {
+    private boolean hasUserConsent(Object objectContainingMaskedField) {
+        if (objectContainingMaskedField instanceof UserDto user) {
             return userService.hasDataProcessingConsent(user.getId());
         }
         return false;
@@ -384,7 +384,7 @@ public record UserDto(
 // ✅ Good - Clear, focused responsibility
 public class AdminOnlyCondition implements MaskMeCondition {
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         return !isCurrentUserAdmin();
     }
 }
@@ -392,7 +392,7 @@ public class AdminOnlyCondition implements MaskMeCondition {
 // ❌ Avoid - Multiple responsibilities
 public class ComplexCondition implements MaskMeCondition {
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         return !isCurrentUserAdmin() && 
                isProductionEnvironment() && 
                isBusinessHours() && 
@@ -416,7 +416,7 @@ public class SafeCondition implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         return requiredValue != null && requiredValue.equals("mask");
     }
 }
@@ -436,7 +436,7 @@ public class SpringManagedCondition implements MaskMeCondition {
     private boolean maskingEnabled;
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         return maskingEnabled && !securityService.hasAdminRole();
     }
 }
@@ -462,7 +462,7 @@ public class OptimizedCondition implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         // Fast comparison in shouldMask
         return !ADMIN_ROLE.equals(userRole);
     }

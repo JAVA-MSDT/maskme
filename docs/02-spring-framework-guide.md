@@ -98,7 +98,7 @@ public class RoleBasedMaskCondition implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         String currentUserRole = securityService.getCurrentUserRole();
         return !requiredRole.equals(currentUserRole);
     }
@@ -123,7 +123,7 @@ public class EnvironmentBasedCondition implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         if (!maskingEnabled) return false;
         
         String[] activeProfiles = environment.getActiveProfiles();
@@ -199,10 +199,10 @@ public class SpringEmailConverter implements MaskMeConverter {
     
     @Override
     public Object convert(String maskValue, Class<?> targetType, Object originalValue, 
-                         Object containingObject, String fieldName) {
+                         Object objectContainingMaskedField, String maskedFieldName) {
         
         String processedValue = MaskMeFieldAccessUtil
-            .getMaskedValueFromAnotherFieldOrMaskedValue(maskValue, containingObject);
+            .getMaskedValueFromAnotherFieldOrMaskedValue(maskValue, objectContainingMaskedField);
         
         if (fieldName.toLowerCase().contains("email")) {
             return maskingProperties.getEmailMaskPattern().replace("{value}", processedValue);
@@ -330,7 +330,7 @@ public class CustomPatternConverter implements MaskMeConverter {
     
     @Override
     public Object convert(String maskValue, Class<?> targetType, Object originalValue,
-                         Object containingObject, String fieldName) {
+                         Object objectContainingMaskedField, String maskedFieldName) {
         return pattern.replace("{original}", String.valueOf(originalValue));
     }
 }
@@ -355,7 +355,7 @@ public class SecurityAwareMaskCondition implements MaskMeCondition {
     }
     
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         
         if (auth == null || !auth.isAuthenticated()) {
