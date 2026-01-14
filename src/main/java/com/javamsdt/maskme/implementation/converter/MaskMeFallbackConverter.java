@@ -44,23 +44,23 @@ public class MaskMeFallbackConverter implements MaskMeConverter {
     }
 
     @Override
-    public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
-        logger.debug(() -> "Fallback conversion for: " + targetType.getSimpleName());
+    public Object convert(String maskingValue, Class<?> targetFieldType, Object originalFieldValue, Object objectContainingMaskedField, String maskedFieldName) {
+        logger.debug(() -> "Fallback conversion for: " + targetFieldType.getSimpleName());
 
         // Try string constructor
         try {
-            Object result = targetType.getConstructor(String.class).newInstance(value);
-            logger.debug(() -> "String constructor succeeded for: " + targetType.getSimpleName());
+            Object result = targetFieldType.getConstructor(String.class).newInstance(maskingValue);
+            logger.debug(() -> "String constructor succeeded for: " + targetFieldType.getSimpleName());
             return result;
         } catch (Exception e) {
-            logger.debug(() -> "String constructor failed for " + targetType.getSimpleName() + ": " + e.getMessage());
+            logger.debug(() -> "String constructor failed for " + targetFieldType.getSimpleName() + ": " + e.getMessage());
             // Try default constructor with setValue method
             try {
-                Object result = getInstanceFromDefaultConstructor(value, targetType);
-                logger.debug(() -> "Default constructor succeeded for: " + targetType.getSimpleName());
+                Object result = getInstanceFromDefaultConstructor(maskingValue, targetFieldType);
+                logger.debug(() -> "Default constructor succeeded for: " + targetFieldType.getSimpleName());
                 return result;
             } catch (Exception ex) {
-                logger.warn(() -> "All fallback methods failed for: " + targetType.getSimpleName());
+                logger.warn(() -> "All fallback methods failed for: " + targetFieldType.getSimpleName());
                 return null;
             }
         }

@@ -92,22 +92,22 @@ public class MaskMeNumberConverter implements MaskMeConverter {
      * - Null or empty strings are handled gracefully
      * - Unsupported types return null
      *
-     * @param value            the string mask value to convert to a numeric type
-     * @param targetType       the target numeric type for conversion
-     * @param originalValue    the original field value (unused in this converter)
-     * @param containingObject the object containing the field for placeholder resolution
-     * @param fieldName        the name of the field being processed (unused in this converter)
+     * @param maskingValue            the string mask value to convert to a numeric type
+     * @param targetFieldType       the target numeric type for conversion
+     * @param originalFieldValue    the original field value (unused in this converter)
+     * @param objectContainingMaskedField the object containing the field for placeholder resolution
+     * @param maskedFieldName        the name of the field being processed (unused in this converter)
      * @return converted numeric value, zero for parsing errors, or null for unsupported types
      */
     @Override
-    public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
+    public Object convert(String maskingValue, Class<?> targetFieldType, Object originalFieldValue, Object objectContainingMaskedField, String maskedFieldName) {
 
-        value = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
-        String finalValue = value;
-        logger.debug(() -> "Converting number type: " + targetType.getSimpleName() + " with value: " + finalValue);
+        maskingValue = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(maskingValue, objectContainingMaskedField);
+        String finalValue = maskingValue;
+        logger.debug(() -> "Converting number type: " + targetFieldType.getSimpleName() + " with value: " + finalValue);
 
         try {
-            return switch (targetType.getName()) {
+            return switch (targetFieldType.getName()) {
                 case "java.lang.Byte", "byte" -> handleByte(finalValue);
                 case "java.lang.Short", "short" -> handleShort(finalValue);
                 case "java.lang.Integer", "int" -> handleInteger(finalValue);
@@ -117,12 +117,12 @@ public class MaskMeNumberConverter implements MaskMeConverter {
                 case "java.math.BigInteger" -> handleBigInteger(finalValue);
                 case "java.math.BigDecimal" -> handleBigDecimal(finalValue);
                 default -> {
-                    logger.warn(() -> "Unsupported number type: " + targetType.getSimpleName());
+                    logger.warn(() -> "Unsupported number type: " + targetFieldType.getSimpleName());
                     yield null;
                 }
             };
         } catch (Exception e) {
-            logger.error(() -> "Number conversion failed for " + targetType.getSimpleName() + ": " + e.getMessage());
+            logger.error(() -> "Number conversion failed for " + targetFieldType.getSimpleName() + ": " + e.getMessage());
             return null;
         }
     }

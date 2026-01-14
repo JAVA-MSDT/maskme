@@ -59,12 +59,12 @@ public class MaskMeOnInput implements MaskMeCondition {
      * - Returns false if either value is null or they don't match
      * - Ignores fieldValue and containingObject parameters
      *
-     * @param fieldValue       the current value of the field being evaluated (ignored)
-     * @param containingObject the object that contains this field (ignored)
+     * @param maskedFieldValue       the current value of the field being evaluated (ignored)
+     * @param objectContainingMaskedField the object that contains this field (ignored)
      * @return true if input matches expectedInput (case-insensitive), false otherwise
      */
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         boolean result = input != null && input.equalsIgnoreCase(EXPECTED_INPUT);
         logger.debug(() -> "evaluation: input='" + input + "', result=" + result);
         logger.debug("evaluation: input='" + input + "', result=" + result);

@@ -240,7 +240,7 @@ class MaskMeConditionFactoryTest {
         }
 
         @Override
-        public boolean shouldMask(Object fieldValue, Object containingObject) {
+        public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
             return false;
         }
     }

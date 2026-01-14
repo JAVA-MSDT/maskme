@@ -757,7 +757,7 @@ class MaskMeMaskMeConverterRegistryTest {
         }
 
         @Override
-        public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
+        public Object convert(String maskingValue, Class<?> targetFieldType, Object originalFieldValue, Object objectContainingMaskedField, String maskedFieldName) {
             return result;
         }
     }

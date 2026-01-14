@@ -76,29 +76,29 @@ public class MaskMeDateTimeConverter implements MaskMeConverter {
     }
 
     @Override
-    public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
+    public Object convert(String maskingValue, Class<?> targetFieldType, Object originalFieldValue, Object objectContainingMaskedField, String maskedFieldName) {
 
-        value = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
+        maskingValue = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(maskingValue, objectContainingMaskedField);
 
         try {
-            return switch (targetType.getName()) {
-                case "java.time.LocalDate" -> handleLocalDate(value);
-                case "java.time.LocalDateTime" -> handleLocalDateTime(value);
-                case "java.time.LocalTime" -> handleLocalTime(value);
-                case "java.time.Instant" -> handleInstant(value);
-                case "java.time.ZonedDateTime" -> handleZonedDateTime(value);
-                case "java.time.OffsetDateTime" -> handleOffsetDateTime(value);
-                case "java.time.Year" -> handleYear(value);
-                case "java.time.YearMonth" -> handleYearMonth(value);
-                case "java.time.MonthDay" -> handleMonthDay(value);
-                case "java.util.Date" -> handleUtilDate(value);
-                case "java.sql.Date" -> handleSqlDate(value);
-                case "java.sql.Timestamp" -> handleSqlTimestamp(value);
-                case "java.sql.Time" -> handleSqlTime(value);
+            return switch (targetFieldType.getName()) {
+                case "java.time.LocalDate" -> handleLocalDate(maskingValue);
+                case "java.time.LocalDateTime" -> handleLocalDateTime(maskingValue);
+                case "java.time.LocalTime" -> handleLocalTime(maskingValue);
+                case "java.time.Instant" -> handleInstant(maskingValue);
+                case "java.time.ZonedDateTime" -> handleZonedDateTime(maskingValue);
+                case "java.time.OffsetDateTime" -> handleOffsetDateTime(maskingValue);
+                case "java.time.Year" -> handleYear(maskingValue);
+                case "java.time.YearMonth" -> handleYearMonth(maskingValue);
+                case "java.time.MonthDay" -> handleMonthDay(maskingValue);
+                case "java.util.Date" -> handleUtilDate(maskingValue);
+                case "java.sql.Date" -> handleSqlDate(maskingValue);
+                case "java.sql.Timestamp" -> handleSqlTimestamp(maskingValue);
+                case "java.sql.Time" -> handleSqlTime(maskingValue);
                 default -> null;
             };
         } catch (Exception e) {
-            String finalValue = value;
+            String finalValue = maskingValue;
             logger.debug(() -> "Date/time conversion failed for '" + finalValue + "': " + e.getMessage());
             return null;
         }

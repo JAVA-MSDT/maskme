@@ -39,23 +39,23 @@ public interface MaskMeConverter {
     boolean canConvert(Class<?> type);
 
     /**
-     * Converts string maskme value to the target type with full context.
+     * Converts string maskme maskingValue to the target type with full context.
      * Implementations should handle type-specific conversion logic,
-     * placeholder replacement, and original value manipulation.
+     * placeholder replacement, and original maskingValue manipulation.
      *
      * <p>Context usage examples:
-     * - fieldName="email" for email-specific domain replacement
-     * - originalValue for blank maskme manipulation
-     * - containingObject for field placeholder resolution
+     * - maskedFieldName="email" for email-specific domain replacement
+     * - originalFieldValue for blank maskme manipulation
+     * - objectContainingMaskedField for field placeholder resolution
      *
-     * @param value            the string MaskMe value to convert
-     * @param targetType       the target field type
-     * @param originalValue    the original field value for context
-     * @param containingObject the object containing this field
-     * @param fieldName        the name of the field being processed
-     * @return converted value or null if conversion not possible
+     * @param maskingValue            the string MaskMe maskingValue to convert
+     * @param targetFieldType       the target field type
+     * @param originalFieldValue    the original field maskingValue for context
+     * @param objectContainingMaskedField the object containing this field
+     * @param maskedFieldName        the name of the field being processed
+     * @return converted maskingValue or null if conversion not possible
      */
-    Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName);
+    Object convert(String maskingValue, Class<?> targetFieldType, Object originalFieldValue, Object objectContainingMaskedField, String maskedFieldName);
 
     /**
      * Gets the priority of this converter (higher = earlier in a chain).

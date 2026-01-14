@@ -78,32 +78,32 @@ public class MaskMeStringConverter implements MaskMeConverter {
      * - "User: {name}" with name="Jane" becomes "User: Jane"
      * - "***" remains "***" (no placeholders)
      *
-     * @param value            the string mask value to process
-     * @param targetType       the target field type (must be String. Class)
-     * @param originalValue    the original field value (unused in this converter)
-     * @param containingObject the object containing the field for placeholder resolution
-     * @param fieldName        the name of the field being processed (unused in this converter)
+     * @param maskingValue            the string mask value to process
+     * @param targetFieldType       the target field type (must be String. Class)
+     * @param originalFieldValue    the original field value (unused in this converter)
+     * @param objectContainingMaskedField the object containing the field for placeholder resolution
+     * @param maskedFieldName        the name of the field being processed (unused in this converter)
      * @return processed string value, default mask for blank values, or null for non-String types
      */
     @Override
-    public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
+    public Object convert(String maskingValue, Class<?> targetFieldType, Object originalFieldValue, Object objectContainingMaskedField, String maskedFieldName) {
 
-        if (value == null) {
+        if (maskingValue == null) {
             logger.debug("Null string value, using default mask");
-            return targetType == String.class ? MaskMe.DEFAULT_MASK_VALUE : null;
+            return targetFieldType == String.class ? MaskMe.DEFAULT_MASK_VALUE : null;
         }
 
-        String finalValue = value;
+        String finalValue = maskingValue;
         logger.debug(() -> "Converting string value: " + finalValue);
-        value = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
+        maskingValue = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(maskingValue, objectContainingMaskedField);
 
-        if (targetType == String.class) {
-            String result = value.isBlank() ? MaskMe.DEFAULT_MASK_VALUE : value;
+        if (targetFieldType == String.class) {
+            String result = maskingValue.isBlank() ? MaskMe.DEFAULT_MASK_VALUE : maskingValue;
             logger.debug(() -> "String conversion result: " + result);
             return result;
         }
 
-        logger.warn(() -> "Non-string target type: " + targetType.getSimpleName());
+        logger.warn(() -> "Non-string target type: " + targetFieldType.getSimpleName());
         return null;
     }
 

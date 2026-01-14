@@ -49,12 +49,12 @@ public class AlwaysMaskMeCondition implements MaskMeCondition {
      * AlwaysMaskMeCondition will be masked in all scenarios, providing
      * consistent security behavior regardless of runtime conditions.
      *
-     * @param fieldValue       the current value of the field being evaluated (ignored)
-     * @param containingObject the object that contains this field (ignored)
+     * @param maskedFieldValue       the current value of the field being evaluated (ignored)
+     * @param objectContainingMaskedField the object that contains this field (ignored)
      * @return always true to indicate masking should occur
      */
     @Override
-    public boolean shouldMask(Object fieldValue, Object containingObject) {
+    public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         logger.debug("AlwaysMaskMeCondition: returning true");
         return true;
     }

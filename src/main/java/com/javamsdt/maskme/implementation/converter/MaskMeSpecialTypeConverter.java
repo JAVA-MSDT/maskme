@@ -54,28 +54,28 @@ public class MaskMeSpecialTypeConverter implements MaskMeConverter {
     }
 
     @Override
-    public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
+    public Object convert(String maskingValue, Class<?> targetFieldType, Object originalFieldValue, Object objectContainingMaskedField, String maskedFieldName) {
 
-        value = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, containingObject);
-        String finalValue = value;
-        logger.debug(() -> "Converting special type: " + targetType.getSimpleName() + " with value: " + finalValue);
+        maskingValue = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(maskingValue, objectContainingMaskedField);
+        String finalValue = maskingValue;
+        logger.debug(() -> "Converting special type: " + targetFieldType.getSimpleName() + " with value: " + finalValue);
 
         try {
-            if (targetType.isEnum()) {
-                return convertEnum(finalValue, targetType);
+            if (targetFieldType.isEnum()) {
+                return convertEnum(finalValue, targetFieldType);
             }
 
-            return switch (targetType.getName()) {
+            return switch (targetFieldType.getName()) {
                 case "java.util.UUID" -> handleUuid(finalValue);
                 case "java.io.File" -> handleFile(finalValue);
                 case "java.nio.file.Path" -> handlePath(finalValue);
                 default -> {
-                    logger.warn(() -> "Unsupported special type: " + targetType.getSimpleName());
+                    logger.warn(() -> "Unsupported special type: " + targetFieldType.getSimpleName());
                     yield null;
                 }
             };
         } catch (Exception e) {
-            logger.error(() -> "Special type conversion failed for " + targetType.getSimpleName() + ": " + e.getMessage());
+            logger.error(() -> "Special type conversion failed for " + targetFieldType.getSimpleName() + ": " + e.getMessage());
             return null;
         }
     }

@@ -43,24 +43,24 @@ public class MaskMePrimitiveConverter implements MaskMeConverter {
     }
 
     @Override
-    public Object convert(String value, Class<?> targetType, Object originalValue, Object containingObject, String fieldName) {
-        logger.debug(() -> "Converting primitive type: " + targetType.getSimpleName());
+    public Object convert(String maskingValue, Class<?> targetFieldType, Object originalFieldValue, Object objectContainingMaskedField, String maskedFieldName) {
+        logger.debug(() -> "Converting primitive type: " + targetFieldType.getSimpleName());
 
         // Handle context placeholders first
-        String processedValue = MaskMeFieldAccessUtil.hasFieldPlaceholders(value) ?
-                MaskMeFieldAccessUtil.replaceFieldPlaceholders(value, containingObject) : value;
+        String processedValue = MaskMeFieldAccessUtil.hasFieldPlaceholders(maskingValue) ?
+                MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskingValue, objectContainingMaskedField) : maskingValue;
 
         try {
-            return switch (targetType.getName()) {
+            return switch (targetFieldType.getName()) {
                 case "java.lang.Character", "char" -> handleCharacterConversion(processedValue);
-                case "java.lang.Boolean", "boolean" -> handleBooleanConversion(processedValue, targetType);
+                case "java.lang.Boolean", "boolean" -> handleBooleanConversion(processedValue, targetFieldType);
                 default -> {
-                    logger.warn(() -> "Unsupported primitive type: " + targetType.getSimpleName());
+                    logger.warn(() -> "Unsupported primitive type: " + targetFieldType.getSimpleName());
                     yield null;
                 }
             };
         } catch (Exception e) {
-            logger.error(() -> "Primitive conversion failed for " + targetType.getSimpleName() + ": " + e.getMessage());
+            logger.error(() -> "Primitive conversion failed for " + targetFieldType.getSimpleName() + ": " + e.getMessage());
             return null;
         }
     }
