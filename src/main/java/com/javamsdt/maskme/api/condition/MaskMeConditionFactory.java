@@ -97,7 +97,7 @@ public class MaskMeConditionFactory {
     }
 
     /**
-     * Creates condition instance using reflection as fallback mechanism.
+     * Creates a condition instance using reflection as a fallback mechanism.
      * Used when no framework provider is available or framework provider fails.
      *
      * @param <T>            the specific MaskMeCondition type

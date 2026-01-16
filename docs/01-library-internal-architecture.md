@@ -4,7 +4,8 @@
 
 ## 📋 Overview
 
-This document provides detailed information about the internal architecture and components of the MaskMe library. This is intended for developers who want to understand how the library works internally, contribute to the project, or extend its functionality.
+- This document provides detailed information about the internal architecture and components of the MaskMe library.
+- This is intended for developers who want to understand how the library works internally, provide suggestions, enhancements, or extend its functionality.
 
 ## 🏛️ Project Architecture Diagram
 
@@ -161,10 +162,10 @@ public @interface MaskMe {
 **Purpose**: Marks fields for masking with specified conditions and mask values.
 
 **Key Features**:
-- Supports fields, parameters, and record components
-- Runtime retention for reflection-based processing
-- Multiple condition support through an array
-- Default mask value fallback
+- Supports fields and record components.
+- Runtime retention for reflection-based processing.
+- Multiple condition support through an array.
+- Default mask value fallback.
 
 ### 2. `MaskMeCondition` Interface
 
@@ -181,40 +182,40 @@ public interface MaskMeCondition {
 **Purpose**: Defines the contract for masking conditions.
 
 **Key Features**:
-- `shouldMask()`: Core logic to determine if masking should occur
-- `setInput()`: Optional method to receive runtime input
-- Access to both field value and containing object for context-aware decisions
+- `shouldMask()`: Core logic to determine if masking should occur.
+- `setInput()`: Optional method to receive runtime input.
+- Access to both field value and containing object for context-aware decisions.
 
 ### 3. `MaskMeProcessor` Class
 
 **Purpose**: The main processing engine that handles masking logic.
 
 **Key Responsibilities**:
-- Reflection-based field discovery
-- Condition evaluation
-- Type conversion coordination
-- ThreadLocal management for condition inputs
-- Nested object processing
+- Reflection-based field discovery.
+- Condition evaluation.
+- Type conversion coordination.
+- ThreadLocal management for condition inputs.
+- Nested object processing.
 
 **Key Methods**:
-- `process(T object)`: Main entry point for masking
-- `setConditionInput(Class<? extends MaskMeCondition> conditionClass, Object input)`: Set condition inputs
-- `clearInputs()`: Clean up ThreadLocal storage
+- `process(T object)`: Main entry point for masking.
+- `setConditionInput(Class<? extends MaskMeCondition> conditionClass, Object input)`: Set condition inputs.
+- `clearInputs()`: Clean up ThreadLocal storage.
 
 ### 4. `MaskMeInitializer` Class
 
 **Purpose**: Simplified facade for common masking operations.
 
 **Key Features**:
-- Static utility methods
-- Automatic ThreadLocal cleanup
-- Varargs support for condition-input pairs
-- Thread-safe operation
+- Static utility methods.
+- Automatic ThreadLocal cleanup.
+- Varargs support for condition-input pairs.
+- Thread-safe operation.
 
 **Benefits**:
-- Reduces boilerplate code
-- Prevents memory leaks through automatic cleanup
-- Provides a cleaner API for common use cases
+- Reduces boilerplate code.
+- Prevents memory leaks through automatic cleanup.
+- Provides a cleaner API for common use cases.
 
 ## 🔄 Type Conversion System
 
@@ -236,13 +237,14 @@ The library uses a modular converter system with the following hierarchy:
 │    • DateTimeConverter                      │
 │    • SpecialTypeConverter                   │
 │    • FallbackConverter                      │
+│    • StringConverter                        │
 └─────────────────────────────────────────────┘
 ```
 
 ### Built-in Converters
 
 #### 1. PrimitiveConverter
-- **Handles**: String, Character, Boolean, primitives, and wrappers
+- **Handles**: Character, Boolean, primitives, and wrappers
 - **Priority**: 0
 - **Special Features**: Handles null values and primitive type conversion
 
@@ -275,6 +277,11 @@ The library uses a modular converter system with the following hierarchy:
 - **Priority**: 0
 - **Behavior**: Returns null for unknown types, allowing graceful degradation
 
+#### 6. StringConverter
+- **Handles**: String types
+- **Priority**: 0
+- **Behavior**: Returns null if there is nothing to handle, allowing graceful degradation
+
 ### Converter Registry System
 
 #### Scope Hierarchy
@@ -302,10 +309,10 @@ The library uses a modular converter system with the following hierarchy:
 
 #### Registry Management
 
-- **Global Registry**: Application-wide converters
-- **Thread-Local Registry**: Thread-specific converters
-- **Request-Scoped Registry**: HTTP request-specific converters
-- **Automatic Cleanup**: Prevents memory leaks through proper scope management
+- **Global Registry**: Application-wide converters.
+- **Thread-Local Registry**: Thread-specific converters.
+- **Request-Scoped Registry**: HTTP request-specific converters.
+- **Automatic Cleanup**: Prevents memory leaks through proper scope management.
 
 ## 🏗️ Framework Integration Architecture
 
@@ -320,15 +327,15 @@ public interface MaskMeFrameworkProvider {
 **Purpose**: Abstracts framework-specific bean resolution.
 
 **Implementation Examples**:
-- Spring: Uses ApplicationContext.getBean()
-- CDI: Uses BeanManager
-- Custom: Manual instance creation
+- Spring: Uses ApplicationContext.getBean().
+- CDI: Uses BeanManager.
+- Custom: Manual instance creation.
 
 ### Condition Factory
 
 ```java
 public class MaskMeConditionFactory {
-    private static MaskMeFrameworkProvider frameworkProvider;
+  private static volatile MaskMeFrameworkProvider maskMeFrameworkProvider = null;
     
     public static void setFrameworkProvider(MaskMeFrameworkProvider provider) {
         frameworkProvider = provider;
@@ -341,20 +348,20 @@ public class MaskMeConditionFactory {
 ```
 
 **Key Features**:
-- Framework-agnostic condition instantiation
-- Dependency injection support
-- Fallback to reflection-based creation
+- Framework-agnostic condition instantiation.
+- Dependency injection support.
+- Fallback to reflection-based creation.
 
 ## 🔍 Field Processing Architecture
 
 ### Field Discovery Process
 
-1. **Class Analysis**: Determine if an object is a Record or regular class
+1. **Class Analysis**: Determine if an object is a Record or regular class.
 2. **Field Extraction**: 
-   - Records: Use record components
-   - Classes: Use declared fields
-3. **Annotation Scanning**: Find fields with @MaskMe annotation
-4. **Nested Object Detection**: Identify fields that need recursive processing
+   - Records: Use record components.
+   - Classes: Use declared fields.
+3. **Annotation Scanning**: Find fields with @MaskMe annotation.
+4. **Nested Object Detection**: Identify fields that need recursive processing.
 
 ### Masking Pipeline
 
@@ -382,25 +389,25 @@ Nested Object Processing
 Output Masked Object
 ```
 
-### Field Reference Resolution
+### [Field Reference Resolution](04-custom-conditions-and-field-patterns.md)
 
 The library supports dynamic field referencing using configurable patterns:
 
 #### Default Pattern: `{fieldName}`
 - Regex: `\\{([^}]+)\\}`
-- Captures field names within curly braces
-- Example: `"{name}@masked.com"` → `"john@masked.com"`
+- Captures field names within curly braces.
+- Example: `"{name}@masked.com"` → `"Ahmed@masked.com"`
 
 #### Custom Pattern Support
 - Configurable through `MaskMeFieldAccessUtil.setUserPattern()`
 - Supports various bracket types: `{}`, `[]`, `()`, `<>`, `[[]]`
-- Pattern validation ensures single capturing group
+- Pattern validation ensures single capturing group.
 
 #### Resolution Process
-1. **Pattern Matching**: Find all field references in mask value
-2. **Field Lookup**: Resolve field names to actual values
-3. **Value Substitution**: Replace references with actual field values
-4. **Type Conversion**: Convert the final string to a target field type
+1. **Pattern Matching**: Find all field references in mask value.
+2. **Field Lookup**: Resolve field names to actual values.
+3. **Value Substitution**: Replace references with actual field values.
+4. **Type Conversion**: Convert the final string to a target field type.
 
 ## 🧵 Thread Safety Architecture
 
@@ -414,52 +421,52 @@ private static final ThreadLocal<Map<Class<? extends MaskMeCondition>, Object>>
 ```
 
 **Benefits**:
-- Thread isolation prevents cross-request contamination
-- No synchronization overhead
-- Automatic cleanup prevents memory leaks
+- Thread isolation prevents cross-request contamination.
+- No synchronization overhead.
+- Automatic cleanup prevents memory leaks.
 
 ### Memory Management
 
 #### Automatic Cleanup (MaskMeInitializer)
-- ThreadLocal cleanup in finally blocks
-- No manual intervention is required
-- Exception-safe cleanup
+- ThreadLocal cleanup in finally blocks.
+- No manual intervention is required.
+- Exception-safe cleanup.
 
 #### Manual Cleanup (MaskMeProcessor)
-- Explicit `clearInputs()` call required
-- Developer responsibility
-- More control over cleanup timing
+- Explicit `clearInputs()` call required.
+- Developer responsibility.
+- More control over cleanup timing.
 
 ## 🔧 Reflection Architecture
 
 ### Object Creation Strategy
 
 #### Records
-- Use canonical constructor
-- Parameter order matching
-- Immutable object creation
+- Use canonical constructor.
+- Parameter order matching.
+- Immutable object creation.
 
 #### Regular Classes
-- Default constructor instantiation
-- Field-by-field assignment
-- Setter method utilization when available
+- Default constructor instantiation.
+- Field-by-field assignment.
+- Setter method utilization when available.
 
 ### Performance Considerations
 
-- **No Caching**: Avoids memory leaks but may impact performance
-- **Reflection Overhead**: Minimal due to modern JVM optimizations
-- **Object Creation**: New instances prevent original object modification
+- **No Caching**: Avoids memory leaks but may impact performance.
+- **Reflection Overhead**: Minimal due to modern JVM optimizations.
+- **Object Creation**: New instances prevent original object modification.
 
 ## 🎯 Extension Points
 
-### Custom Converter Development
+### [Custom Converter Development](05-converter.md)
 
 1. **Implement Converter Interface**
 2. **Set Appropriate Priority** (> 0 to override defaults)
 3. **Register in Appropriate Scope**
 4. **Handle Field Context** (fieldName, originalValue, objectContainingMaskedField)
 
-### Custom Condition Development
+### [Custom Condition Development](04-custom-conditions-and-field-patterns.md)
 
 1. **Implement MaskMeCondition Interface**
 2. **Handle Input Processing** via `setInput()`
@@ -471,25 +478,25 @@ private static final ThreadLocal<Map<Class<? extends MaskMeCondition>, Object>>
 1. **Implement MaskMeFrameworkProvider**
 2. **Register with MaskMeConditionFactory**
 3. **Handle Bean Resolution**
-4. **Manage Lifecycle** (startup/shutdown)
+4. **Manage Lifecycle** (startup/shutdown).
 
 ## 📊 Performance Characteristics
 
 ### Time Complexity
-- **Field Discovery**: O(n) where n = number of fields
-- **Condition Evaluation**: O(c) where c = number of conditions per field
-- **Type Conversion**: O(1) for most types
-- **Overall**: O(n × c) for flat objects, O(n × c × d) for nested objects (d = depth)
+- **Field Discovery**: O(n) where n = number of fields.
+- **Condition Evaluation**: O(c) where c = number of conditions per field.
+- **Type Conversion**: O(1) for most types.
+- **Overall**: O(n × c) for flat objects, O(n × c × d) for nested objects (d = depth).
 
 ### Space Complexity
-- **Memory Usage**: O(n) for object duplication
-- **ThreadLocal Storage**: O(c) per thread for condition inputs
-- **Converter Registry**: O(r) where r = number of registered converters
+- **Memory Usage**: O(n) for object duplication.
+- **ThreadLocal Storage**: O(c) per thread for condition inputs.
+- **Converter Registry**: O(r) where r = number of registered converters.
 
 ### Optimization Strategies
-- **Early Exit**: Conditions evaluated in order, first match wins
-- **Switch Expressions**: Modern Java syntax for efficient type matching
-- **Minimal Reflection**: Only when necessary for object creation
+- **Early Exit**: Conditions evaluated in order, first match wins.
+- **Switch Expressions**: Modern Java syntax for efficient type matching.
+- **Minimal Reflection**: Only when necessary for object creation.
 
 ## 🔍 Error Handling Architecture
 
@@ -505,25 +512,25 @@ MaskMeException (Runtime)
 
 ### Error Recovery Strategies
 
-1. **Graceful Degradation**: Return null for unknown types
-2. **Logging**: Warn about non-critical failures
-3. **Fallback Mechanisms**: Use reflection when framework injection fails
-4. **Exception Propagation**: Critical errors bubble up to caller
+1. **Graceful Degradation**: Return null for unknown types.
+2. **Logging**: Warn about non-critical failures.
+3. **Fallback Mechanisms**: Use reflection when framework injection fails.
+4. **Exception Propagation**: Critical errors bubble up to the caller.
 
 ## 🧪 Testing Architecture
 
 ### Test Categories
 
-1. **Unit Tests**: Individual component testing
-2. **Integration Tests**: Framework integration testing
-3. **Performance Tests**: Load and stress testing
-4. **Compatibility Tests**: Cross-framework validation
+1. **Unit Tests**: Individual component testing.
+2. **Integration Tests**: Framework integration testing.
+3. **Performance Tests**: Load and stress testing.
+4. **Compatibility Tests**: Cross-framework validation.
 
 ### Test Isolation
 
-- Thread-local converter registration
-- Automatic cleanup in test teardown
-- Mock framework providers for testing
+- Thread-local converter registration.
+- Automatic cleanup in test teardown.
+- Mock framework providers for testing.
 
 ---
 

@@ -15,7 +15,7 @@ import java.lang.annotation.Target;
 
 /**
  * Annotation for marking fields that require conditional masking.
- * Applied to fields, method parameters, or record components to enable
+ * Applied to fields or record components to enable
  * dynamic data hiding based on runtime conditions.
  *
  * <p>Use cases:
@@ -43,7 +43,7 @@ import java.lang.annotation.Target;
  * @author Ahmed Samy Bakry Mahmoud
  * @since 1.0.0
  */
-@Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT})
+@Target({ElementType.FIELD, ElementType.RECORD_COMPONENT})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface MaskMe {
 
