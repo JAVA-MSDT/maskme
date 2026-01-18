@@ -37,7 +37,7 @@ import com.javamsdt.maskme.logging.MaskMeLogger;
  * maskValue="***" → "***"
  *
  * // Placeholder replacement
- * maskValue="{name}@masked.com", name="john" → "john@masked.com"
+ * maskValue="{name}@masked.com", name="Ahmed" → "Ahmed@masked.com"
  *
  * // Blank value fallback
  * maskValue="" → "****" (default mask)
@@ -74,7 +74,7 @@ public class MaskMeStringConverter implements MaskMeConverter {
      * 4. Return null if a target type is not String
      *
      * <p>Placeholder processing examples:
-     * - "{name}" with name="John" becomes "John"
+     * - "{name}" with name="Ahmed" becomes "Ahmed"
      * - "User: {name}" with name="Jane" becomes "User: Jane"
      * - "***" remains "***" (no placeholders)
      *
@@ -89,7 +89,7 @@ public class MaskMeStringConverter implements MaskMeConverter {
     public Object convert(String maskingValue, Class<?> targetFieldType, Object originalFieldValue, Object objectContainingMaskedField, String maskedFieldName) {
 
         if (maskingValue == null) {
-            logger.debug("Null string value, using default mask");
+            logger.debug(() -> "Null string value, using default mask");
             return targetFieldType == String.class ? MaskMe.DEFAULT_MASK_VALUE : null;
         }
 

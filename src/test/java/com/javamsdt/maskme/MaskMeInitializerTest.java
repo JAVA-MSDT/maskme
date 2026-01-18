@@ -46,19 +46,19 @@ class MaskMeInitializerTest {
     @Test
     @DisplayName("Should mask only AlwaysMask conditions when no condition inputs provided")
     void mask_withNoConditions_shouldMaskAlwaysConditions() {
-        SimpleDto dto = new SimpleDto("John", "john@email.com");
+        SimpleDto dto = new SimpleDto("Ahmed", "Ahmed@email.com");
 
         SimpleDto result = MaskMeInitializer.mask(dto);
 
         assertThat(result.name()).isEqualTo("MASKED");
-        assertThat(result.email()).isEqualTo("john@email.com"); // Not masked without condition input
+        assertThat(result.email()).isEqualTo("Ahmed@email.com"); // Not masked without condition input
         assertThat(result).isNotSameAs(dto); // Should return a new instance
     }
 
     @Test
     @DisplayName("Should mask fields based on single condition input")
     void mask_withSingleCondition_shouldMaskCorrectly() {
-        SimpleDto dto = new SimpleDto("John", "john@email.com");
+        SimpleDto dto = new SimpleDto("Ahmed", "Ahmed@email.com");
 
         SimpleDto result = MaskMeInitializer.mask(dto, MaskMeOnInput.class, EXPECTED_INPUT);
 
@@ -88,7 +88,7 @@ class MaskMeInitializerTest {
     @Test
     @DisplayName("Should throw exception when odd number of condition inputs provided")
     void mask_withOddNumberOfInputs_shouldThrowException() {
-        SimpleDto dto = new SimpleDto("John", "john@email.com");
+        SimpleDto dto = new SimpleDto("Ahmed", "Ahmed@email.com");
 
         assertThatThrownBy(() -> MaskMeInitializer.mask(dto, MaskMeOnInput.class))
                 .isInstanceOf(MaskMeException.class)
@@ -98,7 +98,7 @@ class MaskMeInitializerTest {
     @Test
     @DisplayName("Should throw exception when non-Class provided at even index")
     void mask_withNonClassAtEvenIndex_shouldThrowException() {
-        SimpleDto dto = new SimpleDto("John", "john@email.com");
+        SimpleDto dto = new SimpleDto("Ahmed", "Ahmed@email.com");
 
         assertThatThrownBy(() -> MaskMeInitializer.mask(dto, "NotAClass", "input"))
                 .isInstanceOf(MaskMeException.class)
@@ -116,23 +116,23 @@ class MaskMeInitializerTest {
     @Test
     @DisplayName("Should handle null condition input gracefully")
     void mask_withNullConditionInput_shouldWork() {
-        SimpleDto dto = new SimpleDto("John", "john@email.com");
+        SimpleDto dto = new SimpleDto("Ahmed", "Ahmed@email.com");
 
         SimpleDto result = MaskMeInitializer.mask(dto, MaskMeOnInput.class, null);
 
         assertThat(result.name()).isEqualTo("MASKED");
-        assertThat(result.email()).isEqualTo("john@email.com"); // Condition should not mask with null input
+        assertThat(result.email()).isEqualTo("Ahmed@email.com"); // Condition should not mask with null input
     }
 
     @Test
     @DisplayName("Should mask only AlwaysMask conditions when no condition inputs provided")
     void mask_withEmptyConditionInputs_shouldMaskOnlyAlways() {
-        SimpleDto dto = new SimpleDto("John", "john@email.com");
+        SimpleDto dto = new SimpleDto("Ahmed", "Ahmed@email.com");
 
         SimpleDto result = MaskMeInitializer.mask(dto);
 
         assertThat(result.name()).isEqualTo("MASKED");
-        assertThat(result.email()).isEqualTo("john@email.com");
+        assertThat(result.email()).isEqualTo("Ahmed@email.com");
     }
 
     // Type safety tests
@@ -141,13 +141,13 @@ class MaskMeInitializerTest {
     void mask_withWrongConditionClass_shouldWorkButIgnoreCondition() {
         // String.class is a valid Class<?> but not a MaskMeCondition
         // The library should handle this gracefully by ignoring the invalid condition
-        SimpleDto dto = new SimpleDto("John", "john@email.com");
+        SimpleDto dto = new SimpleDto("Ahmed", "Ahmed@email.com");
 
         SimpleDto result = MaskMeInitializer.mask(dto, String.class, "input");
 
         // Should still mask AlwaysMask conditions but ignore the invalid String.class condition
         assertThat(result.name()).isEqualTo("MASKED");
-        assertThat(result.email()).isEqualTo("john@email.com"); // Not masked due to an invalid condition
+        assertThat(result.email()).isEqualTo("Ahmed@email.com"); // Not masked due to an invalid condition
         assertThat(result).isNotSameAs(dto);
     }
 
@@ -155,12 +155,12 @@ class MaskMeInitializerTest {
     @DisplayName("Should work with non-existent condition class by ignoring it")
     void mask_withNonExistentConditionClass_shouldWork() {
         // This should work, but the condition won't be found/used
-        SimpleDto dto = new SimpleDto("John", "john@email.com");
+        SimpleDto dto = new SimpleDto("Ahmed", "Ahmed@email.com");
 
         SimpleDto result = MaskMeInitializer.mask(dto, TestCondition.class, EXPECTED_INPUT);
 
         assertThat(result.name()).isEqualTo("MASKED");
-        assertThat(result.email()).isEqualTo("john@email.com");
+        assertThat(result.email()).isEqualTo("Ahmed@email.com");
     }
 
     // Thread safety tests
@@ -223,7 +223,7 @@ class MaskMeInitializerTest {
     @Test
     @DisplayName("Should clear ThreadLocal processor and continue working")
     void clearProcessor_shouldClearThreadLocalProcessor() {
-        SimpleDto dto = new SimpleDto("John", "john@email.com");
+        SimpleDto dto = new SimpleDto("Ahmed", "Ahmed@email.com");
 
         // Use the processor
         SimpleDto firstResult = MaskMeInitializer.mask(dto);
@@ -241,7 +241,7 @@ class MaskMeInitializerTest {
     @Test
     @DisplayName("Should not leak condition inputs between multiple calls")
     void mask_multipleCallsInSameThread_shouldNotLeakInputs() {
-        SimpleDto dto = new SimpleDto("John", "john@email.com");
+        SimpleDto dto = new SimpleDto("Ahmed", "Ahmed@email.com");
 
         // First call with condition
         SimpleDto result1 = MaskMeInitializer.mask(dto, MaskMeOnInput.class, EXPECTED_INPUT);
@@ -249,7 +249,7 @@ class MaskMeInitializerTest {
 
         // Second call without condition - should not use previous input
         SimpleDto result2 = MaskMeInitializer.mask(dto);
-        assertThat(result2.email()).isEqualTo("john@email.com");
+        assertThat(result2.email()).isEqualTo("Ahmed@email.com");
 
         // Verify no cross-contamination
         assertThat(result1).isNotSameAs(result2);
@@ -274,7 +274,7 @@ class MaskMeInitializerTest {
     @Test
     @DisplayName("Should perform well with large number of masking operations")
     void mask_largeNumberOfCalls_shouldPerformWell() {
-        SimpleDto dto = new SimpleDto("John", "john@email.com");
+        SimpleDto dto = new SimpleDto("Ahmed", "Ahmed@email.com");
 
         long startTime = System.currentTimeMillis();
 
@@ -290,6 +290,85 @@ class MaskMeInitializerTest {
     }
 
     @Test
+    @DisplayName("Should handle field reference patterns")
+    void mask_withFieldReferencePatterns_shouldReplaceCorrectly() {
+        // Given - Test the field reference patterns
+        FieldReferenceDto dto = new FieldReferenceDto(
+            "Ahmed", "Samy", "TechCorp", "Engineering", 123L, "Senior"
+        );
+
+        // When
+        FieldReferenceDto result = MaskMeInitializer.mask(dto);
+
+        // Then - Verify field references are replaced correctly
+        assertThat(result.email()).isEqualTo("Ahmed.Samy@TechCorp.com");
+        assertThat(result.employeeCode()).isEqualTo("Engineering-123-Senior");
+        assertThat(result.displayName()).isEqualTo("Ahmed_Samy");
+        assertThat(result).isNotSameAs(dto);
+    }
+
+    @Test
+    @DisplayName("Should handle business rule condition scenarios")
+    void mask_withBusinessRuleConditions_shouldWork() {
+        // Given - Test business rule scenarios
+        BusinessDataDto dto = new BusinessDataDto(
+            "sensitive-data", "audit-info", "user-consent-data"
+        );
+
+        // When - Test different business rule inputs
+        BusinessDataDto gdprResult = MaskMeInitializer.mask(dto, 
+            BusinessRuleCondition.class, "GDPR_COMPLIANCE");
+        BusinessDataDto auditResult = MaskMeInitializer.mask(dto, 
+            BusinessRuleCondition.class, "AUDIT_MODE");
+        BusinessDataDto consentResult = MaskMeInitializer.mask(dto, 
+            BusinessRuleCondition.class, "USER_CONSENT");
+
+        // Then - Each should mask based on the rule type
+        assertThat(gdprResult.gdprData()).isEqualTo("GDPR_MASKED");
+        assertThat(auditResult.auditData()).isEqualTo("AUDIT_MASKED");
+        assertThat(consentResult.consentData()).isEqualTo("CONSENT_MASKED");
+    }
+
+    @Test
+    @DisplayName("Should handle threshold-based condition scenarios")
+    void mask_withThresholdConditions_shouldWork() {
+        // Given - Test threshold scenarios
+        ThresholdDataDto dto = new ThresholdDataDto(
+            new BigDecimal("150.0"), new BigDecimal("50.0")
+        );
+
+        // When - Test with different threshold values
+        ThresholdDataDto result1 = MaskMeInitializer.mask(dto, 
+            ThresholdCondition.class, "100.0");
+        ThresholdDataDto result2 = MaskMeInitializer.mask(dto, 
+            ThresholdCondition.class, "200.0");
+
+        // Then - Should mask based on threshold comparison
+        assertThat(result1.highValue()).isEqualTo(new BigDecimal("999.99")); // 150 > 100, so masked
+        assertThat(result1.lowValue()).isEqualTo(new BigDecimal("50.0"));    // 50 < 100, not masked
+        
+        assertThat(result2.highValue()).isEqualTo(new BigDecimal("150.0"));  // 150 < 200, not masked
+        assertThat(result2.lowValue()).isEqualTo(new BigDecimal("50.0"));    // 50 < 200, not masked
+    }
+
+    @Test
+    @DisplayName("Should handle time-based condition scenarios")
+    void mask_withTimeBasedConditions_shouldWork() {
+        // Given - Test time-based scenarios
+        TimeBasedDataDto dto = new TimeBasedDataDto(
+            "business-hours-data", "after-hours-data"
+        );
+
+        // When - Test with time range input
+        TimeBasedDataDto result = MaskMeInitializer.mask(dto, 
+            TimeBasedCondition.class, "09:00-17:00");
+
+        // Then - Should mask based on current time (this is a simplified test)
+        // In a real scenario, this would depend on actual current time
+        assertThat(result).isNotNull();
+        assertThat(result).isNotSameAs(dto);
+    }
+    @Test
     @DisplayName("Should handle multiple conditions correctly")
     void mask_withManyConditions_shouldHandleCorrectly() {
         ManyConditionsDto dto = new ManyConditionsDto("value1", "value2", "value3");
@@ -304,6 +383,124 @@ class MaskMeInitializerTest {
         assertThat(result.field2()).isEqualTo("MASK2");
         assertThat(result.field3()).isEqualTo("MASK3");
         assertThat(result).isNotSameAs(dto);
+    }
+
+    // Test Data for Field Reference Patterns
+    public record FieldReferenceDto(
+            String firstName,
+            String lastName,
+            String company,
+            String department,
+            Long id,
+            String level,
+            
+            @MaskMe(conditions = {AlwaysMaskMeCondition.class}, 
+                    maskValue = "{firstName}.{lastName}@{company}.com")
+            String email,
+            
+            @MaskMe(conditions = {AlwaysMaskMeCondition.class}, 
+                    maskValue = "{department}-{id}-{level}")
+            String employeeCode,
+            
+            @MaskMe(conditions = {AlwaysMaskMeCondition.class}, 
+                    maskValue = "{firstName}_{lastName}")
+            String displayName
+    ) {
+        public FieldReferenceDto(String firstName, String lastName, String company, 
+                               String department, Long id, String level) {
+            this(firstName, lastName, company, department, id, level, 
+                 null, null, null); // email, employeeCode, displayName will be set by masking
+        }
+    }
+
+    // Test Data for Complex Condition Scenarios
+    public record BusinessDataDto(
+            @MaskMe(conditions = {BusinessRuleCondition.class}, maskValue = "GDPR_MASKED")
+            String gdprData,
+            
+            @MaskMe(conditions = {BusinessRuleCondition.class}, maskValue = "AUDIT_MASKED")
+            String auditData,
+            
+            @MaskMe(conditions = {BusinessRuleCondition.class}, maskValue = "CONSENT_MASKED")
+            String consentData
+    ) {}
+
+    public record ThresholdDataDto(
+            @MaskMe(conditions = {ThresholdCondition.class}, maskValue = "999.99")
+            BigDecimal highValue,
+            
+            @MaskMe(conditions = {ThresholdCondition.class}, maskValue = "0.00")
+            BigDecimal lowValue
+    ) {}
+
+    public record TimeBasedDataDto(
+            @MaskMe(conditions = {TimeBasedCondition.class}, maskValue = "BUSINESS_HOURS_MASKED")
+            String businessData,
+            
+            @MaskMe(conditions = {TimeBasedCondition.class}, maskValue = "AFTER_HOURS_MASKED")
+            String afterHoursData
+    ) {}
+
+    // Complex Condition Implementations
+    public static class BusinessRuleCondition implements MaskMeCondition {
+        private String ruleType;
+
+        @Override
+        public void setInput(Object input) {
+            if (input instanceof String) {
+                this.ruleType = (String) input;
+            }
+        }
+
+        @Override
+        public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
+            return switch (ruleType) {
+                case "GDPR_COMPLIANCE" -> maskedFieldValue != null && maskedFieldValue.toString().contains("sensitive");
+                case "AUDIT_MODE" -> maskedFieldValue != null && maskedFieldValue.toString().contains("audit");
+                case "USER_CONSENT" -> maskedFieldValue != null && maskedFieldValue.toString().contains("consent");
+                default -> false;
+            };
+        }
+    }
+
+    public static class ThresholdCondition implements MaskMeCondition {
+        private BigDecimal threshold;
+
+        @Override
+        public void setInput(Object input) {
+            if (input instanceof String) {
+                try {
+                    this.threshold = new BigDecimal((String) input);
+                } catch (NumberFormatException e) {
+                    this.threshold = null;
+                }
+            }
+        }
+
+        @Override
+        public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
+            if (threshold == null || !(maskedFieldValue instanceof BigDecimal fieldVal)) {
+                return false;
+            }
+            return fieldVal.compareTo(threshold) > 0;
+        }
+    }
+
+    public static class TimeBasedCondition implements MaskMeCondition {
+        private String timeRange;
+
+        @Override
+        public void setInput(Object input) {
+            if (input instanceof String) {
+                this.timeRange = (String) input;
+            }
+        }
+
+        @Override
+        public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
+            // Simplified implementation - in a real scenario would check the current time
+            return timeRange != null && timeRange.contains("-");
+        }
     }
 
     // Edge case: Empty objects

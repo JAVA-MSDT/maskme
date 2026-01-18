@@ -55,7 +55,7 @@ public class AlwaysMaskMeCondition implements MaskMeCondition {
      */
     @Override
     public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
-        logger.debug("AlwaysMaskMeCondition: returning true");
+        logger.debug(() -> "AlwaysMaskMeCondition: returning true");
         return true;
     }
 }

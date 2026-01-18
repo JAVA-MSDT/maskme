@@ -116,7 +116,7 @@ public class MaskMeConverterRegistry {
      */
     public static void registerGlobal(MaskMeConverter maskMeConverter) {
         if (maskMeConverter != null) {
-            logger.debug("Registering global converter: " + maskMeConverter.getClass().getSimpleName());
+            logger.debug(() -> "Registering global converter: " + maskMeConverter.getClass().getSimpleName());
             GLOBAL_MASK_ME_CONVERTERS.add(maskMeConverter);
         }
     }
@@ -282,21 +282,21 @@ public class MaskMeConverterRegistry {
                                             Object originalValue, Object objectContainingMaskedField,
                                             String fieldName) {
 
-        logger.debug("Converting " + fieldType.getSimpleName() + " field: " + fieldName);
+        logger.debug(() -> "Converting " + fieldType.getSimpleName() + " field: " + fieldName);
 
         for (MaskMeConverter maskMeConverter : getAllActiveConverters()) {
             if (maskMeConverter.canConvert(fieldType)) {
-                logger.debug("Trying converter: " + maskMeConverter.getClass().getSimpleName());
+                logger.debug(() -> "Trying converter: " + maskMeConverter.getClass().getSimpleName());
                 Object result = maskMeConverter.convert(maskValue, fieldType, originalValue,
                         objectContainingMaskedField, fieldName);
                 if (result != null || !shouldTryNextConverter(maskMeConverter)) {
-                    logger.debug("Conversion successful with: " + maskMeConverter.getClass().getSimpleName());
+                    logger.debug(() -> "Conversion successful with: " + maskMeConverter.getClass().getSimpleName());
                     return result;
                 }
             }
         }
 
-        logger.warn("No converter found for type: " + fieldType.getSimpleName());
+        logger.warn(() -> "No converter found for type: " + fieldType.getSimpleName());
         return getDefaultValue(fieldType);
     }
 

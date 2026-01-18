@@ -2,7 +2,8 @@
 
 ## 📋 Overview
 
-This guide demonstrates how to integrate the MaskMe library with Spring Framework applications, leveraging Spring's dependency injection, configuration management, and web capabilities.
+- This guide demonstrates how to integrate the MaskMe library with Spring Framework applications.
+- Leveraging Spring's dependency injection, configuration management, and web capabilities.
 
 ## 🚀 Quick Setup
 
@@ -23,7 +24,7 @@ public class MaskingConfiguration {
         // Register framework provider for dependency injection
         registerFrameworkProvider();
         
-        // Configure custom field regex pattern (optional)
+        // Configure a custom field regex pattern (optional)
         configureFieldPattern();
         
         // Clear and register custom converters
@@ -45,7 +46,7 @@ public class MaskingConfiguration {
     }
 
     private void configureFieldPattern() {
-        // Optional: Configure custom field reference pattern
+        // Optional: Configure a custom field reference pattern 
         // Default is {fieldName}, you can change to [fieldName] or others
         MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\{([^}]+)\\}"));
     }
@@ -56,7 +57,7 @@ public class MaskingConfiguration {
         MaskMeConverterRegistry.registerGlobal(new CustomPhoneConverter());
     }
 
-    // Declare built-in conditions as beans to avoid NoSuchBeanDefinitionException
+    // Declare built-in conditions as beans to avoid NoSuchBeanDefinitionException, because the library is pure java.
     @Bean
     public AlwaysMaskMeCondition alwaysMaskMeCondition() {
         return new AlwaysMaskMeCondition();
@@ -498,7 +499,7 @@ class UserControllerIntegrationTest {
 ## 📝 Best Practices
 
 ### 1. Startup Configuration
-- Configure framework provider once at application startup
+- Configure a framework provider once at application startup
 - Clear global converters to prevent memory leaks
 - Register custom converters after clearing globals
 

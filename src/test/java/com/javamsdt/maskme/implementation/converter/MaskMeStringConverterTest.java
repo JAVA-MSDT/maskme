@@ -69,7 +69,7 @@ class MaskMeStringConverterTest {
             void shouldReturnMaskValueDirectlyForStringType() {
                 // Given
                 String maskValue = "***";
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(maskValue, String.class, null, objectContainingMaskedField, "field");
@@ -83,7 +83,7 @@ class MaskMeStringConverterTest {
             void shouldReturnDefaultMaskValueForBlankString() {
                 // Given
                 String maskValue = "";
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(maskValue, String.class, null, objectContainingMaskedField, "field");
@@ -97,7 +97,7 @@ class MaskMeStringConverterTest {
             void shouldReturnDefaultMaskValueForWhitespaceOnlyString() {
                 // Given
                 String maskValue = "   ";
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(maskValue, String.class, null, objectContainingMaskedField, "field");
@@ -111,13 +111,13 @@ class MaskMeStringConverterTest {
             void shouldProcessPlaceholderReplacement() {
                 // Given
                 String maskValue = "{name}@masked.com";
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(maskValue, String.class, null, objectContainingMaskedField, "email");
 
                 // Then
-                assertThat(result).isEqualTo("John@masked.com");
+                assertThat(result).isEqualTo("Ahmed@masked.com");
             }
 
             @Test
@@ -139,7 +139,7 @@ class MaskMeStringConverterTest {
             void shouldHandleMaskValueWithoutPlaceholders() {
                 // Given
                 String maskValue = "CONFIDENTIAL";
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(maskValue, String.class, null, objectContainingMaskedField, "field");
@@ -157,7 +157,7 @@ class MaskMeStringConverterTest {
             @DisplayName("Should return default mask value when mask value is null and target is String")
             void shouldReturnDefaultMaskValueWhenMaskValueIsNullAndTargetIsString() {
                 // Given
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(null, String.class, null, objectContainingMaskedField, "field");
@@ -170,7 +170,7 @@ class MaskMeStringConverterTest {
             @DisplayName("Should return null when mask value is null and target is not String")
             void shouldReturnNullWhenMaskValueIsNullAndTargetIsNotString() {
                 // Given
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(null, Integer.class, null, objectContainingMaskedField, "field");
@@ -215,7 +215,7 @@ class MaskMeStringConverterTest {
             void shouldReturnNullForNonStringTargetTypes() {
                 // Given
                 String maskValue = "test";
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When & Then
                 assertThat(converter.convert(maskValue, Integer.class, null, objectContainingMaskedField, "field")).isNull();
@@ -233,7 +233,7 @@ class MaskMeStringConverterTest {
             void shouldHandleSpecialCharactersInMaskValue() {
                 // Given
                 String maskValue = "!@#$%^&*()_+-=[]{}|;':\",./<>?";
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(maskValue, String.class, null, objectContainingMaskedField, "field");
@@ -247,7 +247,7 @@ class MaskMeStringConverterTest {
             void shouldHandleUnicodeCharactersInMaskValue() {
                 // Given
                 String maskValue = "测试数据αβγδε🚀🎉";
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(maskValue, String.class, null, objectContainingMaskedField, "field");
@@ -261,7 +261,7 @@ class MaskMeStringConverterTest {
             void shouldHandleVeryLongMaskValues() {
                 // Given
                 String maskValue = "MASK".repeat(1000);
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(maskValue, String.class, null, objectContainingMaskedField, "field");
@@ -275,7 +275,7 @@ class MaskMeStringConverterTest {
             void shouldHandleEmptyPlaceholder() {
                 // Given
                 String maskValue = "[]@masked.com";
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(maskValue, String.class, null, objectContainingMaskedField, "field");
@@ -289,7 +289,7 @@ class MaskMeStringConverterTest {
             void shouldHandleMalformedPlaceholders() {
                 // Given
                 String maskValue = "[incomplete@masked.com";
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(maskValue, String.class, null, objectContainingMaskedField, "field");
@@ -303,7 +303,7 @@ class MaskMeStringConverterTest {
             void shouldHandleNestedPlaceholders() {
                 // Given
                 String maskValue = "[[name]]@masked.com";
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(maskValue, String.class, null, objectContainingMaskedField, "field");
@@ -324,7 +324,7 @@ class MaskMeStringConverterTest {
                 // Given
                 String maskValue = "test";
                 String originalValue = "original";
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result = converter.convert(maskValue, String.class, originalValue, objectContainingMaskedField, "field");
@@ -338,7 +338,7 @@ class MaskMeStringConverterTest {
             void shouldIgnoreFieldNameParameter() {
                 // Given
                 String maskValue = "test";
-                TestObject objectContainingMaskedField = new TestObject("John", "john@test.com");
+                TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com");
 
                 // When
                 Object result1 = converter.convert(maskValue, String.class, null, objectContainingMaskedField, "field1");

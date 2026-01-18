@@ -83,7 +83,7 @@ public class MaskMeSpecialTypeConverter implements MaskMeConverter {
     private Path handlePath(String value) {
         Path fallbackPath = Path.of("/path-to-the-heaven");
         if (value.isBlank()) {
-            logger.debug("Empty path value, using fallback");
+            logger.debug(() -> "Empty path value, using fallback");
             return fallbackPath;
         }
 

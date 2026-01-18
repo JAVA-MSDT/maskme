@@ -615,7 +615,7 @@ class MaskMeMaskMeConverterRegistryTest {
         @DisplayName("should pass field name to converters")
         void shouldPassFieldNameToConverters() {
             // Given
-            String maskValue = "John";
+            String maskValue = "Ahmed";
             Class<?> fieldType = String.class;
             String fieldName = "name";
 
@@ -623,7 +623,7 @@ class MaskMeMaskMeConverterRegistryTest {
             Object result = MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), fieldName);
 
             // Then
-            assertThat(result).isEqualTo("John");
+            assertThat(result).isEqualTo("Ahmed");
         }
 
         @Test

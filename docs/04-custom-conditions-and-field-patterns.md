@@ -2,7 +2,8 @@
 
 ## 📋 Overview
 
-This guide covers creating custom masking conditions and configuring field reference patterns in the MaskMe library. Learn how to implement complex business logic for conditional masking and customize field placeholder syntax.
+- This guide covers creating custom masking conditions and configuring field reference patterns in the MaskMe library. 
+- Learn how to implement complex business logic for conditional masking and customize field placeholder syntax.
 
 ## 🎯 Custom Masking Conditions
 
@@ -14,17 +15,17 @@ All custom conditions must implement the `MaskMeCondition` interface:
 public interface MaskMeCondition {
     /**
      * Sets runtime input for the condition
-     * @param input Runtime input passed from processor
+     * @param input Runtime input passed from the processor
      */
     default void setInput(Object input) {
-        // Optional: Override if condition needs runtime input
+        // Optional: Override if the condition needs runtime input
     }
     
     /**
-     * Determines if field should be masked
+     * Determines if a field should be masked
      * @param maskedFieldValue Current field value
      * @param objectContainingMaskedField Object containing this field
-     * @return true if field should be masked
+     * @return true if the field should be masked
      */
     boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField);
 }
@@ -45,18 +46,26 @@ public class AlwaysMaskMeCondition implements MaskMeCondition {
 #### MaskMeOnInput
 ```java
 public class MaskMeOnInput implements MaskMeCondition {
+    private static final MaskMeLogger logger = MaskMeLogger.getLogger(MaskMeOnInput.class);
+
     private String input;
+    private static final String EXPECTED_INPUT = "maskMe";
     
     @Override
     public void setInput(Object input) {
         if (input instanceof String) {
             this.input = (String) input;
+            logger.debug(() -> "Input set to: " + this.input);
+        } else {
+            logger.debug(() -> "Invalid input type: " + (input != null ? input.getClass().getSimpleName() : "null"));
         }
     }
     
     @Override
     public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
-        return input != null && input.equalsIgnoreCase("maskMe");
+        boolean result = input != null && input.equalsIgnoreCase(EXPECTED_INPUT);
+        logger.debug(() -> "evaluation: input='" + input + "', result=" + result);
+        return result;
     }
 }
 ```
@@ -140,8 +149,8 @@ public class ValueBasedCondition implements MaskMeCondition {
     
     @Override
     public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
-        if (fieldValue instanceof Number && thresholdValue instanceof Number) {
-            double maskedFieldVal = ((Number) fieldValue).doubleValue();
+        if (maskedFieldValue instanceof Number && thresholdValue instanceof Number) {
+            double maskedFieldVal = ((Number) maskedFieldValue).doubleValue();
             double threshold = ((Number) thresholdValue).doubleValue();
             return maskedFieldVal > threshold;
         }
@@ -269,7 +278,7 @@ public class MaskMeConfiguration {
     
     @PostConstruct
     public void configureFieldPattern() {
-        // Set custom pattern at application startup
+        // Set a custom pattern at application startup
         MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\[([^]]+)]"));
     }
 }
@@ -359,23 +368,6 @@ public record OrderDto(
 // For nested object access, use custom converters
 ```
 
-#### 3. Conditional Field References
-
-```java
-public record UserDto(
-    @MaskMe(conditions = {MaskMeOnInput.class}, 
-            maskValue = "{status}_{id}")
-    String displayId,
-    
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, 
-            maskValue = "{displayId}@masked.com")
-    String email, // Uses the masked value of displayId
-    
-    Long id,
-    String status
-) {}
-```
-
 ## 🎯 Best Practices
 
 ### 1. Condition Design
@@ -441,7 +433,7 @@ public class SpringManagedCondition implements MaskMeCondition {
     }
 }
 
-// Register as bean in configuration
+// Register as a bean in configuration
 @Bean
 public SpringManagedCondition springManagedCondition() {
     return new SpringManagedCondition();
@@ -490,13 +482,13 @@ void testRoleBasedCondition() {
 @Test
 void testFieldReferencePattern() {
     // Given
-    UserDto user = new UserDto("john", "john@email.com");
+    UserDto user = new UserDto("Ahmed", "Ahmed@email.com");
     
     // When
     UserDto masked = MaskMeInitializer.mask(user);
     
     // Then
-    assertThat(masked.email()).isEqualTo("john@masked.com");
+    assertThat(masked.email()).isEqualTo("Ahmed@masked.com");
 }
 ```
 

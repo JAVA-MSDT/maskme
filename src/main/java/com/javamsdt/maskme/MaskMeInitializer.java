@@ -67,7 +67,7 @@ public class MaskMeInitializer {
     @SuppressWarnings("unchecked")
     public static <T> T mask(T object, Object... conditionInputs) {
         if (conditionInputs.length % 2 != 0) {
-            logger.error("Invalid condition inputs - must be in pairs");
+            logger.error(() -> "Invalid condition inputs - must be in pairs");
             throw new MaskMeException("Condition inputs must be provided in pairs: [Class, input, Class, input, ...]");
         }
 
@@ -104,7 +104,7 @@ public class MaskMeInitializer {
      * @return masked object with unconditional masking applied
      */
     public static <T> T mask(T object) {
-        logger.debug("Masking object without conditions");
+        logger.debug(() -> "Masking object without conditions");
         return PROCESSOR.get().process(object);
     }
 

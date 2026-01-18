@@ -49,10 +49,8 @@ class MaskOnInputTest {
         @DisplayName("Should handle null input")
         void shouldHandleNullInput() {
             // Given
-            Object input = null;
-
             // When
-            condition.setInput(input);
+            condition.setInput(null);
 
             // Then - Should not throw exception and shouldMask should return false
             assertThat(condition.shouldMask("anyValue", new Object())).isFalse();
@@ -156,7 +154,7 @@ class MaskOnInputTest {
 
         @Test
         @DisplayName("Should ignore field value and containing object parameters")
-        void shouldIgnoreFieldValueAndobjectContainingMaskedFieldParameters() {
+        void shouldIgnoreFieldValueAndObjectContainingMaskedFieldParameters() {
             // Given
             condition.setInput(EXPECTED_INPUT);
 
@@ -169,6 +167,131 @@ class MaskOnInputTest {
             assertThat(result1).isTrue();
             assertThat(result2).isTrue();
             assertThat(result3).isTrue();
+        }
+    }
+
+    @Nested
+    @DisplayName("Complex Condition Scenarios Tests")
+    class ComplexConditionScenariosTests {
+
+        @Test
+        @DisplayName("Should handle time-based input patterns")
+        void shouldHandleTimeBasedInputPatterns() {
+            // Given - Simulating time-based condition input
+            condition.setInput("09:00-17:00");
+
+            // When
+            boolean result = condition.shouldMask("sensitiveData", new TestObject());
+
+            // Then - Should return false as input doesn't match expected
+            assertThat(result).isFalse();
+        }
+
+        @Test
+        @DisplayName("Should handle role-based input patterns")
+        void shouldHandleRoleBasedInputPatterns() {
+            // Given - Simulating role-based condition input
+            condition.setInput("ADMIN");
+
+            // When
+            boolean result = condition.shouldMask("adminData", new TestObject());
+
+            // Then - Should return false as input doesn't match expected
+            assertThat(result).isFalse();
+        }
+
+        @Test
+        @DisplayName("Should handle business rule input patterns")
+        void shouldHandleBusinessRuleInputPatterns() {
+            // Given - Simulating business rule condition inputs
+            String[] businessRules = {"GDPR_COMPLIANCE", "AUDIT_MODE", "USER_CONSENT"};
+            
+            for (String rule : businessRules) {
+                condition.setInput(rule);
+                
+                // When
+                boolean result = condition.shouldMask("businessData", new TestObject());
+                
+                // Then - Should return false as none match expected "maskMe"
+                assertThat(result).isFalse();
+            }
+        }
+
+        @Test
+        @DisplayName("Should handle threshold-based input patterns")
+        void shouldHandleThresholdBasedInputPatterns() {
+            // Given - Simulating threshold condition input
+            condition.setInput("100.0");
+
+            // When
+            boolean result = condition.shouldMask("numericData", new TestObject());
+
+            // Then - Should return false as input doesn't match expected
+            assertThat(result).isFalse();
+        }
+
+        @Test
+        @DisplayName("Should handle environment-based input patterns")
+        void shouldHandleEnvironmentBasedInputPatterns() {
+            // Given - Simulating environment condition inputs
+            String[] environments = {"PRODUCTION", "STAGING", "DEVELOPMENT", "TEST"};
+            
+            for (String env : environments) {
+                condition.setInput(env);
+                
+                // When
+                boolean result = condition.shouldMask("envData", new TestObject());
+                
+                // Then - Should return false as none match expected "maskMe"
+                assertThat(result).isFalse();
+            }
+        }
+
+        @Test
+        @DisplayName("Should handle input validation scenarios")
+        void shouldHandleInputValidationScenarios() {
+            // Given - Test various input validation scenarios
+            String[] validationInputs = {
+                "   maskMe   ",  // With whitespace
+                "MASKME",       // Different case
+                "mask_me",      // With underscore
+                "mask-me",      // With hyphen
+                "mask.me"       // With dot
+            };
+            
+            for (String input : validationInputs) {
+                condition.setInput(input);
+                
+                // When
+                boolean result = condition.shouldMask("testData", new TestObject());
+                
+                // Then - Only "MASKME" should match due to case-insensitive comparison
+                if ("MASKME".equals(input)) {
+                    assertThat(result).isTrue();
+                } else {
+                    assertThat(result).isFalse();
+                }
+            }
+        }
+
+        @Test
+        @DisplayName("Should handle performance optimization scenarios")
+        void shouldHandlePerformanceOptimizationScenarios() {
+            MaskMeLogger.disable();
+            // Given - Test performance with repeated calls
+            condition.setInput(EXPECTED_INPUT);
+            
+            // When - Multiple calls to simulate real-world usage
+            long startTime = System.nanoTime();
+            for (int i = 0; i < 1000; i++) {
+                boolean result = condition.shouldMask("performanceTest" + i, new TestObject());
+                assertThat(result).isTrue();
+            }
+            long endTime = System.nanoTime();
+            
+            // Then - Should complete within a reasonable time (less than 10ms for 1000 calls)
+            long durationMs = (endTime - startTime) / 1_000_000;
+            assertThat(durationMs).isLessThan(10);
         }
     }
 
@@ -238,15 +361,13 @@ class MaskOnInputTest {
 
     // Test helper classes
     private static class TestObject {
-        private final String name = "testName";
-        private final int value = 42;
 
         public String getName() {
-            return name;
+            return "testName";
         }
 
         public int getValue() {
-            return value;
+            return 42;
         }
     }
 

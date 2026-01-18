@@ -153,20 +153,20 @@ class MaskMeProcessorTest {
         @Test
         @DisplayName("should process regular class with masked fields")
         void shouldProcessRegularClassWithMaskedFields() {
-            TestClass testClass = new TestClass("John Doe", "john@example.com");
+            TestClass testClass = new TestClass("Ahmed Samy", "Ahmed@example.com");
 
             TestClass result = processor.process(testClass);
 
             assertThat(result).isNotNull();
             assertThat(result).isNotSameAs(testClass);
             assertThat(result.getName()).isEqualTo("****");
-            assertThat(result.getEmail()).isEqualTo("john@example.com");
+            assertThat(result.getEmail()).isEqualTo("Ahmed@example.com");
         }
 
         @Test
         @DisplayName("should process record with masked fields")
         void shouldProcessRecordWithMaskedFields() {
-            TestRecord testRecord = new TestRecord("Jane Doe", "jane@example.com");
+            TestRecord testRecord = new TestRecord("Jane Samy", "jane@example.com");
 
             TestRecord result = processor.process(testRecord);
 

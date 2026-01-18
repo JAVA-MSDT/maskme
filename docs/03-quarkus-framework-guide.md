@@ -2,7 +2,8 @@
 
 ## 📋 Overview
 
-This guide demonstrates how to integrate the MaskMe library with Quarkus applications, leveraging CDI (Contexts and Dependency Injection), configuration management, and native compilation support.
+- This guide demonstrates how to integrate the MaskMe library with Quarkus applications.
+- Leveraging CDI (Contexts and Dependency Injection), configuration management, and native compilation support.
 
 ## 🚀 Quick Setup
 
@@ -22,7 +23,7 @@ public class MaskingConfiguration {
         // Register framework provider for CDI support
         registerFrameworkProvider();
         
-        // Configure custom field regex pattern (optional)
+        // Configure a custom field regex pattern (optional)
         configureFieldPattern();
         
         // Clear and register custom converters
@@ -49,8 +50,21 @@ public class MaskingConfiguration {
         });
     }
 
+    // Declare built-in conditions as beans to avoid NoSuchBeanDefinitionException, because the library is pure java.
+    @Produces
+    @ApplicationScoped
+    public AlwaysMaskMeCondition alwaysMaskMeCondition() {
+        return new AlwaysMaskMeCondition();
+    }
+
+    @Produces
+    @ApplicationScoped
+    public MaskMeOnInput maskMeOnInput() {
+        return new MaskMeOnInput();
+    }
+    
     private void configureFieldPattern() {
-        // Optional: Configure custom field reference pattern
+        // Optional: Configure a custom field reference pattern
         MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\{([^}]+)\\}"));
     }
 
@@ -194,7 +208,7 @@ public class MaskMeConfigurationService {
 }
 ```
 
-### Step 5: Field Reference Configuration
+### Step 4: Field Reference Configuration
 
 Configure custom field reference patterns:
 
@@ -218,7 +232,7 @@ public class FieldPatternConfiguration {
 }
 ```
 
-### Step 6: Custom Converters
+### Step 5: Custom Converters
 
 Implement Quarkus-aware custom converters:
 
@@ -452,7 +466,8 @@ Or use `reflection-config.json`:
 ### application.properties
 
 ```properties
-# MaskMe Configuration
+# MaskMe Configuration, this is a custom configuration and not refrecincing anything in the library,
+# they are used by you when you configure your application.
 maskme.enabled=true
 maskme.default-mask-value=***
 maskme.field.pattern=CURLY_BRACES
@@ -587,7 +602,7 @@ class NativeMaskingIT extends MaskingIntegrationTest {
 ### 1. CDI Configuration
 - Use `@ApplicationScoped` for singleton conditions
 - Inject BeanManager for dynamic bean resolution
-- Configure framework provider once at startup
+- Configure a framework provider once at startup
 
 ### 2. Configuration Management
 - Use `@ConfigMapping` for type-safe configuration
@@ -607,7 +622,7 @@ class NativeMaskingIT extends MaskingIntegrationTest {
 ### 5. Memory Management
 - Use `@PreDestroy` to clear global converters
 - Clear request-scoped converters properly
-- Avoid memory leaks with CDI lifecycle
+- Avoid memory leaks with the CDI lifecycle
 
 ## ⚠️ Common Issues & Solutions
 

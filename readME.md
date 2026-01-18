@@ -12,6 +12,7 @@ MaskMe is a modern, annotation-based Java library for dynamically masking sensit
 - ✅ **Thread-safe** - Proper handling of concurrent requests.
 - ✅ **Supports Classes and Records** – Full Java 17+ support.
 - ✅ **Field referencing** – Dynamic field referencing with `{fieldName}` syntax.
+- ✅ **Nested Field masking** – Masking nested filed in a nested record or class.
 - ✅ **Type-safe** - Comprehensive type conversion system.
 - ✅ **Custom converters** - Override default behavior.
 - ✅ **No modification of originals** – Returns new masked instances.

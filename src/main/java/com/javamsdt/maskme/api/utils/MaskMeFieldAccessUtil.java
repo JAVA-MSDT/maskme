@@ -33,8 +33,8 @@ import java.util.regex.Pattern;
  * <p>Example usage:
  * <pre>{@code
  * // MaskMe value: "{name}@masked.com"
- * // Object: {name: "john", email: "john@real.com"}
- * // Result: "john@masked.com"
+ * // Object: {name: "Ahmed", email: "Ahmed@real.com"}
+ * // Result: "Ahmed@masked.com"
  * }</pre>
  *
  * @author Ahmed Samy Bakry Mahmoud

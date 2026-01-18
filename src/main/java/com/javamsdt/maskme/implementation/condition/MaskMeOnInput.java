@@ -67,7 +67,6 @@ public class MaskMeOnInput implements MaskMeCondition {
     public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         boolean result = input != null && input.equalsIgnoreCase(EXPECTED_INPUT);
         logger.debug(() -> "evaluation: input='" + input + "', result=" + result);
-        logger.debug("evaluation: input='" + input + "', result=" + result);
         return result;
     }
 
@@ -88,7 +87,6 @@ public class MaskMeOnInput implements MaskMeCondition {
         if (input instanceof String) {
             this.input = (String) input;
             logger.debug(() -> "Input set to: " + this.input);
-            logger.debug("setInput Input set to: " + this.input);
         } else {
             logger.debug(() -> "Invalid input type: " + (input != null ? input.getClass().getSimpleName() : "null"));
         }

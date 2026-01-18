@@ -75,7 +75,7 @@ public class MaskMePrimitiveConverter implements MaskMeConverter {
      */
     private Object handleCharacterConversion(String value) {
         if (value.isBlank()) {
-            logger.debug("Empty character value, using '*'");
+            logger.debug(() -> "Empty character value, using '*'");
             return '*';
         }
         char result = value.charAt(0);
@@ -96,7 +96,7 @@ public class MaskMePrimitiveConverter implements MaskMeConverter {
      */
     private Object handleBooleanConversion(String value, Class<?> targetType) {
         if (value == null) {
-            logger.debug("Null boolean value");
+            logger.debug(() -> "Null boolean value");
             return targetType == boolean.class ? false : null;
         }
 
