@@ -1,5 +1,6 @@
 package com.javamsdt.maskme.api.processor;
 
+import com.javamsdt.maskme.api.annotation.ExcludeMaskMe;
 import com.javamsdt.maskme.api.annotation.MaskMe;
 import com.javamsdt.maskme.api.condition.MaskMeCondition;
 import com.javamsdt.maskme.api.condition.MaskMeConditionFactory;
@@ -151,6 +152,12 @@ public final class MaskMeProcessor {
                     Object fieldValue = field.get(object);
 
                     MaskMe annotation = field.getAnnotation(MaskMe.class);
+                    ExcludeMaskMe excludeMaskMe = field.getAnnotation(ExcludeMaskMe.class);
+                    if (excludeMaskMe != null) {
+                        // Keep the original value
+                        field.set(result, fieldValue);
+                        continue;
+                    }
 
                     if (annotation != null && shouldMask(annotation, fieldValue, object)) {
                         // MaskMe this field
@@ -210,6 +217,13 @@ public final class MaskMeProcessor {
                 Object originalValue = accessor.invoke(recordToProcess);
 
                 MaskMe annotation = component.getAnnotation(MaskMe.class);
+                ExcludeMaskMe excludeMaskMe = component.getAnnotation(ExcludeMaskMe.class);
+
+                if (excludeMaskMe != null) {
+                    args[i] = originalValue;
+                    continue;
+                }
+
                 if (annotation != null && shouldMask(annotation, originalValue, recordToProcess)) {
                     args[i] = convertToFieldType(annotation.maskValue(), component.getType(), originalValue, recordToProcess, component.getName());
                 } else {
