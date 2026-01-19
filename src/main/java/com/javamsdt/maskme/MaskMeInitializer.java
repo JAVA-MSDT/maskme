@@ -110,7 +110,7 @@ public class MaskMeInitializer {
 
     /**
      * Clears the ThreadLocal processor for the current thread.
-     * Optional cleanup method - ThreadLocal cleanup happens automatically when thread ends.
+     * Optional cleanup method - ThreadLocal cleanup happens automatically when the thread ends.
      * Useful for explicit cleanup in long-running threads.
      */
     public static void clearProcessor() {

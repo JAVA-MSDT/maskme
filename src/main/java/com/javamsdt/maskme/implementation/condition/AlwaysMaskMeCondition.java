@@ -16,7 +16,7 @@ import com.javamsdt.maskme.logging.MaskMeLogger;
  * any field annotated with this condition will always be masked regardless
  * of runtime context, field values, or containing object state.
  *
- * <p>Use cases:
+ * <p>Use cases as below and not only:
  * - Always mask sensitive fields like passwords, SSNs, or credit card numbers
  * - Provide default masking behavior for fields that should never be exposed
  * - Implement fail-safe masking for critical security fields

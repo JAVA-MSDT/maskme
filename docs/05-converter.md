@@ -40,7 +40,7 @@ The library uses a modular maskMeConverter architecture with specialized convert
 - **Spring Integration** - Converters can access Spring-managed beans
 - **Original Value Access** - Converters can manipulate original field values
 - **Switch Expressions** – Modern Java syntax for clean type mapping
-- 
+
 ## 🌐 Scope Hierarchy & Priority
 
 ```
@@ -221,7 +221,7 @@ public class CustomDateConverter implements Converter {
 ### 🎪 Converter Chain Execution Flow
 
 ```
-1. User calls MaskProcessor.process(dto)
+1. User calls MaskMeInitializer.mask(dto) -> MaskProcessor.process(dto)
    ↓
 2. For each field with @Mask annotation:
    ↓
@@ -250,11 +250,11 @@ public class CustomDateConverter implements Converter {
 - **Higher priority** executes first
 - The first maskMeConverter that returns **non-null** wins
 - Set priority > 0 to override defaults
-
+ 
 ### **2. Return null to Pass Control**
 ```java
 @Override
-public Object convert(...) {
+public Object convert(String maskingValue, Class<?> targetFieldType, Object originalFieldValue, Object objectContainingMaskedField, String maskedFieldName) {
     if (!shouldHandleThisField(fieldName)) {
         return null; // Let the next maskMeConverter handle it
     }
@@ -274,20 +274,26 @@ You get access to:
 **Option A: Global Scope (Application-wide)**
 ```java
 // Affects ALL threads and requests
-ConverterRegistry.registerGlobal(new CustomEmailConverter());
+private void setupCustomConverters() {
+    ConverterRegistry.registerGlobal(new CustomEmailConverter());
+}
 ```
 
 **Option B: Thread-Local Scope (Thread isolation)**
 ```java
 // Affects ONLY current thread
-ConverterRegistry.registerThreadLocal(new CustomEmailConverter());
+private void setupCustomConverters() {
+    ConverterRegistry.registerThreadLocal(new CustomEmailConverter());
+}
 ```
 
 **Option C: Request Scope (Web requests)**
 ```java
 // Affects ONLY current HTTP request
-ConverterRegistry.startRequestScope("request-123");
-ConverterRegistry.registerRequestScoped(new CustomEmailConverter());
+private void setupCustomConverters() {
+    ConverterRegistry.startRequestScope("request-123");
+    ConverterRegistry.registerRequestScoped(new CustomEmailConverter());
+}
 ```
 
 ## 🏗️ Usage by Framework
@@ -703,6 +709,7 @@ void setUp() {
 public void handleRequest(HttpServletRequest request) {
     ConverterRegistry.startRequestScope(request.getId());
     try {
+        System.out.println("Request scope");
         // Process request
     } finally {
         ConverterRegistry.endRequestScope();
@@ -736,12 +743,14 @@ public void confusingMethod() {
 ### **View Active Converters**
 ```java
 // Get all converters by scope
-Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
+private void debugConverters() {
+    Map<String, List<String>> converters = ConverterRegistry.getRegisteredConvertersByScope();
 
-converters.forEach((scope, converterList) -> {
-    System.out.println("Scope: " + scope);
-    converterList.forEach(System.out::println);
-});
+    converters.forEach((scope, converterList) -> {
+        System.out.println("Scope: " + scope);
+        converterList.forEach(System.out::println);
+    });
+}
 
 // Output:
 // Scope: GLOBAL

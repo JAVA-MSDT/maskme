@@ -29,10 +29,9 @@ class MaskMeExceptionTest {
         @Test
         @DisplayName("should create exception with null message and valid cause")
         void shouldCreateExceptionWithNullMessageAndValidCause() {
-            String message = null;
             RuntimeException cause = new RuntimeException("Root cause");
 
-            MaskMeException exception = new MaskMeException(message, cause);
+            MaskMeException exception = new MaskMeException(null, cause);
 
             assertThat(exception.getMessage()).isNull();
             assertThat(exception.getCause()).isSameAs(cause);
@@ -42,9 +41,8 @@ class MaskMeExceptionTest {
         @DisplayName("should create exception with valid message and null cause")
         void shouldCreateExceptionWithValidMessageAndNullCause() {
             String message = "Test error message";
-            Throwable cause = null;
 
-            MaskMeException exception = new MaskMeException(message, cause);
+            MaskMeException exception = new MaskMeException(message, null);
 
             assertThat(exception.getMessage()).isEqualTo(message);
             assertThat(exception.getCause()).isNull();
@@ -53,10 +51,8 @@ class MaskMeExceptionTest {
         @Test
         @DisplayName("should create exception with both null message and cause")
         void shouldCreateExceptionWithBothNullMessageAndCause() {
-            String message = null;
-            Throwable cause = null;
 
-            MaskMeException exception = new MaskMeException(message, cause);
+            MaskMeException exception = new MaskMeException(null, null);
 
             assertThat(exception.getMessage()).isNull();
             assertThat(exception.getCause()).isNull();
@@ -107,9 +103,8 @@ class MaskMeExceptionTest {
         @Test
         @DisplayName("should create exception with null message")
         void shouldCreateExceptionWithNullMessage() {
-            String message = null;
 
-            MaskMeException exception = new MaskMeException(message);
+            MaskMeException exception = new MaskMeException((String) null);
 
             assertThat(exception.getMessage()).isNull();
             assertThat(exception.getCause()).isNull();
@@ -168,9 +163,8 @@ class MaskMeExceptionTest {
         @Test
         @DisplayName("should create exception with null cause")
         void shouldCreateExceptionWithNullCause() {
-            Throwable cause = null;
 
-            MaskMeException exception = new MaskMeException(cause);
+            MaskMeException exception = new MaskMeException((Throwable) null);
 
             assertThat(exception.getCause()).isNull();
             assertThat(exception.getMessage()).isNull();

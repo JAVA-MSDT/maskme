@@ -86,20 +86,37 @@ class MaskMeFieldAccessUtilTest {
         }
 
         @Test
-        @DisplayName("Should use custom double square bracket pattern")
-        void shouldUseCustomDoubleSquareBracketPattern() {
+        @DisplayName("Should use custom square bracket pattern")
+        void shouldUseCustomSquareBracketPattern() {
             // Given
-            Pattern doubleSquarePattern = Pattern.compile("\\[\\[([^]]+)]]");
-            MaskMeFieldAccessUtil.setUserPattern(doubleSquarePattern);
-            TestObject objectContainingMaskedField = new TestObject("Alice", "alice@test.com", 28);
+            Pattern squarePattern = Pattern.compile("\\[([^]]+)]");
+            MaskMeFieldAccessUtil.setUserPattern(squarePattern);
+            TestObject objectContainingMaskedField = new TestObject("Charlie", "charlie@test.com", 40);
 
             // When
-            boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("[[name]]-[[age]]");
-            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("[[name]]-[[age]]", objectContainingMaskedField);
+            boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("[name]@masked.com");
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("[name]@masked.com", objectContainingMaskedField);
 
             // Then
             assertThat(hasPlaceholders).isTrue();
-            assertThat(result).isEqualTo("Alice-28");
+            assertThat(result).isEqualTo("Charlie@masked.com");
+        }
+
+        @Test
+        @DisplayName("Should use custom dollar sign pattern")
+        void shouldUseCustomDollarSignPattern() {
+            // Given
+            Pattern dollarPattern = Pattern.compile("\\$\\{([^}]+)\\}");
+            MaskMeFieldAccessUtil.setUserPattern(dollarPattern);
+            TestObject objectContainingMaskedField = new TestObject("Diana", "diana@test.com", 32);
+
+            // When
+            boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("${name}_${age}");
+            String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("${name}_${age}", objectContainingMaskedField);
+
+            // Then
+            assertThat(hasPlaceholders).isTrue();
+            assertThat(result).isEqualTo("Diana_32");
         }
 
         @Test

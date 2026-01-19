@@ -15,7 +15,7 @@ package com.javamsdt.maskme.api.condition;
  * <p>Implementations can be Spring-managed or Quarkus beans to leverage dependency injection.
  * <p>Implementations also can be framework-agnostic to leverage dependency injection.
  *
- * <p>Use cases:
+ * <p>Use cases as below and not only:
  * - Role-based field visibility (AdminOnlyCondition)
  * - Time-based masking (BusinessHoursCondition)
  * - Value-based conditions (EmptyFieldCondition)
@@ -61,7 +61,7 @@ public interface MaskMeCondition {
      * Accepts runtime input for condition evaluation.
      * Called by MaskMeProcessor before shouldMask() to provide context-specific data.
      *
-     * <p>Use cases:
+     * <p>Use cases as below and not only:
      * - Pass user role for permission-based masking
      * - Provide request headers for context-aware decisions
      * - Supply configuration flags for dynamic behavior

@@ -100,7 +100,7 @@ public class MaskMePrimitiveConverter implements MaskMeConverter {
             return targetType == boolean.class ? false : null;
         }
 
-        boolean result;
+        Boolean result;
         if ("true".equalsIgnoreCase(value) || "1".equals(value)) {
             result = true;
         } else if ("false".equalsIgnoreCase(value) || "0".equals(value)) {

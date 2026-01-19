@@ -56,7 +56,7 @@ maskme/
 │       │   │   └── MaskMeConditionTest.java
 │       │   ├── converter/
 │       │   │   ├── MaskMeConverterTest.java
-│       │   │   └── MaskMeMaskMeConverterRegistryTest.java
+│       │   │   └── MaskMeConverterRegistryTest.java
 │       │   ├── exception/
 │       │   │   └── MaskMeExceptionTest.java
 │       │   ├── processor/

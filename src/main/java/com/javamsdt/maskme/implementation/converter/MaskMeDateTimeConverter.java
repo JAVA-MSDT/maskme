@@ -19,7 +19,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * MaskMeConverter for all temporal types including modern java. Time and legacy java.util.Date.
+ * MaskMeConverter for all temporal types, including modern java. Time and legacy java.util.Date.
  * Supports multiple date/time formats with flexible parsing strategies
  * for common date representations.
  *
@@ -159,7 +159,7 @@ public class MaskMeDateTimeConverter implements MaskMeConverter {
     }
 
     /**
-     * Converts string to ZonedDateTime with fallback to 1900-01-01 in system timezone.
+     * Converts string to ZonedDateTime with fallback to 1900-01-01 in the system timezone.
      *
      * @param value string in ISO zoned date-time format
      * @return parsed ZonedDateTime or default if parsing fails

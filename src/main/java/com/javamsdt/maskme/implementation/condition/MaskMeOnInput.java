@@ -22,7 +22,7 @@ import com.javamsdt.maskme.logging.MaskMeLogger;
  *
  * <p>Masking occurs when both values are present and match (case-insensitive).
  *
- * <p>Use cases:
+ * <p>Use cases as below and not only:
  * - Mask fields based on request headers (e.g., "Mask-Sensitive: true")
  * - Apply role-based masking with user permission flags
  * - Enable/disable masking based on client type or environment
@@ -31,6 +31,8 @@ import com.javamsdt.maskme.logging.MaskMeLogger;
  * <p>Example usage:
  * <pre>{@code
  * // In controller:
+ * MaskMeInitializer.mask(userDto, MaskMeOnInput.class, "maskMe");
+ * OR
  * processor.setConditionInput(MaskMeOnInput.class, "ADMIN");
  * condition.setExpectedInput("ADMIN");
  *

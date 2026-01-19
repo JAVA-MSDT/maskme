@@ -18,7 +18,7 @@ import java.util.*;
  * Handles both regular Java classes and Records with support for nested objects,
  * conditional masking, and thread-safe operation.
  *
- * <p>Use cases:
+ * <p>Use cases as below and not only:
  * - REST API response masking based on user roles
  * - Conditional data hiding in multi-tenant applications
  * - Audit log sanitization
@@ -90,7 +90,7 @@ public final class MaskMeProcessor {
      * Creates a new instance with masked fields while preserving the original object integrity.
      * Handles circular references and supports nested object processing.
      *
-     * <p>Use cases:
+     * <p>Use cases as below and not only:
      * - MaskMe sensitive user data in API responses
      * - Apply role-based field visibility
      * - Sanitize objects for logging
@@ -236,7 +236,7 @@ public final class MaskMeProcessor {
      * Prevents unnecessary processing of simple types and circular references.
      *
      * @param fieldOrComponent Field or RecordComponent being evaluated
-     * @param fieldValue       the current field value
+     * @param maskedFieldValue       the current field value
      * @return true if a field should be recursively processed
      */
     private boolean shouldProcessEmbeddedObject(Object fieldOrComponent, Object maskedFieldValue) {

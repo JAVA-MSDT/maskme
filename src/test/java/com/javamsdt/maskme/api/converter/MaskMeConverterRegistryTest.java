@@ -18,10 +18,20 @@ import static org.assertj.core.api.Assertions.*;
 
 @DisplayName("MaskMeConverterRegistry Tests")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class MaskMeMaskMeConverterRegistryTest {
+class MaskMeConverterRegistryTest {
 
     private TestMaskMeConverter testConverter;
     private TestMaskMeConverter anotherTestConverter;
+
+    @BeforeAll
+    static void setUpClass() {
+        MaskMeLogger.enable(Level.FINE);
+    }
+
+    @AfterAll
+    static void tearDownClass() {
+        MaskMeLogger.disable();
+    }
 
     @BeforeEach
     void setUp() {
@@ -30,7 +40,6 @@ class MaskMeMaskMeConverterRegistryTest {
 
         testConverter = new TestMaskMeConverter();
         anotherTestConverter = new TestMaskMeConverter();
-        MaskMeLogger.enable(Level.FINE);
     }
 
     @AfterEach
@@ -69,7 +78,7 @@ class MaskMeMaskMeConverterRegistryTest {
             constructor.setAccessible(true);
 
             // When & Then
-            assertThatThrownBy(() -> constructor.newInstance())
+            assertThatThrownBy(constructor::newInstance)
                     .isInstanceOf(java.lang.reflect.InvocationTargetException.class)
                     .satisfies(exception -> {
                         assertThat(exception.getCause()).isInstanceOf(MaskMeException.class);
@@ -409,7 +418,7 @@ class MaskMeMaskMeConverterRegistryTest {
             // When
             MaskMeConverterRegistry.registerForTest(null, testConverter);
 
-            // Then - should handle null gracefully and return empty list
+            // Then - should handle null gracefully and return an empty list
             List<MaskMeConverter> testMaskMeConverters = MaskMeConverterRegistry.getTestConverters("some-test");
             assertThat(testMaskMeConverters).isEmpty();
         }
@@ -558,11 +567,10 @@ class MaskMeMaskMeConverterRegistryTest {
         @DisplayName("should return default value when mask value is null")
         void shouldReturnDefaultValueWhenMaskValueIsNull() {
             // Given
-            String maskValue = null;
             Class<?> fieldType = int.class;
 
             // When
-            Object result = MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = MaskMeConverterRegistry.convertToFieldType(null, fieldType, null, new Object(), "field");
 
             // Then
             assertThat(result).isEqualTo(0);
@@ -572,11 +580,10 @@ class MaskMeMaskMeConverterRegistryTest {
         @DisplayName("should return default mask value for String when mask value is null")
         void shouldReturnDefaultMaskValueForStringWhenMaskValueIsNull() {
             // Given
-            String maskValue = null;
             Class<?> fieldType = String.class;
 
             // When
-            Object result = MaskMeConverterRegistry.convertToFieldType(maskValue, fieldType, null, new Object(), "field");
+            Object result = MaskMeConverterRegistry.convertToFieldType(null, fieldType, null, new Object(), "field");
 
             // Then
             assertThat(result).isEqualTo("****");

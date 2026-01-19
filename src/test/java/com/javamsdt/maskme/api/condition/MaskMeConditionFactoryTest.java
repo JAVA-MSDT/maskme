@@ -6,6 +6,7 @@ import com.javamsdt.maskme.implementation.condition.MaskMeOnInput;
 import com.javamsdt.maskme.logging.MaskMeLogger;
 import org.junit.jupiter.api.*;
 
+import java.lang.reflect.Constructor;
 import java.util.logging.Level;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -46,8 +47,7 @@ class MaskMeConditionFactoryTest {
         void testConstructorThrowsException() {
             assertThrows(MaskMeException.class, () -> {
                 try {
-                    java.lang.reflect.Constructor<MaskMeConditionFactory> constructor =
-                            MaskMeConditionFactory.class.getDeclaredConstructor();
+                    Constructor<MaskMeConditionFactory> constructor = MaskMeConditionFactory.class.getDeclaredConstructor();
                     constructor.setAccessible(true);
                     constructor.newInstance();
                 } catch (Exception e) {
@@ -236,7 +236,7 @@ class MaskMeConditionFactoryTest {
 
     private static class InvalidMeCondition implements MaskMeCondition {
         // No default constructor
-        public InvalidMeCondition(String param) {
+        public InvalidMeCondition(String ignoredParam) {
         }
 
         @Override

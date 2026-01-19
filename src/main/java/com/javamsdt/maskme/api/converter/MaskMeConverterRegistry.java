@@ -348,10 +348,10 @@ public class MaskMeConverterRegistry {
 
     /**
      * Determines if the converter chain should continue after a null result.
-     * Fallback converter is the last resort, so chain stops there.
+     * Fallback converter is the last resort, so a chain stops there.
      *
      * @param maskMeConverter the converter that returned null
-     * @return true if next converter should be tried, false to stop chain
+     * @return true if the next converter should be tried, false to stop a chain
      */
     private static boolean shouldTryNextConverter(MaskMeConverter maskMeConverter) {
         return !(maskMeConverter instanceof MaskMeFallbackConverter);
@@ -359,9 +359,9 @@ public class MaskMeConverterRegistry {
 
     /**
      * Returns appropriate default value for primitive types, null for reference types.
-     * Used as last resort when no converter can handle the type.
+     * Used as a last resort when no converter can handle the type.
      *
-     * @param type the class type to get default value for
+     * @param type the class type to get the default value for
      * @return default value for primitives, null for reference types
      */
     private static Object getDefaultValue(Class<?> type) {
