@@ -181,7 +181,7 @@ class MaskMeStringConverterTest {
 
             @Test
             @DisplayName("Should handle null containing object gracefully")
-            void shouldHandleNullobjectContainingMaskedFieldGracefully() {
+            void shouldHandleNullObjectContainingMaskedFieldGracefully() {
                 // Given
                 String maskValue = "test value";
 
@@ -194,7 +194,7 @@ class MaskMeStringConverterTest {
 
             @Test
             @DisplayName("Should handle placeholder with null containing object")
-            void shouldHandlePlaceholderWithNullobjectContainingMaskedField() {
+            void shouldHandlePlaceholderWithNullObjectContainingMaskedField() {
                 // Given
                 String maskValue = "[name]@masked.com";
 
@@ -310,7 +310,6 @@ class MaskMeStringConverterTest {
 
                 // Then
                 assertThat(result).isNotNull();
-                // Result depends on MaskMeFieldAccessUtil implementation
             }
         }
 
@@ -347,7 +346,7 @@ class MaskMeStringConverterTest {
                 // Then
                 assertThat(result1).isEqualTo("test");
                 assertThat(result2).isEqualTo("test");
-                assertThat(result1).isEqualTo(result2); // Field name doesn't affect result
+                assertThat(result1).isEqualTo(result2);
             }
         }
     }

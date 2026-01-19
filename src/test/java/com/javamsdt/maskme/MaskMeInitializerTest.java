@@ -294,7 +294,7 @@ class MaskMeInitializerTest {
     void mask_withFieldReferencePatterns_shouldReplaceCorrectly() {
         // Given - Test the field reference patterns
         FieldReferenceDto dto = new FieldReferenceDto(
-            "Ahmed", "Samy", "TechCorp", "Engineering", 123L, "Senior"
+                "Ahmed", "Samy", "TechCorp", "Engineering", 123L, "Senior"
         );
 
         // When
@@ -312,16 +312,16 @@ class MaskMeInitializerTest {
     void mask_withBusinessRuleConditions_shouldWork() {
         // Given - Test business rule scenarios
         BusinessDataDto dto = new BusinessDataDto(
-            "sensitive-data", "audit-info", "user-consent-data"
+                "sensitive-data", "audit-info", "user-consent-data"
         );
 
         // When - Test different business rule inputs
-        BusinessDataDto gdprResult = MaskMeInitializer.mask(dto, 
-            BusinessRuleCondition.class, "GDPR_COMPLIANCE");
-        BusinessDataDto auditResult = MaskMeInitializer.mask(dto, 
-            BusinessRuleCondition.class, "AUDIT_MODE");
-        BusinessDataDto consentResult = MaskMeInitializer.mask(dto, 
-            BusinessRuleCondition.class, "USER_CONSENT");
+        BusinessDataDto gdprResult = MaskMeInitializer.mask(dto,
+                BusinessRuleCondition.class, "GDPR_COMPLIANCE");
+        BusinessDataDto auditResult = MaskMeInitializer.mask(dto,
+                BusinessRuleCondition.class, "AUDIT_MODE");
+        BusinessDataDto consentResult = MaskMeInitializer.mask(dto,
+                BusinessRuleCondition.class, "USER_CONSENT");
 
         // Then - Each should mask based on the rule type
         assertThat(gdprResult.gdprData()).isEqualTo("GDPR_MASKED");
@@ -334,19 +334,19 @@ class MaskMeInitializerTest {
     void mask_withThresholdConditions_shouldWork() {
         // Given - Test threshold scenarios
         ThresholdDataDto dto = new ThresholdDataDto(
-            new BigDecimal("150.0"), new BigDecimal("50.0")
+                new BigDecimal("150.0"), new BigDecimal("50.0")
         );
 
         // When - Test with different threshold values
-        ThresholdDataDto result1 = MaskMeInitializer.mask(dto, 
-            ThresholdCondition.class, "100.0");
-        ThresholdDataDto result2 = MaskMeInitializer.mask(dto, 
-            ThresholdCondition.class, "200.0");
+        ThresholdDataDto result1 = MaskMeInitializer.mask(dto,
+                ThresholdCondition.class, "100.0");
+        ThresholdDataDto result2 = MaskMeInitializer.mask(dto,
+                ThresholdCondition.class, "200.0");
 
         // Then - Should mask based on threshold comparison
         assertThat(result1.highValue()).isEqualTo(new BigDecimal("999.99")); // 150 > 100, so masked
         assertThat(result1.lowValue()).isEqualTo(new BigDecimal("50.0"));    // 50 < 100, not masked
-        
+
         assertThat(result2.highValue()).isEqualTo(new BigDecimal("150.0"));  // 150 < 200, not masked
         assertThat(result2.lowValue()).isEqualTo(new BigDecimal("50.0"));    // 50 < 200, not masked
     }
@@ -356,18 +356,19 @@ class MaskMeInitializerTest {
     void mask_withTimeBasedConditions_shouldWork() {
         // Given - Test time-based scenarios
         TimeBasedDataDto dto = new TimeBasedDataDto(
-            "business-hours-data", "after-hours-data"
+                "business-hours-data", "after-hours-data"
         );
 
         // When - Test with time range input
-        TimeBasedDataDto result = MaskMeInitializer.mask(dto, 
-            TimeBasedCondition.class, "09:00-17:00");
+        TimeBasedDataDto result = MaskMeInitializer.mask(dto,
+                TimeBasedCondition.class, "09:00-17:00");
 
         // Then - Should mask based on current time (this is a simplified test)
         // In a real scenario, this would depend on actual current time
         assertThat(result).isNotNull();
         assertThat(result).isNotSameAs(dto);
     }
+
     @Test
     @DisplayName("Should handle multiple conditions correctly")
     void mask_withManyConditions_shouldHandleCorrectly() {
@@ -393,23 +394,23 @@ class MaskMeInitializerTest {
             String department,
             Long id,
             String level,
-            
-            @MaskMe(conditions = {AlwaysMaskMeCondition.class}, 
+
+            @MaskMe(conditions = {AlwaysMaskMeCondition.class},
                     maskValue = "{firstName}.{lastName}@{company}.com")
             String email,
-            
-            @MaskMe(conditions = {AlwaysMaskMeCondition.class}, 
+
+            @MaskMe(conditions = {AlwaysMaskMeCondition.class},
                     maskValue = "{department}-{id}-{level}")
             String employeeCode,
-            
-            @MaskMe(conditions = {AlwaysMaskMeCondition.class}, 
+
+            @MaskMe(conditions = {AlwaysMaskMeCondition.class},
                     maskValue = "{firstName}_{lastName}")
             String displayName
     ) {
-        public FieldReferenceDto(String firstName, String lastName, String company, 
-                               String department, Long id, String level) {
-            this(firstName, lastName, company, department, id, level, 
-                 null, null, null); // email, employeeCode, displayName will be set by masking
+        public FieldReferenceDto(String firstName, String lastName, String company,
+                                 String department, Long id, String level) {
+            this(firstName, lastName, company, department, id, level,
+                    null, null, null); // email, employeeCode, displayName will be set by masking
         }
     }
 
@@ -417,29 +418,32 @@ class MaskMeInitializerTest {
     public record BusinessDataDto(
             @MaskMe(conditions = {BusinessRuleCondition.class}, maskValue = "GDPR_MASKED")
             String gdprData,
-            
+
             @MaskMe(conditions = {BusinessRuleCondition.class}, maskValue = "AUDIT_MASKED")
             String auditData,
-            
+
             @MaskMe(conditions = {BusinessRuleCondition.class}, maskValue = "CONSENT_MASKED")
             String consentData
-    ) {}
+    ) {
+    }
 
     public record ThresholdDataDto(
             @MaskMe(conditions = {ThresholdCondition.class}, maskValue = "999.99")
             BigDecimal highValue,
-            
+
             @MaskMe(conditions = {ThresholdCondition.class}, maskValue = "0.00")
             BigDecimal lowValue
-    ) {}
+    ) {
+    }
 
     public record TimeBasedDataDto(
             @MaskMe(conditions = {TimeBasedCondition.class}, maskValue = "BUSINESS_HOURS_MASKED")
             String businessData,
-            
+
             @MaskMe(conditions = {TimeBasedCondition.class}, maskValue = "AFTER_HOURS_MASKED")
             String afterHoursData
-    ) {}
+    ) {
+    }
 
     // Complex Condition Implementations
     public static class BusinessRuleCondition implements MaskMeCondition {

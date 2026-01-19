@@ -18,7 +18,7 @@ class MaskMeLoggerTest {
 
     @BeforeEach
     void setUp() {
-        // Reset static state before each test
+        // Reset the static state before each test
         MaskMeLogger.disable();
         clearSystemProperties();
 
@@ -204,10 +204,10 @@ class MaskMeLoggerTest {
         System.setProperty("maskme.logging.level", "DEBUG");
 
         try {
-            // Create new logger to trigger configuration
+            // Create a new logger to trigger configuration
             MaskMeLogger testLogger = MaskMeLogger.getLogger(String.class);
 
-            // Configuration should not throw exception
+            // Configuration should not throw an exception
             assertTrue(true);
         } finally {
             // Clean up
@@ -223,16 +223,16 @@ class MaskMeLoggerTest {
         System.clearProperty("maskme.logging.enabled");
         System.clearProperty("maskme.logging.level");
 
-        // Create new logger - should use defaults
+        // Create a new logger - should use defaults
         MaskMeLogger testLogger = MaskMeLogger.getLogger(String.class);
 
-        // Configuration should not throw exception
+        // Configuration should not throw an exception
         assertTrue(true);
     }
 
     @Test
     void testSystemPropertyWithEnvironmentFallback() {
-        // Test the case where system property is null but environment might have value
+        // Test the case where system property is null but the environment might have value
         // This tests the fallback logic in configure() method
         System.clearProperty("maskme.logging.enabled");
         System.clearProperty("maskme.logging.level");
@@ -297,7 +297,7 @@ class MaskMeLoggerTest {
         System.clearProperty("maskme.logging.enabled");
         System.clearProperty("maskme.logging.level");
 
-        // Create new logger - should use defaults (disabled)
+        // Create a new logger - should use defaults (disabled)
         MaskMeLogger testLogger = MaskMeLogger.getLogger(String.class);
 
         // Should remain disabled by default
@@ -316,7 +316,7 @@ class MaskMeLoggerTest {
 
         // Different classes should create different loggers
         assertNotSame(logger1, logger2);
-        // Same class should create different instances (no caching)
+        // The same class should create different instances (no caching)
         assertNotSame(logger1, logger3);
     }
 

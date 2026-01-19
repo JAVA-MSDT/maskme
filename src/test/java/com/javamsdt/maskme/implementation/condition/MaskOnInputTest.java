@@ -210,13 +210,13 @@ class MaskOnInputTest {
         void shouldHandleBusinessRuleInputPatterns() {
             // Given - Simulating business rule condition inputs
             String[] businessRules = {"GDPR_COMPLIANCE", "AUDIT_MODE", "USER_CONSENT"};
-            
+
             for (String rule : businessRules) {
                 condition.setInput(rule);
-                
+
                 // When
                 boolean result = condition.shouldMask("businessData", new TestObject());
-                
+
                 // Then - Should return false as none match expected "maskMe"
                 assertThat(result).isFalse();
             }
@@ -240,13 +240,13 @@ class MaskOnInputTest {
         void shouldHandleEnvironmentBasedInputPatterns() {
             // Given - Simulating environment condition inputs
             String[] environments = {"PRODUCTION", "STAGING", "DEVELOPMENT", "TEST"};
-            
+
             for (String env : environments) {
                 condition.setInput(env);
-                
+
                 // When
                 boolean result = condition.shouldMask("envData", new TestObject());
-                
+
                 // Then - Should return false as none match expected "maskMe"
                 assertThat(result).isFalse();
             }
@@ -257,19 +257,19 @@ class MaskOnInputTest {
         void shouldHandleInputValidationScenarios() {
             // Given - Test various input validation scenarios
             String[] validationInputs = {
-                "   maskMe   ",  // With whitespace
-                "MASKME",       // Different case
-                "mask_me",      // With underscore
-                "mask-me",      // With hyphen
-                "mask.me"       // With dot
+                    "   maskMe   ",  // With whitespace
+                    "MASKME",       // Different case
+                    "mask_me",      // With underscore
+                    "mask-me",      // With hyphen
+                    "mask.me"       // With dot
             };
-            
+
             for (String input : validationInputs) {
                 condition.setInput(input);
-                
+
                 // When
                 boolean result = condition.shouldMask("testData", new TestObject());
-                
+
                 // Then - Only "MASKME" should match due to case-insensitive comparison
                 if ("MASKME".equals(input)) {
                     assertThat(result).isTrue();
@@ -285,7 +285,7 @@ class MaskOnInputTest {
             // Given - Ensure logging is disabled and test performance with repeated calls
             MaskMeLogger.disable();
             condition.setInput(EXPECTED_INPUT);
-            
+
             // When - Multiple calls to simulate real-world usage
             long startTime = System.nanoTime();
             for (int i = 0; i < 1000; i++) {
@@ -293,7 +293,7 @@ class MaskOnInputTest {
                 assertThat(result).isTrue();
             }
             long endTime = System.nanoTime();
-            
+
             // Then - Should complete within a reasonable time (less than 50ms for 1000 calls)
             long durationMs = (endTime - startTime) / 1_000_000;
             assertThat(durationMs).isLessThan(100);
@@ -367,13 +367,6 @@ class MaskOnInputTest {
     // Test helper classes
     private static class TestObject {
 
-        public String getName() {
-            return "testName";
-        }
-
-        public int getValue() {
-            return 42;
-        }
     }
 
     private record ComplexObject(String description, int number) {

@@ -95,7 +95,7 @@ public class MaskMeFieldAccessUtil {
      * <p>Use case: Get "name" field value.
      *
      * @param objectContainingMaskedField the object containing the field
-     * @param fieldName        the name of the field to access
+     * @param fieldName                   the name of the field to access
      * @return field value or null if not found/accessible
      */
     public static Object getFieldValue(Object objectContainingMaskedField, String fieldName) {
@@ -144,7 +144,7 @@ public class MaskMeFieldAccessUtil {
      * 3. Replace placeholders with string representation of values
      * 4. Return processed MaskMe value
      *
-     * @param maskValue        the MaskMe value containing placeholders
+     * @param maskValue                   the MaskMe value containing placeholders
      * @param objectContainingMaskedField the object to extract field values from
      * @return processed MaskMe value with placeholders replaced
      */
@@ -182,7 +182,7 @@ public class MaskMeFieldAccessUtil {
      * Retrieves masked value by replacing field placeholders or returns original value.
      * Convenience method that combines placeholder detection and replacement.
      *
-     * @param value            the mask value that may contain placeholders
+     * @param value                       the mask value that may contain placeholders
      * @param objectContainingMaskedField the object to extract field values from
      * @return processed mask value with placeholders replaced, or original value if no placeholders
      */

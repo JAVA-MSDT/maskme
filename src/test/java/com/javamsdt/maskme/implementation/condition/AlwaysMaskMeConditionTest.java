@@ -67,7 +67,7 @@ class AlwaysMaskMeConditionTest {
 
         @Test
         @DisplayName("Should return true when containing object is null")
-        void shouldReturnTrueWhenobjectContainingMaskedFieldIsNull() {
+        void shouldReturnTrueWhenObjectContainingMaskedFieldIsNull() {
             // Given
             Object fieldValue = "sensitive information";
             Object objectContainingMaskedField = null;
@@ -201,11 +201,11 @@ class AlwaysMaskMeConditionTest {
 
     @Nested
     @DisplayName("Different Containing Object Types Tests")
-    class DifferentobjectContainingMaskedFieldTypesTests {
+    class DifferentObjectContainingMaskedFieldTypesTests {
 
         @Test
         @DisplayName("Should return true with simple containing objects")
-        void shouldReturnTrueWithSimpleobjectContainingMaskedFields() {
+        void shouldReturnTrueWithSimpleObjectContainingMaskedFields() {
             // Given
             List<Object> objectContainingMaskedFields = Arrays.asList(
                     new TestObject("simple", 42),
@@ -226,7 +226,7 @@ class AlwaysMaskMeConditionTest {
 
         @Test
         @DisplayName("Should return true with nested containing objects")
-        void shouldReturnTrueWithNestedobjectContainingMaskedFields() {
+        void shouldReturnTrueWithNestedObjectContainingMaskedFields() {
             // Given
             TestObject innerObject = new TestObject("inner", 1);
             ComplexObject outerObject = new ComplexObject("outer", LocalDate.now(), new BigDecimal("50.25"));

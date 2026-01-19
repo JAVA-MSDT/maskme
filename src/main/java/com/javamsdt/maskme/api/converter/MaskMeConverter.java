@@ -49,11 +49,11 @@ public interface MaskMeConverter {
      * - originalFieldValue for blank maskme manipulation
      * - objectContainingMaskedField for field placeholder resolution
      *
-     * @param maskingValue            the string MaskMe maskingValue to convert
-     * @param targetFieldType       the target field type
-     * @param originalFieldValue    the original field maskingValue for context
+     * @param maskingValue                the string MaskMe maskingValue to convert
+     * @param targetFieldType             the target field type
+     * @param originalFieldValue          the original field maskingValue for context
      * @param objectContainingMaskedField the object containing this field
-     * @param maskedFieldName        the name of the field being processed
+     * @param maskedFieldName             the name of the field being processed
      * @return converted maskingValue or null if conversion not possible
      */
     Object convert(String maskingValue, Class<?> targetFieldType, Object originalFieldValue, Object objectContainingMaskedField, String maskedFieldName);

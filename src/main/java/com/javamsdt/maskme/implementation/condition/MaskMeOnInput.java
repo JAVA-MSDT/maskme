@@ -61,7 +61,7 @@ public class MaskMeOnInput implements MaskMeCondition {
      * - Returns false if either value is null or they don't match
      * - Ignores fieldValue and objectContainingMaskedField parameters
      *
-     * @param maskedFieldValue       the current value of the field being evaluated (ignored)
+     * @param maskedFieldValue            the current value of the field being evaluated (ignored)
      * @param objectContainingMaskedField the object that contains this field (ignored)
      * @return true if input matches expectedInput (case-insensitive), false otherwise
      */

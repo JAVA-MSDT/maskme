@@ -682,7 +682,7 @@ class MaskMeProcessorTest {
             AllCommonJavaTypesClass obj = new AllCommonJavaTypesClass(
                     "Test",
                     new java.math.BigDecimal("100"),
-                    new java.net.URL("http://example.com"),
+                    new java.net.URL("https://example.com"),
                     new java.io.File("test.txt"),
                     java.nio.file.Path.of("test"),
                     java.util.Arrays.asList("item1", "item2"),
@@ -700,6 +700,12 @@ class MaskMeProcessorTest {
             assertThat(result.getBigDecimal()).isEqualTo(obj.getBigDecimal());
             assertThat(result.getUrl()).isEqualTo(obj.getUrl());
             assertThat(result.getFile()).isEqualTo(obj.getFile());
+            assertThat(result.getPath()).isEqualTo(obj.getPath());
+            assertThat(result.getList()).isEqualTo(obj.getList());
+            assertThat(result.getUuid()).isEqualTo(obj.getUuid());
+            assertThat(result.getLocale()).isEqualTo(obj.getLocale());
+            assertThat(result.getCurrency()).isEqualTo(obj.getCurrency());
+            assertThat(result.getClazz()).isEqualTo(obj.getClazz());
         }
     }
 
@@ -782,15 +788,11 @@ class MaskMeProcessorTest {
         public String getName() {
             return name;
         }
-        
 
         public EmptyRecord getEmptyRecord() {
             return emptyRecord;
         }
 
-        public void setEmptyRecord(EmptyRecord emptyRecord) {
-            this.emptyRecord = emptyRecord;
-        }
     }
 
     private static class NestedMixedRecordClass {
@@ -814,9 +816,6 @@ class MaskMeProcessorTest {
             return mixedRecord;
         }
 
-        public void setMixedRecord(MixedAnnotationRecord mixedRecord) {
-            this.mixedRecord = mixedRecord;
-        }
     }
 
     private static class DeeplyNestedRecordClass {
@@ -840,9 +839,6 @@ class MaskMeProcessorTest {
             return nestedRecord;
         }
 
-        public void setNestedRecord(NestedRecordWithAnnotations nestedRecord) {
-            this.nestedRecord = nestedRecord;
-        }
     }
 
     private static class NestedTestClass {
@@ -865,10 +861,6 @@ class MaskMeProcessorTest {
         public TestClass getTestClass() {
             return testClass;
         }
-
-        public void setTestClass(TestClass testClass) {
-            this.testClass = testClass;
-        }
     }
 
     private static class CircularTestClass {
@@ -886,7 +878,6 @@ class MaskMeProcessorTest {
         public String getName() {
             return name;
         }
-
 
 
         public CircularTestClass getReference() {
@@ -914,14 +905,8 @@ class MaskMeProcessorTest {
             return name;
         }
 
-
-
         public String getEmail() {
             return email;
-        }
-
-        public void setEmail(String email) {
-            this.email = email;
         }
     }
 
@@ -938,7 +923,6 @@ class MaskMeProcessorTest {
         public String getName() {
             return name;
         }
-
 
 
     }
@@ -960,15 +944,10 @@ class MaskMeProcessorTest {
             return name;
         }
 
-
-
         public String getEmail() {
             return email;
         }
 
-        public void setEmail(String email) {
-            this.email = email;
-        }
     }
 
     private static class ChildClass extends ParentClass {
@@ -987,9 +966,6 @@ class MaskMeProcessorTest {
             return childField;
         }
 
-        public void setChildField(String childField) {
-            this.childField = childField;
-        }
     }
 
     private static class GrandChildClass extends ChildClass {
@@ -1008,9 +984,6 @@ class MaskMeProcessorTest {
             return grandChildField;
         }
 
-        public void setGrandChildField(String grandChildField) {
-            this.grandChildField = grandChildField;
-        }
     }
 
     private static class PrimitiveFieldsClass {
@@ -1034,31 +1007,20 @@ class MaskMeProcessorTest {
             return name;
         }
 
-
-
         public int getAge() {
             return age;
         }
 
-        public void setAge(int age) {
-            this.age = age;
-        }
 
         public boolean isActive() {
             return active;
         }
 
-        public void setActive(boolean active) {
-            this.active = active;
-        }
 
         public double getScore() {
             return score;
         }
 
-        public void setScore(double score) {
-            this.score = score;
-        }
     }
 
     private static class JavaLangTypesClass {
@@ -1082,31 +1044,19 @@ class MaskMeProcessorTest {
             return name;
         }
 
-
-
         public String getStringField() {
             return stringField;
-        }
-
-        public void setStringField(String stringField) {
-            this.stringField = stringField;
         }
 
         public Integer getIntegerField() {
             return integerField;
         }
 
-        public void setIntegerField(Integer integerField) {
-            this.integerField = integerField;
-        }
 
         public Boolean getBooleanField() {
             return booleanField;
         }
 
-        public void setBooleanField(Boolean booleanField) {
-            this.booleanField = booleanField;
-        }
     }
 
     private static class JavaTimeTypesClass {
@@ -1128,23 +1078,14 @@ class MaskMeProcessorTest {
             return name;
         }
 
-
-
         public LocalDate getLocalDate() {
             return localDate;
-        }
-
-        public void setLocalDate(LocalDate localDate) {
-            this.localDate = localDate;
         }
 
         public LocalDateTime getLocalDateTime() {
             return localDateTime;
         }
 
-        public void setLocalDateTime(LocalDateTime localDateTime) {
-            this.localDateTime = localDateTime;
-        }
     }
 
     private static class CommonJavaTypesClass {
@@ -1166,15 +1107,10 @@ class MaskMeProcessorTest {
             return name;
         }
 
-
-
         public BigDecimal getBigDecimal() {
             return bigDecimal;
         }
 
-        public void setBigDecimal(BigDecimal bigDecimal) {
-            this.bigDecimal = bigDecimal;
-        }
 
         public UUID getUuid() {
             return uuid;
@@ -1202,15 +1138,10 @@ class MaskMeProcessorTest {
             return name;
         }
 
-
-
         public TestEnum getStatus() {
             return status;
         }
 
-        public void setStatus(TestEnum status) {
-            this.status = status;
-        }
     }
 
     private static class CollectionFieldClass {
@@ -1230,14 +1161,8 @@ class MaskMeProcessorTest {
             return name;
         }
 
-
-
         public List<String> getItems() {
             return items;
-        }
-
-        public void setItems(List<String> items) {
-            this.items = items;
         }
     }
 
@@ -1258,16 +1183,8 @@ class MaskMeProcessorTest {
             return sensitiveField;
         }
 
-        public void setSensitiveField(String sensitiveField) {
-            this.sensitiveField = sensitiveField;
-        }
-
         public String getPublicField() {
             return publicField;
-        }
-
-        public void setPublicField(String publicField) {
-            this.publicField = publicField;
         }
     }
 
@@ -1285,21 +1202,16 @@ class MaskMeProcessorTest {
 
     private static class NoDefaultConstructorClass {
         @MaskMe(conditions = {AlwaysMaskMeCondition.class})
-        private String name;
+        private final String ignoredField;
 
         public NoDefaultConstructorClass(String name) {
-            this.name = name;
+            this.ignoredField = name;
         }
-
-        public String getName() {
-            return name;
-        }
-
 
     }
 
     private static class InvalidMeCondition implements MaskMeCondition {
-        public InvalidMeCondition(String param) {
+        public InvalidMeCondition() {
         }
 
         @Override

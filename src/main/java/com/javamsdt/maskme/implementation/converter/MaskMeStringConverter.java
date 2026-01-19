@@ -78,11 +78,11 @@ public class MaskMeStringConverter implements MaskMeConverter {
      * - "User: {name}" with name="Jane" becomes "User: Jane"
      * - "***" remains "***" (no placeholders)
      *
-     * @param maskingValue            the string mask value to process
-     * @param targetFieldType       the target field type (must be String. Class)
-     * @param originalFieldValue    the original field value (unused in this converter)
+     * @param maskingValue                the string mask value to process
+     * @param targetFieldType             the target field type (must be String. Class)
+     * @param originalFieldValue          the original field value (unused in this converter)
      * @param objectContainingMaskedField the object containing the field for placeholder resolution
-     * @param maskedFieldName        the name of the field being processed (unused in this converter)
+     * @param maskedFieldName             the name of the field being processed (unused in this converter)
      * @return processed string value, default mask for blank values, or null for non-String types
      */
     @Override

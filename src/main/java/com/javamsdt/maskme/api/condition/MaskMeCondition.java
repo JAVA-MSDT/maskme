@@ -51,7 +51,7 @@ public interface MaskMeCondition {
      * Determines whether the field should be masked based on the current context.
      * Called for each field with @MaskMe annotation during processing.
      *
-     * @param maskedFieldValue       the current value of the field being evaluated
+     * @param maskedFieldValue            the current value of the field being evaluated
      * @param objectContainingMaskedField the object that contains this field
      * @return true if the field should be masked, false otherwise
      */

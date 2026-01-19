@@ -250,7 +250,7 @@ public final class MaskMeProcessor {
      * Prevents unnecessary processing of simple types and circular references.
      *
      * @param fieldOrComponent Field or RecordComponent being evaluated
-     * @param maskedFieldValue       the current field value
+     * @param maskedFieldValue the current field value
      * @return true if a field should be recursively processed
      */
     private boolean shouldProcessEmbeddedObject(Object fieldOrComponent, Object maskedFieldValue) {
@@ -380,8 +380,8 @@ public final class MaskMeProcessor {
      *
      * <p>Use case: Field masked when the user lacks an admin role
      *
-     * @param annotation       the @MaskMe annotation containing conditions
-     * @param maskedFieldValue       the current field value
+     * @param annotation                  the @MaskMe annotation containing conditions
+     * @param maskedFieldValue            the current field value
      * @param objectContainingMaskedField the object containing this field
      * @return true if the field should be masked
      */

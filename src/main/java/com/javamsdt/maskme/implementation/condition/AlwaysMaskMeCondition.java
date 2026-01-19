@@ -49,7 +49,7 @@ public class AlwaysMaskMeCondition implements MaskMeCondition {
      * AlwaysMaskMeCondition will be masked in all scenarios, providing
      * consistent security behavior regardless of runtime conditions.
      *
-     * @param maskedFieldValue       the current value of the field being evaluated (ignored)
+     * @param maskedFieldValue            the current value of the field being evaluated (ignored)
      * @param objectContainingMaskedField the object that contains this field (ignored)
      * @return always true to indicate masking should occur
      */

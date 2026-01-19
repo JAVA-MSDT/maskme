@@ -271,11 +271,11 @@ public class MaskMeConverterRegistry {
      * - maskValue="1900-01-01", fieldType=LocalDate.class → LocalDate.of(1900,1,1)
      * - maskValue="", fieldType=BigDecimal.class → 0
      *
-     * @param maskValue        the string value to convert (can be null)
-     * @param fieldType        the target type for conversion
-     * @param originalValue    the original field value for context
+     * @param maskValue                   the string value to convert (can be null)
+     * @param fieldType                   the target type for conversion
+     * @param originalValue               the original field value for context
      * @param objectContainingMaskedField the object containing this field
-     * @param fieldName        the name of the field being processed
+     * @param fieldName                   the name of the field being processed
      * @return converted value or appropriate default
      */
     public static Object convertToFieldType(String maskValue, Class<?> fieldType,

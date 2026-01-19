@@ -26,7 +26,7 @@ class MaskMeFieldAccessUtilTest {
 
     @AfterEach
     void resetUserPattern() {
-        // Reset to default pattern after each test
+        // Reset to a default pattern after each test
         MaskMeFieldAccessUtil.setUserPattern(null);
     }
 
@@ -38,7 +38,7 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should use custom curly brace pattern")
         void shouldUseCustomCurlyBracePattern() {
             // Given
-            Pattern curlyPattern = Pattern.compile("\\{([^}]+)\\}");
+            Pattern curlyPattern = Pattern.compile("\\{([^}]+)}");
             MaskMeFieldAccessUtil.setUserPattern(curlyPattern);
             TestObject objectContainingMaskedField = new TestObject("Ahmed", "Ahmed@test.com", 25);
 
@@ -57,7 +57,7 @@ class MaskMeFieldAccessUtilTest {
             // Given
             Pattern parenthesesPattern = Pattern.compile("\\(([^)]+)\\)");
             MaskMeFieldAccessUtil.setUserPattern(parenthesesPattern);
-            TestObject objectContainingMaskedField = new TestObject("Jane", "jane@test.com", 30);
+            TestObject objectContainingMaskedField = new TestObject("Ahmed", "ahmed@test.com", 30);
 
             // When
             boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("User: (name), Age: (age)");
@@ -65,7 +65,7 @@ class MaskMeFieldAccessUtilTest {
 
             // Then
             assertThat(hasPlaceholders).isTrue();
-            assertThat(result).isEqualTo("User: Jane, Age: 30");
+            assertThat(result).isEqualTo("User: Ahmed, Age: 30");
         }
 
         @Test
@@ -74,7 +74,7 @@ class MaskMeFieldAccessUtilTest {
             // Given
             Pattern anglePattern = Pattern.compile("<([^>]+)>");
             MaskMeFieldAccessUtil.setUserPattern(anglePattern);
-            TestObject objectContainingMaskedField = new TestObject("Bob", "bob@test.com", 35);
+            TestObject objectContainingMaskedField = new TestObject("Ahmed", "ahmed@test.com", 35);
 
             // When
             boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("<name>@masked.com");
@@ -82,7 +82,7 @@ class MaskMeFieldAccessUtilTest {
 
             // Then
             assertThat(hasPlaceholders).isTrue();
-            assertThat(result).isEqualTo("Bob@masked.com");
+            assertThat(result).isEqualTo("Ahmed@masked.com");
         }
 
         @Test
@@ -91,7 +91,7 @@ class MaskMeFieldAccessUtilTest {
             // Given
             Pattern squarePattern = Pattern.compile("\\[([^]]+)]");
             MaskMeFieldAccessUtil.setUserPattern(squarePattern);
-            TestObject objectContainingMaskedField = new TestObject("Charlie", "charlie@test.com", 40);
+            TestObject objectContainingMaskedField = new TestObject("Ahmed", "ahmed@test.com", 40);
 
             // When
             boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("[name]@masked.com");
@@ -99,14 +99,14 @@ class MaskMeFieldAccessUtilTest {
 
             // Then
             assertThat(hasPlaceholders).isTrue();
-            assertThat(result).isEqualTo("Charlie@masked.com");
+            assertThat(result).isEqualTo("Ahmed@masked.com");
         }
 
         @Test
         @DisplayName("Should use custom dollar sign pattern")
         void shouldUseCustomDollarSignPattern() {
             // Given
-            Pattern dollarPattern = Pattern.compile("\\$\\{([^}]+)\\}");
+            Pattern dollarPattern = Pattern.compile("\\$\\{([^}]+)}");
             MaskMeFieldAccessUtil.setUserPattern(dollarPattern);
             TestObject objectContainingMaskedField = new TestObject("Diana", "diana@test.com", 32);
 
@@ -137,7 +137,7 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should return user pattern when set")
         void shouldReturnUserPatternWhenSet() {
             // Given
-            Pattern customPattern = Pattern.compile("\\{([^}]+)\\}");
+            Pattern customPattern = Pattern.compile("\\{([^}]+)}");
             MaskMeFieldAccessUtil.setUserPattern(customPattern);
 
             // When
@@ -145,7 +145,7 @@ class MaskMeFieldAccessUtilTest {
 
             // Then
             assertThat(result).isSameAs(customPattern);
-            assertThat(result.pattern()).isEqualTo("\\{([^}]+)\\}");
+            assertThat(result.pattern()).isEqualTo("\\{([^}]+)}");
         }
 
         @Test
@@ -155,7 +155,7 @@ class MaskMeFieldAccessUtilTest {
             Pattern squarePattern = Pattern.compile("\\[([^]]+)]");
             MaskMeFieldAccessUtil.setUserPattern(squarePattern);
 
-            // When - Using curly braces with square pattern
+            // When - Using curly braces with a square pattern
             boolean hasPlaceholders = MaskMeFieldAccessUtil.hasFieldPlaceholders("{name}@company.com");
 
             // Then
@@ -278,13 +278,13 @@ class MaskMeFieldAccessUtilTest {
         void shouldReplaceMultiplePlaceholdersWithFieldValues() {
             // Given
             String maskValue = "User: {name}, Email: {email}, Age: {age}";
-            TestObject objectContainingMaskedField = new TestObject("Jane", "jane@test.com", 30);
+            TestObject objectContainingMaskedField = new TestObject("Ahmed", "ahmed@test.com", 30);
 
             // When
             String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, objectContainingMaskedField);
 
             // Then
-            assertThat(result).isEqualTo("User: Jane, Email: jane@test.com, Age: 30");
+            assertThat(result).isEqualTo("User: Ahmed, Email: ahmed@test.com, Age: 30");
         }
 
         @Test
@@ -292,13 +292,13 @@ class MaskMeFieldAccessUtilTest {
         void shouldReplaceSamePlaceholderMultipleTimes() {
             // Given
             String maskValue = "{name} {name} {name}";
-            TestObject objectContainingMaskedField = new TestObject("Echo", "echo@test.com", 1);
+            TestObject objectContainingMaskedField = new TestObject("Ahmed", "ahmed@test.com", 1);
 
             // When
             String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, objectContainingMaskedField);
 
             // Then
-            assertThat(result).isEqualTo("Echo Echo Echo");
+            assertThat(result).isEqualTo("Ahmed Ahmed Ahmed");
         }
 
         @Test
@@ -317,7 +317,7 @@ class MaskMeFieldAccessUtilTest {
 
         @Test
         @DisplayName("Should return original value when containing object is null")
-        void shouldReturnOriginalValueWhenobjectContainingMaskedFieldIsNull() {
+        void shouldReturnOriginalValueWhenObjectContainingMaskedFieldIsNull() {
             // Given
             String maskValue = "{name}@company.com";
 
@@ -381,7 +381,7 @@ class MaskMeFieldAccessUtilTest {
         @DisplayName("Should get field value from record")
         void shouldGetFieldValueFromRecord() {
             // Given
-            TestRecord objectContainingMaskedField = new TestRecord("Jane", "jane@test.com", 30);
+            TestRecord objectContainingMaskedField = new TestRecord("Ahmed", "ahmed@test.com", 30);
 
             // When
             Object nameResult = MaskMeFieldAccessUtil.getFieldValue(objectContainingMaskedField, "name");
@@ -389,8 +389,8 @@ class MaskMeFieldAccessUtilTest {
             Object ageResult = MaskMeFieldAccessUtil.getFieldValue(objectContainingMaskedField, "age");
 
             // Then
-            assertThat(nameResult).isEqualTo("Jane");
-            assertThat(emailResult).isEqualTo("jane@test.com");
+            assertThat(nameResult).isEqualTo("Ahmed");
+            assertThat(emailResult).isEqualTo("ahmed@test.com");
             assertThat(ageResult).isEqualTo(30);
         }
 
@@ -430,7 +430,7 @@ class MaskMeFieldAccessUtilTest {
 
         @Test
         @DisplayName("Should return null when containing object is null")
-        void shouldReturnNullWhenobjectContainingMaskedFieldIsNull() {
+        void shouldReturnNullWhenObjectContainingMaskedFieldIsNull() {
             // When
             Object result = MaskMeFieldAccessUtil.getFieldValue(null, "name");
 
@@ -476,7 +476,7 @@ class MaskMeFieldAccessUtilTest {
         void shouldHandleMultipleFieldReferencesInSingleMaskValue() {
             // Given
             EmployeeTestObject employee = new EmployeeTestObject(
-                "Ahmed", "Samy", "TechCorp", "Engineering", 123L, "Senior"
+                    "Ahmed", "Samy", "TechCorp", "Engineering", 123L, "Senior"
             );
             String maskValue = "{firstName}.{lastName}@{company}.com";
 
@@ -492,7 +492,7 @@ class MaskMeFieldAccessUtilTest {
         void shouldHandleComplexFieldReferencePatterns() {
             // Given
             EmployeeTestObject employee = new EmployeeTestObject(
-                "Jane", "Smith", "DataCorp", "Analytics", 456L, "Lead"
+                    "Ahmed", "Samy", "DataCorp", "Analytics", 456L, "Lead"
             );
             String maskValue = "{department}-{id}-{level}";
 
@@ -508,7 +508,7 @@ class MaskMeFieldAccessUtilTest {
         void shouldHandleFieldReferencesWithSpecialCharacters() {
             // Given
             EmployeeTestObject employee = new EmployeeTestObject(
-                "Bob", "Ahmedson", "Tech-Solutions", "R&D", 789L, "Junior"
+                    "Ahmed", "Samy", "Tech-Solutions", "R&D", 789L, "Junior"
             );
             String maskValue = "Employee_{firstName}_{lastName}_ID_{id}";
 
@@ -516,17 +516,17 @@ class MaskMeFieldAccessUtilTest {
             String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, employee);
 
             // Then
-            assertThat(result).isEqualTo("Employee_Bob_Ahmedson_ID_789");
+            assertThat(result).isEqualTo("Employee_Ahmed_Samy_ID_789");
         }
 
         @Test
         @DisplayName("Should handle dollar sign pattern for field references")
         void shouldHandleDollarSignPatternForFieldReferences() {
             // Given
-            Pattern dollarPattern = Pattern.compile("\\$\\{([^}]+)\\}");
+            Pattern dollarPattern = Pattern.compile("\\$\\{([^}]+)}");
             MaskMeFieldAccessUtil.setUserPattern(dollarPattern);
             EmployeeTestObject employee = new EmployeeTestObject(
-                "Alice", "Brown", "InnovCorp", "Design", 321L, "Senior"
+                    "Ahmed", "Samy", "InnoCorp", "Design", 321L, "Senior"
             );
             String maskValue = "${firstName}_${lastName}";
 
@@ -534,7 +534,7 @@ class MaskMeFieldAccessUtilTest {
             String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, employee);
 
             // Then
-            assertThat(result).isEqualTo("Alice_Brown");
+            assertThat(result).isEqualTo("Ahmed_Samy");
         }
 
         @Test
@@ -542,7 +542,7 @@ class MaskMeFieldAccessUtilTest {
         void shouldHandleMixedExistingAndNonExistingFieldReferences() {
             // Given
             EmployeeTestObject employee = new EmployeeTestObject(
-                "Charlie", "Wilson", "StartupCorp", "Marketing", 654L, "Manager"
+                    "Ahmed", "Samy", "StartupCorp", "Marketing", 654L, "Manager"
             );
             String maskValue = "{firstName}-{nonExistent}-{lastName}-{alsoMissing}";
 
@@ -550,7 +550,7 @@ class MaskMeFieldAccessUtilTest {
             String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, employee);
 
             // Then
-            assertThat(result).isEqualTo("Charlie-{nonExistent}-Wilson-{alsoMissing}");
+            assertThat(result).isEqualTo("Ahmed-{nonExistent}-Samy-{alsoMissing}");
         }
 
         @Test
@@ -558,18 +558,18 @@ class MaskMeFieldAccessUtilTest {
         void shouldHandleFieldReferencesInDifferentBracketPatterns() {
             // Given - Test each pattern type from documentation
             EmployeeTestObject employee = new EmployeeTestObject(
-                "David", "Miller", "GlobalTech", "Operations", 987L, "Director"
+                    "Ahmed", "Samy", "GlobalTech", "Operations", 987L, "Director"
             );
 
             // Test square brackets
             MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\[([^]]+)]"));
             String squareResult = MaskMeFieldAccessUtil.replaceFieldPlaceholders("[firstName]@company.com", employee);
-            assertThat(squareResult).isEqualTo("David@company.com");
+            assertThat(squareResult).isEqualTo("Ahmed@company.com");
 
             // Test parentheses
             MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\(([^)]+)\\)"));
             String parenResult = MaskMeFieldAccessUtil.replaceFieldPlaceholders("(firstName)-(lastName)", employee);
-            assertThat(parenResult).isEqualTo("David-Miller");
+            assertThat(parenResult).isEqualTo("Ahmed-Samy");
 
             // Test angle brackets
             MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("<([^>]+)>"));
@@ -582,7 +582,7 @@ class MaskMeFieldAccessUtilTest {
         void shouldHandleEmptyFieldValuesInReferences() {
             // Given
             EmployeeTestObject employee = new EmployeeTestObject(
-                "Emma", "", "TechStart", null, 111L, "Intern"
+                    "Ahmed", "", "TechStart", null, 111L, "Intern"
             );
             String maskValue = "{firstName}-{lastName}-{department}-{level}";
 
@@ -590,7 +590,7 @@ class MaskMeFieldAccessUtilTest {
             String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(maskValue, employee);
 
             // Then
-            assertThat(result).isEqualTo("Emma--{department}-Intern");
+            assertThat(result).isEqualTo("Ahmed--{department}-Intern");
         }
     }
 
@@ -603,22 +603,22 @@ class MaskMeFieldAccessUtilTest {
         void shouldSupportAllDocumentedPatternTypes() {
             // Given
             TestObject testObj = new TestObject("Test", "test@example.com", 25);
-            
-            // Test each pattern from documentation table
+
+            // Test each pattern from the documentation table
             String[][] patterns = {
-                {"\\{([^}]+)\\}", "{name}", "Test"},           // Curly braces (default)
-                {"\\[([^]]+)]", "[name]", "Test"},             // Square brackets
-                {"\\(([^)]+)\\)", "(name)", "Test"},           // Parentheses
-                {"<([^>]+)>", "<name>", "Test"},               // Angle brackets
-                {"\\[\\[([^]]+)]]", "[[name]]", "Test"},       // Double square
-                {"\\$\\{([^}]+)\\}", "${name}", "Test"}       // Dollar sign
+                    {"\\{([^}]+)\\}", "{name}", "Test"},           // Curly braces (default)
+                    {"\\[([^]]+)]", "[name]", "Test"},             // Square brackets
+                    {"\\(([^)]+)\\)", "(name)", "Test"},           // Parentheses
+                    {"<([^>]+)>", "<name>", "Test"},               // Angle brackets
+                    {"\\[\\[([^]]+)]]", "[[name]]", "Test"},       // Double square
+                    {"\\$\\{([^}]+)\\}", "${name}", "Test"}       // Dollar sign
             };
 
             for (String[] patternTest : patterns) {
                 // When
                 MaskMeFieldAccessUtil.setUserPattern(Pattern.compile(patternTest[0]));
                 String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders(patternTest[1], testObj);
-                
+
                 // Then
                 assertThat(result).isEqualTo(patternTest[2]);
             }
@@ -630,18 +630,18 @@ class MaskMeFieldAccessUtilTest {
             // Given - Set custom pattern first
             MaskMeFieldAccessUtil.setUserPattern(Pattern.compile("\\[([^]]+)]"));
             TestObject testObj = new TestObject("Reset", "reset@test.com", 30);
-            
-            // Verify custom pattern works
+
+            // Verify a custom pattern works
             assertThat(MaskMeFieldAccessUtil.hasFieldPlaceholders("[name]")).isTrue();
             assertThat(MaskMeFieldAccessUtil.hasFieldPlaceholders("{name}")).isFalse();
 
             // When - Reset to default
             MaskMeFieldAccessUtil.setUserPattern(null);
 
-            // Then - Should use default curly brace pattern
+            // Then - Should use a default curly brace pattern
             assertThat(MaskMeFieldAccessUtil.hasFieldPlaceholders("{name}")).isTrue();
             assertThat(MaskMeFieldAccessUtil.hasFieldPlaceholders("[name]")).isFalse();
-            
+
             String result = MaskMeFieldAccessUtil.replaceFieldPlaceholders("{name}@default.com", testObj);
             assertThat(result).isEqualTo("Reset@default.com");
         }
@@ -714,13 +714,14 @@ class MaskMeFieldAccessUtilTest {
     }
 
     private record EmployeeTestObject(
-        String firstName,
-        String lastName, 
-        String company,
-        String department,
-        Long id,
-        String level
-    ) {}
+            String firstName,
+            String lastName,
+            String company,
+            String department,
+            Long id,
+            String level
+    ) {
+    }
 
     private static class ParentObject {
         protected String parentField;

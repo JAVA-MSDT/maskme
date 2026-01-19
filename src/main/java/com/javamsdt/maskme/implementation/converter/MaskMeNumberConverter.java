@@ -92,11 +92,11 @@ public class MaskMeNumberConverter implements MaskMeConverter {
      * - Null or empty strings are handled gracefully
      * - Unsupported types return null
      *
-     * @param maskingValue            the string mask value to convert to a numeric type
-     * @param targetFieldType       the target numeric type for conversion
-     * @param originalFieldValue    the original field value (unused in this converter)
+     * @param maskingValue                the string mask value to convert to a numeric type
+     * @param targetFieldType             the target numeric type for conversion
+     * @param originalFieldValue          the original field value (unused in this converter)
      * @param objectContainingMaskedField the object containing the field for placeholder resolution
-     * @param maskedFieldName        the name of the field being processed (unused in this converter)
+     * @param maskedFieldName             the name of the field being processed (unused in this converter)
      * @return converted numeric value, zero for parsing errors, or null for unsupported types
      */
     @Override
