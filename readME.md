@@ -168,6 +168,12 @@ String email; // Results in "Ahmed@company.com" if the firstName is "Ahmed"
 @MaskMe(conditions = {RoleBasedCondition.class, EnvironmentCondition.class})
 String data; // Masked if ANY condition returns true
 ```
+### 📖 **Detailed Guides and use cases**
+
+- [MaskMe Guide on GitHub](https://github.com/JAVA-MSDT/MaskMe-Guide)
+- [Spring Framework Integration Guide](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Spring-maskme)
+- Quarkus Framework Integration Guide:
+- Java Based Integration Guide:
 
 ## 🔍 Troubleshooting
 
