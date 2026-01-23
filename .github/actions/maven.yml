@@ -48,13 +48,29 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Configure GPG Key
+      - name: Import GPG key
         run: |
-          echo ${{ secrets.GPG_PRIVATE_KEY }} | base64 --decode | gpg --import --batch
-          echo ${{ secrets.GPG_PASSPHRASE }} | gpg --pinentry-mode loopback --passphrase-fd 0 --import
+          echo "${{ secrets.GPG_PRIVATE_KEY }}" | base64 --decode | gpg --batch --import
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
 
-      - name: Publish to Maven Central
-        run: mvn -B clean deploy -P release -DskipTests
+      - name: Configure Maven settings.xml
+        run: |
+          mkdir -p ~/.m2
+          echo "<settings>
+            <servers>
+              <server>
+                <id>ossrh</id>
+                <username>${MAVEN_USERNAME}</username>
+                <password>${MAVEN_PASSWORD}</password>
+              </server>
+            </servers>
+          </settings>" > ~/.m2/settings.xml
         env:
           MAVEN_USERNAME: ${{ secrets.OSSRH_USERNAME }}
           MAVEN_PASSWORD: ${{ secrets.OSSRH_TOKEN }}
+
+      - name: Publish to Maven Central
+        run: mvn -B clean deploy -P release -DskipTests -Dgpg.passphrase="${{ secrets.GPG_PASSPHRASE }}"
+        env:
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}

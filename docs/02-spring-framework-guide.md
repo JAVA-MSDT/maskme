@@ -1,5 +1,7 @@
 # Spring Framework Integration Guide
 
+- [Full spring guide project](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Spring-maskme)
+
 ## 📋 Overview
 
 - This guide demonstrates how to integrate the MaskMe library with Spring Framework applications.
@@ -74,6 +76,96 @@ public class MaskingConfiguration {
     }
 }
 ```
+
+### ⚠️ Important: Why Register Built-in Conditions?
+
+**MaskMe creates a NEW instance every time** it encounters a condition annotation unless you register them as singletons.
+
+#### Without Registration (Reflection – Creates New Instances)
+```java
+// If you DON'T register AlwaysMaskMeCondition as a @Bean:
+public record UserDto(
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String field1,  // New instance #1
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String field2,  // New instance #2
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String field3   // New instance #3
+) {}
+// Result: 3 separate instances created via reflection
+```
+
+#### With Registration (Singleton - Reuses Same Instance)
+```java
+// When you register as @Bean:
+@Bean
+public AlwaysMaskMeCondition alwaysMaskMeCondition() {
+    return new AlwaysMaskMeCondition();  // Created once by Spring
+}
+
+public record UserDto(
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String field1,  // Same instance
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String field2,  // Same instance
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String field3   // Same instance
+) {}
+// Result: 1 singleton instance reused 3 times
+```
+
+#### Benefits of Singleton Registration
+- ✅ **Memory efficient** – One instance instead of many
+- ✅ **Better performance** – No reflection overhead
+- ✅ **Consistent with Spring patterns** – Beans are singletons by default
+- ✅ **Required for custom conditions** – Enables dependency injection
+
+#### When Registration is REQUIRED
+For custom conditions with dependencies:
+```java
+@Component  // MUST be registered for DI to work
+public class PhoneMaskingCondition implements MaskMeCondition {
+    private final UserService userService;  // Dependency
+    
+    public PhoneMaskingCondition(UserService userService) {
+        this.userService = userService;  // Spring injects this
+    }
+}
+```
+
+Without `@Component`, MaskMe would try `new PhoneMaskingCondition()` via reflection, which fails because there's no no-arg constructor.
+
+## 🏗️ Design Philosophy
+
+### Why Register Conditions as Singletons?
+
+MaskMe is **framework-agnostic** by design. It doesn't cache condition instances internally, giving you full control over lifecycle management.
+
+#### How It Works
+
+```java
+// MaskMe asks your framework: "Do you have an instance?"
+private void registerMaskConditionProvider() {
+    MaskMeConditionFactory.setFrameworkProvider(type -> {
+        return applicationContext.getBean(type);  // Spring manages lifecycle
+    });
+
+// If no framework provider, falls back to reflection:
+    new AlwaysMaskMeCondition();  // Creates a new instance each time
+}
+```
+
+#### Why This Design?
+
+**Benefits:**
+- ✅ Works with ANY framework (Spring, Quarkus, Guice, Pure Java)
+- ✅ Spring manages lifecycle (creation, destruction, scope)
+- ✅ No memory leaks (Spring handles cleanup)
+- ✅ Thread-safe (Spring handles synchronization)
+- ✅ You control singleton behavior via @Bean
+
+**Alternative Would Be Worse:**
+If MaskMe cached internally, it would need to:
+- Manage lifecycle (when to create/destroy?)
+- Handle thread safety (synchronization overhead)
+- Deal with memory leaks (when to clear cache?)
+- Lose Spring benefits (no DI, no AOP, no lifecycle hooks)
+
+**Conclusion:** Not a limitation—it's a design decision that keeps the library lightweight, framework-agnostic, and delegates lifecycle management to Spring.
 
 ### Step 2: Custom Conditions with Spring DI
 
@@ -218,6 +310,198 @@ public class SpringEmailConverter implements MaskMeConverter {
 public class MaskingProperties {
     private String emailMaskPattern = "{value}@masked.com";
     private boolean enabled = true;
+}
+```
+
+## 📚 Practical Examples
+
+### Example 1: @ExcludeMaskMe Annotation
+
+Use `@ExcludeMaskMe` to prevent masking of entire objects or fields:
+
+```java
+public record UserDto(
+    String name,
+    String email,
+    
+    // This entire address object will NOT be processed for masking
+    @ExcludeMaskMe
+    AddressDto address,
+    
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class})
+    String ssn
+) {}
+
+public record AddressDto(
+    String street,
+    @MaskMe(conditions = {AlwaysMaskMeCondition.class})
+    String city  // This will NOT be masked because the parent has @ExcludeMaskMe
+) {}
+```
+
+**Use Cases:**
+
+- Exclude complex nested objects from masking processing
+- Improve performance by skipping unnecessary fields
+- Preserve original data for non-sensitive fields
+
+### Example 2: Multiple Conditions on Same Field
+
+```java
+public record SensitiveDto(
+    // Masked if ANY condition returns true (OR logic)
+    @MaskMe(
+        conditions = {RoleBasedCondition.class, EnvironmentCondition.class, TimeBasedCondition.class},
+        maskValue = "***"
+    )
+    String sensitiveData
+) {}
+
+// Usage in controller
+@GetMapping("/sensitive/{id}")
+public SensitiveDto getData(@PathVariable Long id) {
+    SensitiveDto dto = service.getData(id);
+    
+    return MaskMeInitializer.mask(dto,
+        RoleBasedCondition.class, "ADMIN",
+        EnvironmentCondition.class, "production",
+        TimeBasedCondition.class, LocalTime.now()
+    );
+}
+```
+
+**Behavior:** Field is masked if **ANY** condition evaluates to `true`.
+
+### Example 3: Error Handling in Controllers
+
+```java
+@RestController
+@RequestMapping("/users")
+@RequiredArgsConstructor
+public class UserController {
+    
+    private final UserService userService;
+    private final UserMapper userMapper;
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<UserDto> getUser(
+            @PathVariable Long id,
+            @RequestHeader(value = "Mask-Input", required = false) String maskInput) {
+        
+        try {
+            User user = userService.findUserById(id);
+            UserDto dto = userMapper.toDto(user);
+            
+            // Apply masking if the header is present
+            if (maskInput != null && !maskInput.isBlank()) {
+                dto = MaskMeInitializer.mask(dto, MaskMeOnInput.class, maskInput);
+            }
+            
+            return ResponseEntity.ok(dto);
+            
+        } catch (MaskMeException e) {
+            log.error("Masking failed for user {}: {}", id, e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(null);
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+    
+    @GetMapping("/batch")
+    public ResponseEntity<List<UserDto>> getBatchUsers(
+            @RequestParam List<Long> ids,
+            @RequestHeader(value = "Mask-Input", required = false) String maskInput) {
+        
+        try {
+            List<UserDto> users = ids.stream()
+                .map(userService::findUserById)
+                .map(userMapper::toDto)
+                .map(dto -> {
+                    try {
+                        return maskInput != null 
+                            ? MaskMeInitializer.mask(dto, MaskMeOnInput.class, maskInput)
+                            : dto;
+                    } catch (MaskMeException e) {
+                        log.warn("Failed to mask user, returning unmasked: {}", e.getMessage());
+                        return dto; // Fallback to unmasked
+                    }
+                })
+                .toList();
+            
+            return ResponseEntity.ok(users);
+            
+        } catch (Exception e) {
+            log.error("Batch processing failed: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+    
+    @ExceptionHandler(MaskMeException.class)
+    public ResponseEntity<ErrorResponse> handleMaskingException(MaskMeException e) {
+        log.error("Masking error: {}", e.getMessage(), e);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .body(new ErrorResponse("MASKING_ERROR", "Failed to mask sensitive data"));
+    }
+}
+
+```
+
+### Example 4: Logging Output
+
+#### Enable Logging in Configuration
+
+```java
+@Configuration
+public class MaskMeConfiguration {
+    
+    @PostConstruct
+    public void setupMaskMe() {
+        // Enable DEBUG level logging
+        MaskMeLogger.enable(Level.FINE);
+        
+        log.info("MaskMe library initialized with logging enabled");
+    }
+}
+```
+
+#### Expected Log Output
+
+```log
+2025-01-10T10:15:30.123+02:00  INFO 12345 --- [main] c.j.m.m.c.MaskMeConfiguration : MaskMe library initialized with logging enabled
+
+2025-01-10T10:15:31.456+02:00  INFO 12345 --- [main] c.j.m.a.c.MaskMeConditionFactory : [DEBUGGING] Registering framework provider: SpringFrameworkProvider
+
+2025-01-10T10:15:32.789+02:00  INFO 12345 --- [nio-9090-exec-1] c.j.m.i.c.MaskMeOnInput : [DEBUGGING] Input set to: maskMe
+
+2025-01-10T10:15:32.890+02:00  INFO 12345 --- [nio-9090-exec-1] c.j.m.i.c.AlwaysMaskMeCondition : [DEBUGGING] Condition evaluated: shouldMask=true for field=password
+
+2025-01-10T10:15:32.991+02:00  INFO 12345 --- [nio-9090-exec-1] c.j.m.a.c.MaskMeConverter : [DEBUGGING] Converting field 'email' from String to String with maskValue='[EMAIL PROTECTED]'
+
+2025-01-10T10:15:33.092+02:00  WARN 12345 --- [nio-9090-exec-1] c.j.m.a.c.MaskMeConverterRegistry : Fallback conversion used for field 'balance' - no custom converter found
+
+2025-01-10T10:15:33.193+02:00  INFO 12345 --- [nio-9090-exec-1] c.j.m.MaskMeProcessor : Successfully masked 5 fields in UserDto
+```
+
+#### Logging Levels Explained
+
+- **INFO**: High-level operations (initialization, successful masking)
+- **DEBUG** (`Level.FINE`): Detailed traces (condition evaluation, field processing)
+- **WARN**: Recoverable issues (fallback conversions, missing fields)
+- **ERROR**: Critical failures (condition creation errors, invalid inputs)
+
+#### Disable Logging for Production
+
+```java
+@Configuration
+@Profile("production")
+public class ProductionMaskMeConfiguration {
+    
+    @PostConstruct
+    public void setupMaskMe() {
+        // Disable logging for zero overhead
+        MaskMeLogger.disable();
+    }
 }
 ```
 
@@ -425,6 +709,36 @@ public class MaskMeAutoConfiguration {
 ```
 
 ## 🧪 Testing with Spring
+
+### Writing Your Own Tests
+
+```java
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureMockMvc
+class MyMaskingTest {
+    
+    @Autowired
+    private MockMvc mockMvc;
+    
+    @Autowired
+    private ObjectMapper objectMapper;
+    
+    @Test
+    void testCustomMasking() throws Exception {
+        MvcResult result = mockMvc.perform(get("/your-endpoint")
+                        .header("Your-Header", "value"))
+                .andExpect(status().isOk())
+                .andReturn();
+        
+        YourDto dto = objectMapper.readValue(
+            result.getResponse().getContentAsString(), 
+            YourDto.class
+        );
+        
+        assertThat(dto.maskedField()).isEqualTo("expected-masked-value");
+    }
+}
+```
 
 ### Unit Testing
 
