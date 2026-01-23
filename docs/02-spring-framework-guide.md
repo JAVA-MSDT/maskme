@@ -14,6 +14,7 @@
 Configure MaskMe with Spring's ApplicationContext for dependency injection support:
 
 ```java
+
 @Configuration
 @RequiredArgsConstructor
 @Slf4j
@@ -25,10 +26,10 @@ public class MaskingConfiguration {
     public void setupMaskMe() {
         // Register framework provider for dependency injection
         registerFrameworkProvider();
-        
+
         // Configure a custom field regex pattern (optional)
         configureFieldPattern();
-        
+
         // Clear and register custom converters
         setupCustomConverters();
     }
@@ -79,117 +80,42 @@ public class MaskingConfiguration {
 
 ### ⚠️ Important: Why Register Built-in Conditions?
 
-**MaskMe creates a NEW instance every time** it encounters a condition annotation unless you register them as singletons.
+**MaskMe creates a NEW instance every time** it encounters a condition annotation unless you register them as
+singletons.
 
-#### Without Registration (Reflection – Creates New Instances)
-```java
-// If you DON'T register AlwaysMaskMeCondition as a @Bean:
-public record UserDto(
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String field1,  // New instance #1
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String field2,  // New instance #2
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String field3   // New instance #3
-) {}
-// Result: 3 separate instances created via reflection
-```
+**Quick Summary:**
 
-#### With Registration (Singleton - Reuses Same Instance)
-```java
-// When you register as @Bean:
-@Bean
-public AlwaysMaskMeCondition alwaysMaskMeCondition() {
-    return new AlwaysMaskMeCondition();  // Created once by Spring
-}
-
-public record UserDto(
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String field1,  // Same instance
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String field2,  // Same instance
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}) String field3   // Same instance
-) {}
-// Result: 1 singleton instance reused 3 times
-```
-
-#### Benefits of Singleton Registration
 - ✅ **Memory efficient** – One instance instead of many
 - ✅ **Better performance** – No reflection overhead
 - ✅ **Consistent with Spring patterns** – Beans are singletons by default
 - ✅ **Required for custom conditions** – Enables dependency injection
 
-#### When Registration is REQUIRED
-For custom conditions with dependencies:
-```java
-@Component  // MUST be registered for DI to work
-public class PhoneMaskingCondition implements MaskMeCondition {
-    private final UserService userService;  // Dependency
-    
-    public PhoneMaskingCondition(UserService userService) {
-        this.userService = userService;  // Spring injects this
-    }
-}
-```
-
-Without `@Component`, MaskMe would try `new PhoneMaskingCondition()` via reflection, which fails because there's no no-arg constructor.
-
-## 🏗️ Design Philosophy
-
-### Why Register Conditions as Singletons?
-
-MaskMe is **framework-agnostic** by design. It doesn't cache condition instances internally, giving you full control over lifecycle management.
-
-#### How It Works
-
-```java
-// MaskMe asks your framework: "Do you have an instance?"
-private void registerMaskConditionProvider() {
-    MaskMeConditionFactory.setFrameworkProvider(type -> {
-        return applicationContext.getBean(type);  // Spring manages lifecycle
-    });
-
-// If no framework provider, falls back to reflection:
-    new AlwaysMaskMeCondition();  // Creates a new instance each time
-}
-```
-
-#### Why This Design?
-
-**Benefits:**
-- ✅ Works with ANY framework (Spring, Quarkus, Guice, Pure Java)
-- ✅ Spring manages lifecycle (creation, destruction, scope)
-- ✅ No memory leaks (Spring handles cleanup)
-- ✅ Thread-safe (Spring handles synchronization)
-- ✅ You control singleton behavior via @Bean
-
-**Alternative Would Be Worse:**
-If MaskMe cached internally, it would need to:
-- Manage lifecycle (when to create/destroy?)
-- Handle thread safety (synchronization overhead)
-- Deal with memory leaks (when to clear cache?)
-- Lose Spring benefits (no DI, no AOP, no lifecycle hooks)
-
-**Conclusion:** Not a limitation—it's a design decision that keeps the library lightweight, framework-agnostic, and delegates lifecycle management to Spring.
+**📖 See [Design Philosophy](../readME.md#design-philosophy) for detailed explanation.**
 
 ### Step 2: Custom Conditions with Spring DI
 
 Create Spring-managed conditions with dependency injection:
 
 ```java
+
 @Component
 public class RoleBasedMaskCondition implements MaskMeCondition {
-    
+
     @Autowired
     private UserService userService;
-    
+
     @Autowired
     private SecurityService securityService;
-    
+
     private String requiredRole;
-    
+
     @Override
     public void setInput(Object input) {
         if (input instanceof String) {
             this.requiredRole = (String) input;
         }
     }
-    
+
     @Override
     public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         String currentUserRole = securityService.getCurrentUserRole();
@@ -199,26 +125,26 @@ public class RoleBasedMaskCondition implements MaskMeCondition {
 
 @Component
 public class EnvironmentBasedCondition implements MaskMeCondition {
-    
+
     @Value("${app.masking.enabled:true}")
     private boolean maskingEnabled;
-    
+
     @Autowired
     private Environment environment;
-    
+
     private String environmentFlag;
-    
+
     @Override
     public void setInput(Object input) {
         if (input instanceof String) {
             this.environmentFlag = (String) input;
         }
     }
-    
+
     @Override
     public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         if (!maskingEnabled) return false;
-        
+
         String[] activeProfiles = environment.getActiveProfiles();
         return Arrays.asList(activeProfiles).contains(environmentFlag);
     }
@@ -231,18 +157,19 @@ Use built-in conditions in your DTOs:
 
 ```java
 public record UserDto(
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "****")
-    String password,
-    
-    @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "{firstName}@masked.com")
-    String email,
-    
-    @MaskMe(conditions = {RoleBasedMaskCondition.class}, maskValue = "***-**-****")
-    String ssn,
-    
-    String firstName,
-    String lastName
-) {}
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "****")
+        String password,
+
+        @MaskMe(conditions = {MaskMeOnInput.class}, maskValue = "{firstName}@masked.com")
+        String email,
+
+        @MaskMe(conditions = {RoleBasedMaskCondition.class}, maskValue = "***-**-****")
+        String ssn,
+
+        String firstName,
+        String lastName
+) {
+}
 ```
 
 ### Step 4: Field Reference Configuration
@@ -250,9 +177,10 @@ public record UserDto(
 Configure custom field reference patterns at startup:
 
 ```java
+
 @Configuration
 public class FieldPatternConfiguration {
-    
+
     @PostConstruct
     public void configureFieldPattern() {
         // Use square brackets instead of curly braces
@@ -262,11 +190,12 @@ public class FieldPatternConfiguration {
 
 // Now use in DTOs:
 public record ProductDto(
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "[name]-MASKED")
-    String description,
-    
-    String name
-) {}
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "[name]-MASKED")
+        String description,
+
+        String name
+) {
+}
 ```
 
 ### Step 5: Custom Converters
@@ -274,33 +203,34 @@ public record ProductDto(
 Implement Spring-aware custom converters:
 
 ```java
+
 @Component
 public class SpringEmailConverter implements MaskMeConverter {
-    
+
     @Autowired
     private MaskingProperties maskingProperties;
-    
+
     @Override
     public int getPriority() {
         return 10; // Higher than defaults
     }
-    
+
     @Override
     public boolean canConvert(Class<?> type) {
         return String.class.equals(type);
     }
-    
+
     @Override
-    public Object convert(String maskValue, Class<?> targetType, Object originalValue, 
-                         Object objectContainingMaskedField, String maskedFieldName) {
-        
+    public Object convert(String maskValue, Class<?> targetType, Object originalValue,
+                          Object objectContainingMaskedField, String maskedFieldName) {
+
         String processedValue = MaskMeFieldAccessUtil
-            .getMaskedValueFromAnotherFieldOrMaskedValue(maskValue, objectContainingMaskedField);
-        
+                .getMaskedValueFromAnotherFieldOrMaskedValue(maskValue, objectContainingMaskedField);
+
         if (fieldName.toLowerCase().contains("email")) {
             return maskingProperties.getEmailMaskPattern().replace("{value}", processedValue);
         }
-        
+
         return processedValue;
     }
 }
@@ -321,22 +251,24 @@ Use `@ExcludeMaskMe` to prevent masking of entire objects or fields:
 
 ```java
 public record UserDto(
-    String name,
-    String email,
-    
-    // This entire address object will NOT be processed for masking
-    @ExcludeMaskMe
-    AddressDto address,
-    
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class})
-    String ssn
-) {}
+        String name,
+        String email,
+
+        // This entire address object will NOT be processed for masking
+        @ExcludeMaskMe
+        AddressDto address,
+
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
+        String ssn
+) {
+}
 
 public record AddressDto(
-    String street,
-    @MaskMe(conditions = {AlwaysMaskMeCondition.class})
-    String city  // This will NOT be masked because the parent has @ExcludeMaskMe
-) {}
+        String street,
+        @MaskMe(conditions = {AlwaysMaskMeCondition.class})
+        String city  // This will NOT be masked because the parent has @ExcludeMaskMe
+) {
+}
 ```
 
 **Use Cases:**
@@ -349,23 +281,24 @@ public record AddressDto(
 
 ```java
 public record SensitiveDto(
-    // Masked if ANY condition returns true (OR logic)
-    @MaskMe(
-        conditions = {RoleBasedCondition.class, EnvironmentCondition.class, TimeBasedCondition.class},
-        maskValue = "***"
-    )
-    String sensitiveData
-) {}
+        // Masked if ANY condition returns true (OR logic)
+        @MaskMe(
+                conditions = {RoleBasedCondition.class, EnvironmentCondition.class, TimeBasedCondition.class},
+                maskValue = "***"
+        )
+        String sensitiveData
+) {
+}
 
 // Usage in controller
 @GetMapping("/sensitive/{id}")
 public SensitiveDto getData(@PathVariable Long id) {
     SensitiveDto dto = service.getData(id);
-    
+
     return MaskMeInitializer.mask(dto,
-        RoleBasedCondition.class, "ADMIN",
-        EnvironmentCondition.class, "production",
-        TimeBasedCondition.class, LocalTime.now()
+            RoleBasedCondition.class, "ADMIN",
+            EnvironmentCondition.class, "production",
+            TimeBasedCondition.class, LocalTime.now()
     );
 }
 ```
@@ -375,73 +308,74 @@ public SensitiveDto getData(@PathVariable Long id) {
 ### Example 3: Error Handling in Controllers
 
 ```java
+
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
 public class UserController {
-    
+
     private final UserService userService;
     private final UserMapper userMapper;
-    
+
     @GetMapping("/{id}")
     public ResponseEntity<UserDto> getUser(
             @PathVariable Long id,
             @RequestHeader(value = "Mask-Input", required = false) String maskInput) {
-        
+
         try {
             User user = userService.findUserById(id);
             UserDto dto = userMapper.toDto(user);
-            
+
             // Apply masking if the header is present
             if (maskInput != null && !maskInput.isBlank()) {
                 dto = MaskMeInitializer.mask(dto, MaskMeOnInput.class, maskInput);
             }
-            
+
             return ResponseEntity.ok(dto);
-            
+
         } catch (MaskMeException e) {
             log.error("Masking failed for user {}: {}", id, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(null);
+                    .body(null);
         } catch (EntityNotFoundException e) {
             return ResponseEntity.notFound().build();
         }
     }
-    
+
     @GetMapping("/batch")
     public ResponseEntity<List<UserDto>> getBatchUsers(
             @RequestParam List<Long> ids,
             @RequestHeader(value = "Mask-Input", required = false) String maskInput) {
-        
+
         try {
             List<UserDto> users = ids.stream()
-                .map(userService::findUserById)
-                .map(userMapper::toDto)
-                .map(dto -> {
-                    try {
-                        return maskInput != null 
-                            ? MaskMeInitializer.mask(dto, MaskMeOnInput.class, maskInput)
-                            : dto;
-                    } catch (MaskMeException e) {
-                        log.warn("Failed to mask user, returning unmasked: {}", e.getMessage());
-                        return dto; // Fallback to unmasked
-                    }
-                })
-                .toList();
-            
+                    .map(userService::findUserById)
+                    .map(userMapper::toDto)
+                    .map(dto -> {
+                        try {
+                            return maskInput != null
+                                    ? MaskMeInitializer.mask(dto, MaskMeOnInput.class, maskInput)
+                                    : dto;
+                        } catch (MaskMeException e) {
+                            log.warn("Failed to mask user, returning unmasked: {}", e.getMessage());
+                            return dto; // Fallback to unmasked
+                        }
+                    })
+                    .toList();
+
             return ResponseEntity.ok(users);
-            
+
         } catch (Exception e) {
             log.error("Batch processing failed: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
-    
+
     @ExceptionHandler(MaskMeException.class)
     public ResponseEntity<ErrorResponse> handleMaskingException(MaskMeException e) {
         log.error("Masking error: {}", e.getMessage(), e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-            .body(new ErrorResponse("MASKING_ERROR", "Failed to mask sensitive data"));
+                .body(new ErrorResponse("MASKING_ERROR", "Failed to mask sensitive data"));
     }
 }
 
@@ -452,14 +386,15 @@ public class UserController {
 #### Enable Logging in Configuration
 
 ```java
+
 @Configuration
 public class MaskMeConfiguration {
-    
+
     @PostConstruct
     public void setupMaskMe() {
         // Enable DEBUG level logging
         MaskMeLogger.enable(Level.FINE);
-        
+
         log.info("MaskMe library initialized with logging enabled");
     }
 }
@@ -493,10 +428,11 @@ public class MaskMeConfiguration {
 #### Disable Logging for Production
 
 ```java
+
 @Configuration
 @Profile("production")
 public class ProductionMaskMeConfiguration {
-    
+
     @PostConstruct
     public void setupMaskMe() {
         // Disable logging for zero overhead
@@ -510,34 +446,35 @@ public class ProductionMaskMeConfiguration {
 ### Using MaskMeInitializer (Recommended)
 
 ```java
+
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
-    
+
     private final UserService userService;
     private final UserMapper userMapper;
-    
+
     @GetMapping("/{id}")
     public UserDto getUser(@PathVariable Long id,
-                          @RequestHeader(value = "X-Mask-Level", defaultValue = "none") String maskLevel) {
-        
+                           @RequestHeader(value = "X-Mask-Level", defaultValue = "none") String maskLevel) {
+
         User user = userService.findById(id);
         UserDto dto = userMapper.toDto(user);
-        
+
         return MaskMeInitializer.mask(dto,
-            MaskMeOnInput.class, maskLevel,
-            RoleBasedMaskCondition.class, "ADMIN"
+                MaskMeOnInput.class, maskLevel,
+                RoleBasedMaskCondition.class, "ADMIN"
         );
     }
-    
+
     @GetMapping
     public List<UserDto> getUsers(@RequestHeader(value = "X-Environment", defaultValue = "prod") String env) {
-        
+
         return userService.findAll().stream()
-            .map(userMapper::toDto)
-            .map(dto -> MaskMeInitializer.mask(dto, EnvironmentBasedCondition.class, env))
-            .toList();
+                .map(userMapper::toDto)
+                .map(dto -> MaskMeInitializer.mask(dto, EnvironmentBasedCondition.class, env))
+                .toList();
     }
 }
 ```
@@ -545,24 +482,25 @@ public class UserController {
 ### Using MaskMeProcessor with Spring DI
 
 ```java
+
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
-    
+
     private final UserService userService;
     private final MaskMeProcessor maskProcessor;
-    
+
     @GetMapping("/{id}/detailed")
     public UserDto getDetailedUser(@PathVariable Long id,
-                                  @RequestParam(defaultValue = "false") boolean maskSensitive) {
-        
+                                   @RequestParam(defaultValue = "false") boolean maskSensitive) {
+
         try {
             maskProcessor.setConditionInput(MaskMeOnInput.class, maskSensitive ? "maskMe" : "none");
-            
+
             User user = userService.findById(id);
             UserDto dto = userMapper.toDto(user);
-            
+
             return maskProcessor.process(dto);
         } finally {
             maskProcessor.clearInputs();
@@ -576,17 +514,18 @@ public class UserController {
 ### Request-Scoped Converters
 
 ```java
+
 @RestController
 @RequiredArgsConstructor
 public class AdvancedMaskingController {
-    
+
     @GetMapping("/users/{id}/custom-mask")
     public UserDto getUserWithCustomMask(@PathVariable Long id,
-                                        @RequestHeader("X-Mask-Pattern") String pattern) {
-        
+                                         @RequestHeader("X-Mask-Pattern") String pattern) {
+
         // Register request-scoped converter
         MaskMeConverterRegistry.registerRequestScoped(new CustomPatternConverter(pattern));
-        
+
         try {
             User user = userService.findById(id);
             return MaskMeInitializer.mask(userMapper.toDto(user));
@@ -598,24 +537,24 @@ public class AdvancedMaskingController {
 
 public class CustomPatternConverter implements MaskMeConverter {
     private final String pattern;
-    
+
     public CustomPatternConverter(String pattern) {
         this.pattern = pattern;
     }
-    
+
     @Override
     public int getPriority() {
         return 15; // Highest priority
     }
-    
+
     @Override
     public boolean canConvert(Class<?> type) {
         return String.class.equals(type);
     }
-    
+
     @Override
     public Object convert(String maskValue, Class<?> targetType, Object originalValue,
-                         Object objectContainingMaskedField, String maskedFieldName) {
+                          Object objectContainingMaskedField, String maskedFieldName) {
         return pattern.replace("{original}", String.valueOf(originalValue));
     }
 }
@@ -624,31 +563,32 @@ public class CustomPatternConverter implements MaskMeConverter {
 ### Spring Security Integration
 
 ```java
+
 @Component
 public class SecurityAwareMaskCondition implements MaskMeCondition {
-    
+
     @Autowired
     private AuthenticationManager authenticationManager;
-    
+
     private String requiredAuthority;
-    
+
     @Override
     public void setInput(Object input) {
         if (input instanceof String) {
             this.requiredAuthority = (String) input;
         }
     }
-    
+
     @Override
     public boolean shouldMask(Object maskedFieldValue, Object objectContainingMaskedField) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        
+
         if (auth == null || !auth.isAuthenticated()) {
             return true; // Mask for unauthenticated users
         }
-        
+
         return auth.getAuthorities().stream()
-            .noneMatch(authority -> authority.getAuthority().equals(requiredAuthority));
+                .noneMatch(authority -> authority.getAuthority().equals(requiredAuthority));
     }
 }
 
@@ -658,7 +598,7 @@ public class SecurityAwareMaskCondition implements MaskMeCondition {
 public UserDto getSecureUser(@PathVariable Long id) {
     User user = userService.findById(id);
     UserDto dto = userMapper.toDto(user);
-    
+
     return MaskMeInitializer.mask(dto, SecurityAwareMaskCondition.class, "ROLE_ADMIN");
 }
 ```
@@ -666,27 +606,28 @@ public UserDto getSecureUser(@PathVariable Long id) {
 ### Configuration Properties Integration
 
 ```java
+
 @ConfigurationProperties(prefix = "maskme")
 @Configuration
 @Data
 public class MaskMeProperties {
-    
+
     private boolean enabled = true;
     private String defaultMaskValue = "***";
     private FieldPattern fieldPattern = FieldPattern.CURLY_BRACES;
     private Map<String, String> customMasks = new HashMap<>();
-    
+
     public enum FieldPattern {
         CURLY_BRACES("\\{([^}]+)\\}"),
         SQUARE_BRACKETS("\\[([^]]+)]"),
         PARENTHESES("\\(([^)]+)\\)");
-        
+
         private final String pattern;
-        
+
         FieldPattern(String pattern) {
             this.pattern = pattern;
         }
-        
+
         public Pattern getCompiledPattern() {
             return Pattern.compile(pattern);
         }
@@ -696,9 +637,9 @@ public class MaskMeProperties {
 @Configuration
 @RequiredArgsConstructor
 public class MaskMeAutoConfiguration {
-    
+
     private final MaskMeProperties properties;
-    
+
     @PostConstruct
     public void configure() {
         if (properties.isEnabled()) {
@@ -713,28 +654,29 @@ public class MaskMeAutoConfiguration {
 ### Writing Your Own Tests
 
 ```java
+
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 class MyMaskingTest {
-    
+
     @Autowired
     private MockMvc mockMvc;
-    
+
     @Autowired
     private ObjectMapper objectMapper;
-    
+
     @Test
     void testCustomMasking() throws Exception {
         MvcResult result = mockMvc.perform(get("/your-endpoint")
                         .header("Your-Header", "value"))
                 .andExpect(status().isOk())
                 .andReturn();
-        
+
         YourDto dto = objectMapper.readValue(
-            result.getResponse().getContentAsString(), 
-            YourDto.class
+                result.getResponse().getContentAsString(),
+                YourDto.class
         );
-        
+
         assertThat(dto.maskedField()).isEqualTo("expected-masked-value");
     }
 }
@@ -743,38 +685,39 @@ class MyMaskingTest {
 ### Unit Testing
 
 ```java
+
 @SpringBootTest
 @TestPropertySource(properties = {
-    "maskme.enabled=true",
-    "maskme.default-mask-value=TEST_MASK"
+        "maskme.enabled=true",
+        "maskme.default-mask-value=TEST_MASK"
 })
 class MaskingIntegrationTest {
-    
+
     @Autowired
     private UserService userService;
-    
+
     @Test
     void testMaskingWithSpringContext() {
         // Given
         User user = createTestUser();
         UserDto dto = userMapper.toDto(user);
-        
+
         // When
         UserDto masked = MaskMeInitializer.mask(dto, MaskMeOnInput.class, "maskMe");
-        
+
         // Then
         assertThat(masked.password()).isEqualTo("****");
         assertThat(masked.email()).contains("@masked.com");
     }
-    
+
     @Test
     void testCustomConditionWithDI() {
         // Given
         UserDto dto = createTestDto();
-        
+
         // When
         UserDto masked = MaskMeInitializer.mask(dto, RoleBasedMaskCondition.class, "USER");
-        
+
         // Then
         assertThat(masked.ssn()).isEqualTo("***-**-****");
     }
@@ -784,22 +727,23 @@ class MaskingIntegrationTest {
 ### Integration Testing
 
 ```java
+
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 class UserControllerIntegrationTest {
-    
+
     @Autowired
     private MockMvc mockMvc;
-    
+
     @Test
     void testMaskedEndpoint() throws Exception {
         mockMvc.perform(get("/api/users/1")
-                .header("X-Mask-Level", "maskMe"))
+                        .header("X-Mask-Level", "maskMe"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.password").value("****"))
                 .andExpect(jsonPath("$.email").value(containsString("@masked.com")));
     }
-    
+
     @Test
     @WithMockUser(roles = "ADMIN")
     void testSecureEndpointWithAdmin() throws Exception {
@@ -813,26 +757,31 @@ class UserControllerIntegrationTest {
 ## 📝 Best Practices
 
 ### 1. Startup Configuration
+
 - Configure a framework provider once at application startup
 - Clear global converters to prevent memory leaks
 - Register custom converters after clearing globals
 
 ### 2. Bean Management
+
 - Declare built-in conditions as Spring beans
 - Use `@Component` for custom conditions requiring DI
 - Leverage `@ConfigurationProperties` for configuration
 
 ### 3. Controller Design
+
 - Use MaskMeInitializer for cleaner code
 - Handle request headers for dynamic masking
 - Implement proper error handling
 
 ### 4. Memory Management
+
 - Use `@PreDestroy` to clear global converters
 - Clear request-scoped converters in finally blocks
 - Avoid memory leaks with proper cleanup
 
 ### 5. Security Integration
+
 - Integrate with Spring Security for role-based masking
 - Use method-level security annotations
 - Implement authentication-aware conditions
@@ -840,6 +789,7 @@ class UserControllerIntegrationTest {
 ## ⚠️ Common Issues & Solutions
 
 ### Issue 1: NoSuchBeanDefinitionException
+
 ```java
 // Problem: Built-in conditions not found in Spring context
 // Solution: Declare them as beans
@@ -850,6 +800,7 @@ public AlwaysMaskMeCondition alwaysMaskMeCondition() {
 ```
 
 ### Issue 2: Memory Leaks
+
 ```java
 // Problem: Global converters not cleared
 // Solution: Proper cleanup
@@ -860,6 +811,7 @@ public void cleanup() {
 ```
 
 ### Issue 3: Field Pattern Not Working
+
 ```java
 // Problem: Pattern not configured at startup
 // Solution: Configure in @PostConstruct

@@ -59,10 +59,10 @@ public class MaskMeInitializer {
      *
      *                         <p>Usage:
      *                         <pre>{@code
-     *                                                                         UserDto masked = MaskMeInitializer.mask(userDto,
-     *                                                                             MaskMeOnInput.class, "maskMe",
-     *                                                                             MaskPhone.class, "YES");
-     *                                                                         }</pre>
+     *                                                                                                 UserDto masked = MaskMeInitializer.mask(userDto,
+     *                                                                                                     MaskMeOnInput.class, "maskMe",
+     *                                                                                                     MaskPhone.class, "YES");
+     *                                                                                                 }</pre>
      */
     @SuppressWarnings("unchecked")
     public static <T> T mask(T object, Object... conditionInputs) {

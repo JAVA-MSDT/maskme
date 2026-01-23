@@ -2,16 +2,20 @@
 
 # 🔄 Scoped Converter Registry – Safe Usage Guide
 
-The **Scoped Converter Registry** is a maskMeConverter management system that provides **multiple isolation levels** for safe and flexible maskMeConverter usage.
+The **Scoped Converter Registry** is a maskMeConverter management system that provides **multiple isolation levels** for
+safe and flexible maskMeConverter usage.
 
-This system allows converters to be scoped to specific contexts, preventing cross-contamination and enabling safe testing, multi-tenant applications, and dynamic maskMeConverter management.
-
+This system allows converters to be scoped to specific contexts, preventing cross-contamination and enabling safe
+testing, multi-tenant applications, and dynamic maskMeConverter management.
 
 ## 📋 Overview
 
-The Masking Library provides a flexible maskMeConverter system that allows you to **override or extend** default type conversion behavior. You can create custom converters for specific field types or field names, giving you full control over how masked values are generated.
+The Masking Library provides a flexible maskMeConverter system that allows you to **override or extend** default type
+conversion behavior. You can create custom converters for specific field types or field names, giving you full control
+over how masked values are generated.
 
 ### 🎯 Why Use Custom Converters?
+
 - **Override default behavior** for specific field types
 - **Add field-specific logic** based on field names
 - **Implement business-specific masking rules**
@@ -19,6 +23,7 @@ The Masking Library provides a flexible maskMeConverter system that allows you t
 - **Priority-based execution** ensures your converters run first
 
 ### **Priority System**
+
 - **Default converters**: Priority = 0
 - **User converters**: Should use priority > 0
 - **Higher priority executes first**
@@ -69,28 +74,30 @@ The library uses a modular maskMeConverter architecture with specialized convert
 ```
 
 ## 🚀 Quick Start Guide
+
 ### 📝 Common Use Cases
 
 ### **1. Create Your Custom Converter**
 
 ### **Case 1: Override String Handling for Specific Fields**
+
 ```java
 public class CustomEmailConverter implements Converter {
-    
+
     @Override
     public int getPriority() {
         return 10; // Higher priority than defaults (0)
     }
-    
+
     @Override
     public boolean canConvert(Class<?> type) {
         return type == String.class;
     }
-    
+
     @Override
     public Object convert(String maskValue, Class<?> targetType,
-                         Object originalValue, Object objectContainingMaskedField,
-                         String maskedFieldName) {
+                          Object originalValue, Object objectContainingMaskedField,
+                          String maskedFieldName) {
         // The processedValue is the original value from the field, it is important to use it
         // to allow masking based on another filed value
         // @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "{name} it is me")
@@ -98,7 +105,7 @@ public class CustomEmailConverter implements Converter {
         // ADD THIS LINE TO ANY CUSTOM CONVERTER SO THAT YOU CAN USE VALUE FROM ANOTHER FIELD BY DEFAULT IF IT IS PROVIDED
         // If value is empty, the processedValue will be empty as well
         String processedValue = MaskMeFieldAccessUtil.getMaskedValueFromAnotherFieldOrMaskedValue(value, objectContainingMaskedField);
-        
+
         // Your custom email masking logic
         // option 1, replace the domain with "example.com"
         if (originalValue instanceof String email && email.contains("@")) {
@@ -110,7 +117,7 @@ public class CustomEmailConverter implements Converter {
         if (fieldName.contains("email")) {
             // By providing empty maskValue, you can trigger this condition
             // eg, @MaskMe(conditions = {AlwaysMaskMeCondition.class}, maskValue = "")
-            if(processedValue.isEmpty()) { 
+            if (processedValue.isEmpty()) {
                 return "[EMAIL PROTECTED]";
             }
             return processedValue;
@@ -123,23 +130,24 @@ public class CustomEmailConverter implements Converter {
 ```
 
 ### **Case 1: Override String Handling for Specific Fields**
+
 ```java
 public class SensitiveDataConverter implements Converter {
-    
+
     @Override
     public int getPriority() {
         return 15;
     }
-    
+
     @Override
     public boolean canConvert(Class<?> type) {
         return type == String.class;
     }
-    
+
     @Override
     public Object convert(String maskValue, Class<?> targetType,
-                         Object originalValue, Object objectContainingMaskedField,
-                         String maskedFieldName) {
+                          Object originalValue, Object objectContainingMaskedField,
+                          String maskedFieldName) {
 
         // HERE YOU CAN DIRECTLY MODIFY THE FIELD BY IT IS NAME FOR STATIC MASKING
         return switch (fieldName) {
@@ -154,70 +162,73 @@ public class SensitiveDataConverter implements Converter {
 ```
 
 ### **Case 2: Custom Number Formatting**
+
 ```java
 public class FinancialConverter implements Converter {
-    
+
     @Override
     public int getPriority() {
         return 20;
     }
-    
+
     @Override
     public boolean canConvert(Class<?> type) {
         return type == BigDecimal.class;
     }
-    
+
     @Override
     public Object convert(String maskValue, Class<?> targetType,
-                         Object originalValue, Object objectContainingMaskedField,
-                         String maskedFieldName) {
-        
+                          Object originalValue, Object objectContainingMaskedField,
+                          String maskedFieldName) {
+
         if ("salary".equals(fieldName) || "amount".equals(fieldName)) {
             if (maskValue.isEmpty() && originalValue instanceof BigDecimal) {
                 // Round original value when mask is empty
                 return ((BigDecimal) originalValue)
-                    .setScale(2, RoundingMode.HALF_UP);
+                        .setScale(2, RoundingMode.HALF_UP);
             }
             return new BigDecimal("0.00");
         }
-        
+
         return null; // Default maskMeConverter handles other BigDecimal fields
     }
 }
 ```
 
 ### **Case 3: Custom Date Formatting**
+
 ```java
 public class CustomDateConverter implements Converter {
-    
+
     @Override
     public int getPriority() {
         return 5;
     }
-    
+
     @Override
     public boolean canConvert(Class<?> type) {
         return type == LocalDate.class;
     }
-    
+
     @Override
     public Object convert(String maskValue, Class<?> targetType,
-                         Object originalValue, Object objectContainingMaskedField,
-                         String maskedFieldName) {
-        
+                          Object originalValue, Object objectContainingMaskedField,
+                          String maskedFieldName) {
+
         if ("birthDate".equals(fieldName)) {
             return LocalDate.of(1900, 1, 1); // Always use 1900-01-01 for birthdates.
         }
-        
+
         if ("hiringDate".equals(fieldName)) {
             return LocalDate.now().minusYears(1); // Show as hired 1 year ago
         }
-        
+
         // For another date field, use library default
         return null;
     }
 }
 ```
+
 ### 🎪 Converter Chain Execution Flow
 
 ```
@@ -247,12 +258,15 @@ public class CustomDateConverter implements Converter {
 ### 🚨 Important Rules
 
 ### **1. Priority Matters**
+
 - **Higher priority** executes first
 - The first maskMeConverter that returns **non-null** wins
 - Set priority > 0 to override defaults
- 
+
 ### **2. Return null to Pass Control**
+
 ```java
+
 @Override
 public Object convert(String maskingValue, Class<?> targetFieldType, Object originalFieldValue, Object objectContainingMaskedField, String maskedFieldName) {
     if (!shouldHandleThisField(fieldName)) {
@@ -263,7 +277,9 @@ public Object convert(String maskingValue, Class<?> targetFieldType, Object orig
 ```
 
 ### **3. Field Context Available**
+
 You get access to:
+
 - `fieldName` - Name of the field being processed
 - `originalValue` - Original field value
 - `objectContainingMaskedField` - The entire object being masked
@@ -272,6 +288,7 @@ You get access to:
 ### **2. Choose Your Scope & Register**
 
 **Option A: Global Scope (Application-wide)**
+
 ```java
 // Affects ALL threads and requests
 private void setupCustomConverters() {
@@ -280,6 +297,7 @@ private void setupCustomConverters() {
 ```
 
 **Option B: Thread-Local Scope (Thread isolation)**
+
 ```java
 // Affects ONLY current thread
 private void setupCustomConverters() {
@@ -288,6 +306,7 @@ private void setupCustomConverters() {
 ```
 
 **Option C: Request Scope (Web requests)**
+
 ```java
 // Affects ONLY current HTTP request
 private void setupCustomConverters() {
@@ -339,19 +358,21 @@ public class MaskingConfiguration {
 ```
 
 #### **Web Request Filter (Spring Web)**
+
 ```java
+
 @Component
 public class RequestScopeFilter implements Filter {
-    
+
     @Override
-    public void doFilter(ServletRequest request, ServletResponse response, 
+    public void doFilter(ServletRequest request, ServletResponse response,
                          FilterChain chain) throws IOException, ServletException {
-        
+
         String requestId = UUID.randomUUID().toString();
-        
+
         // Start request scope
         ConverterRegistry.startRequestScope(requestId);
-        
+
         // Add user-specific converters based on authentication
         if (request instanceof HttpServletRequest httpRequest) {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -360,7 +381,7 @@ public class RequestScopeFilter implements Filter {
                 ConverterRegistry.registerRequestScoped(new UserAwareConverter(user));
             }
         }
-        
+
         try {
             chain.doFilter(request, response);
         } finally {
@@ -457,20 +478,22 @@ public class BackgroundJobService {
 ### **⚡ Quarkus Application**
 
 #### **Quarkus Configuration**
+
 ```java
+
 @ApplicationScoped
 public class MaskingInitializer {
-    
+
     @PostConstruct
     public void init() {
         // Quarkus handles hot reload - always clear first
         ConverterRegistry.clearGlobal();
-        
+
         // Register converters
         ConverterRegistry.registerGlobal(new CustomEmailConverter());
         ConverterRegistry.registerGlobal(new QuarkusSpecificConverter());
     }
-    
+
     @PreDestroy
     public void destroy() {
         ConverterRegistry.clearGlobal();
@@ -599,37 +622,39 @@ class UserControllerIntegrationTest {
 ## 🔄 Advanced Scenarios
 
 ### **Multi-Tenant Application**
+
 ```java
+
 @Component
 public class TenantConverterManager {
-    
+
     private final Map<String, List<Converter>> tenantConverters = new ConcurrentHashMap<>();
-    
+
     @PostConstruct
     public void loadTenantConverters() {
         // Load all tenant converters at startup
         tenantConverters.put("tenant-a", loadConvertersForTenant("tenant-a"));
         tenantConverters.put("tenant-b", loadConvertersForTenant("tenant-b"));
     }
-    
+
     @Component
     public class TenantFilter implements Filter {
-        
+
         @Override
         public void doFilter(ServletRequest request, ServletResponse response,
-                            FilterChain chain) throws IOException, ServletException {
-            
+                             FilterChain chain) throws IOException, ServletException {
+
             String tenantId = extractTenantId(request);
-            
+
             // Start request scope
             ConverterRegistry.startRequestScope(request.getRequestId());
-            
+
             // Add tenant-specific converters
             List<Converter> converters = tenantConverters.get(tenantId);
             if (converters != null) {
                 converters.forEach(ConverterRegistry::registerRequestScoped);
             }
-            
+
             try {
                 chain.doFilter(request, response);
             } finally {
@@ -641,32 +666,36 @@ public class TenantConverterManager {
 ```
 
 ### **Dynamic Converter Loading**
+
 ```java
+
 @Service
 public class DynamicConverterService {
-    
+
     @Scheduled(fixedDelay = 300000) // Every 5 minutes
     public void reloadConverters() {
         // Load fresh converters from database/config
         List<Converter> newConverters = loadLatestConverters();
-        
+
         // Swap converters atomically
         synchronized (ConverterRegistry.class) {
             ConverterRegistry.clearGlobal();
             newConverters.forEach(ConverterRegistry::registerGlobal);
         }
-        
+
         LOG.info("Reloaded {} converters", newConverters.size());
     }
 }
 ```
 
 ### **Blue-Green Deployment**
+
 ```java
+
 @Configuration
 @Profile("blue")
 public class BlueDeploymentConfig {
-    
+
     @PostConstruct
     public void init() {
         ConverterRegistry.clearGlobal();
@@ -678,7 +707,7 @@ public class BlueDeploymentConfig {
 @Configuration
 @Profile("green")
 public class GreenDeploymentConfig {
-    
+
     @PostConstruct
     public void init() {
         ConverterRegistry.clearGlobal();
@@ -691,6 +720,7 @@ public class GreenDeploymentConfig {
 ## ⚠️ Safety Rules & Best Practices
 
 ### **DOs ✅**
+
 ```java
 // ✅ SAFE: Clear global converters at startup
 @PostConstruct
@@ -719,6 +749,7 @@ public void handleRequest(HttpServletRequest request) {
 ```
 
 ### **DON'Ts ❌**
+
 ```java
 // ❌ DANGEROUS: Clear global during request processing
 public void someControllerMethod() {
@@ -742,6 +773,7 @@ public void confusingMethod() {
 ## 🔍 Debugging & Monitoring
 
 ### **View Active Converters**
+
 ```java
 // Get all converters by scope
 private void debugConverters() {
@@ -766,23 +798,25 @@ private void debugConverters() {
 ```
 
 ### **Monitor Scope Activity**
+
 ```java
+
 @Aspect
 @Component
 public class ConverterMonitoringAspect {
-    
+
     @Around("execution(* com.yourpackage..*.*(..))")
     public Object monitorConverterUsage(ProceedingJoinPoint joinPoint) throws Throwable {
         String scopeInfo = ConverterRegistry.getCurrentScopeInfo();
-        LOG.debug("MaskMeConverter scope before {}: {}", 
-            joinPoint.getSignature().getName(), scopeInfo);
-        
+        LOG.debug("MaskMeConverter scope before {}: {}",
+                joinPoint.getSignature().getName(), scopeInfo);
+
         Object result = joinPoint.proceed();
-        
-        LOG.debug("MaskMeConverter scope after {}: {}", 
-            joinPoint.getSignature().getName(), 
-            ConverterRegistry.getCurrentScopeInfo());
-        
+
+        LOG.debug("MaskMeConverter scope after {}: {}",
+                joinPoint.getSignature().getName(),
+                ConverterRegistry.getCurrentScopeInfo());
+
         return result;
     }
 }
@@ -835,6 +869,7 @@ The **Scoped Converter Registry** provides:
 5. **✅ Production Ready** - Battle-tested scope management
 
 **Choose your scope wisely:**
+
 - **Global**: Application defaults, shared libraries
 - **Thread**: Tests, background jobs, isolated processing
 - **Request**: Web applications, user-specific rules

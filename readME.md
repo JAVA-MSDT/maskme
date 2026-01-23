@@ -1,10 +1,9 @@
-# **MaskMe-Guide** and use cases for **MaskMe** field masking library
+# MaskMe - Field Masking Library
 
 ## 📋 Overview
 
-MaskMe is a modern, annotation-based Java library for dynamically masking sensitive data in objects returned when
-calling HTTP GET. It supports both regular Java classes and Java Records, with conditional masking based on runtime
-inputs and framework integration.
+MaskMe is a modern, annotation-based Java library for dynamically masking sensitive data in objects. It supports both
+regular Java classes and Java Records, with conditional masking based on runtime inputs and framework integration.
 
 ## 🚀 Key Features
 
@@ -38,9 +37,13 @@ inputs and framework integration.
 implementation 'io.github.java-msdt:maskme:1.0.0'
 ```
 
-## 🚀 Quick Start
+## 🚀 5-Minute Quick Start
 
-### 1. Annotate Your Data
+### Step 1: Add Dependency
+
+See [Installation](#installation) above.
+
+### Step 2: Annotate Your Data
 
 ```java
 public record UserDto(
@@ -55,7 +58,7 @@ public record UserDto(
 }
 ```
 
-### 2. Use in Your Application
+### Step 3: Use in Your Application
 
 ```java
 
@@ -72,9 +75,75 @@ public class UserController {
 }
 ```
 
+### Step 4: Configure Your Framework (Optional)
+
+For production use with dependency injection, see:
+
+- [Spring Setup](docs/02-spring-framework-guide.md#step-1-framework-configuration)
+- [Quarkus Setup](docs/03-quarkus-framework-guide.md#step-1-framework-configuration)
+
+✅ **Done!** You're now masking sensitive data.
+
+---
+
+## 🤔 Which Guide Do I Need?
+
+```
+                    Start Here
+                        │
+        ┌───────────────┼───────────────┐
+        │               │               │
+    Using Spring?   Using Quarkus?   Pure Java?
+        │               │               │
+        ▼               ▼               ▼
+   Spring Guide    Quarkus Guide    Pure Java Guide
+        │               │               │
+        └───────────────┴───────────────┘
+                        │
+            Need Custom Logic?
+                        │
+        ┌───────────────┼───────────────┐
+        │                               │
+   Custom Conditions              Custom Converters
+        │                               │
+   Conditions Guide              Converter Guide
+```
+
 ## 📚 Documentation
 
-### 🔧 **Logging Configuration**
+### 🚀 Getting Started
+
+- **[Quick Start](#5-minute-quick-start)** - Get running in 5 minutes
+- **[Spring Setup](docs/02-spring-framework-guide.md)** - @Bean registration, Security integration
+- **[Quarkus Setup](docs/03-quarkus-framework-guide.md)** - @Produces + @Unremovable, Native compilation
+- **[Pure Java Setup](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Pure-java-maskme)** - Manual configuration
+
+### 📖 Core Concepts
+
+- **[Custom Conditions](docs/04-custom-conditions-and-field-patterns.md)** - Role-based, time-based, business logic
+- **[Custom Converters](docs/05-converter.md)** - Type conversion, scoped converters
+- **[Field Patterns](docs/04-custom-conditions-and-field-patterns.md#field-reference-patterns)** - Dynamic field
+  referencing
+- **[Logging Configuration](#logging-configuration)** - Debug and monitor masking operations
+
+### 🏗️ Advanced Topics
+
+- **[Library Architecture](docs/01-library-internal-architecture.md)** - Internal design, extension points
+- **[Design Philosophy](#design-philosophy)** - Why conditions aren't cached
+- **[Testing Strategies](docs/02-spring-framework-guide.md#testing-with-spring)** - Unit and integration tests
+
+### 📦 Example Projects
+
+- [Spring Framework Examples](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Spring-maskme)
+- [Quarkus Framework Examples](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Quarkus-maskme)
+- [Pure Java Examples](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Pure-java-maskme)
+
+---
+
+## 🔧 Logging Configuration
+
+MaskMe includes zero-overhead logging disabled by default for production performance. Enable it for debugging and
+monitoring.
 
 MaskMe includes zero-overhead logging disabled by default for production performance. Enable it for debugging and
 monitoring.
@@ -142,29 +211,9 @@ class ApplicationStartup {
     - eg,
       `2026-01-10T16:57:01.222+02:00  INFO 29836 --- [masking] [nio-9090-exec-3] c.j.m.i.condition.MaskMeOnInput: [DEBUGGING] Input set to: maskMe`
 
-### 🔧 **Core Concepts**
+---
 
-- **Conditions**: Control when fields should be masked.
-- **Converters**: Handle type conversion for mask values.
-- **Field References**: Use `{fieldName}` to reference other field values.
-- **Framework Integration**: Leverage dependency injection in Spring/Quarkus.
-- **Thread Safety**: Built-in ThreadLocal management.
-
-### 📖 **Detailed Guides**
-
-| Guide                                                                                         | Description                                                         |
-|-----------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
-| **01. [Library Architecture](docs/01-library-internal-architecture.md)**                      | Technical details about internal structure and design patterns.     |
-| **02. [Spring Framework Integration](docs/02-spring-framework-guide.md)**                     | Complete Spring Boot setup, configuration, and usage examples.      |
-| **03. [Quarkus Framework Integration](docs/03-quarkus-framework-guide.md)**                   | CDI integration, native compilation, and Quarkus-specific features. |
-| **04. [Custom Conditions & Field Patterns](docs/04-custom-conditions-and-field-patterns.md)** | Creating custom masking conditions and configuring field patterns.  |
-| **05. [Custom Converters](docs/05-converter.md)**                                             | Creating and using custom type converters for advanced masking.     |
-
-**Note:** Code duplication across Spring, Quarkus, and Pure Java projects is intentional. Each project is a
-self-contained, fully working example that can be used independently without requiring other guides or modules. This
-design allows developers to focus on their specific framework of interest.
-
-### ⚡ **Quick Examples**
+## ⚡ Quick Examples
 
 #### Basic Masking
 
@@ -194,12 +243,7 @@ String email; // Results in "Ahmed@company.com" if the firstName is "Ahmed"
 String data; // Masked if ANY condition returns true
 ```
 
-### 📖 Projects Guide and use cases
-
-- [Library Sourcecode](https://github.com/JAVA-MSDT/maskme)
-- [Spring Framework Integration Guide](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Spring-maskme)
-- [Quarkus Framework Integration Guide](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Quarkus-maskme)
-- [Pure Java Integration Guide](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Pure-java-maskme)
+---
 
 ## 🏗️ Design Philosophy
 
@@ -269,6 +313,59 @@ If MaskMe cached internally, it would need to:
 - Manage lifecycle (when to create/destroy?)
 - Handle thread safety (synchronization overhead)
 - Deal with memory leaks (when to clear cache?)
+- Lose framework benefits (no DI, no AOP, no lifecycle hooks)
+
+**Conclusion:** Not a limitation—it's a design decision that keeps the library lightweight, framework-agnostic, and
+delegates lifecycle management to frameworks (their job).
+
+---
+
+## 📝 Best Practices
+
+### 1. Startup Configuration
+
+- Configure framework provider once at application startup
+- Clear global converters to prevent memory leaks
+- Register custom converters after clearing globals
+
+### 2. Bean Management
+
+- Declare built-in conditions as framework beans (Spring @Bean, Quarkus @Produces)
+- Use dependency injection for custom conditions
+- Leverage framework configuration properties
+
+### 3. Controller Design
+
+- Use `MaskMeInitializer` for automatic cleanup
+- Handle request headers for dynamic masking
+- Implement proper error handling
+
+### 4. Memory Management
+
+- Use framework lifecycle hooks (@PreDestroy) to clear global converters
+- Clear request-scoped converters in finally blocks
+- Avoid memory leaks with proper ThreadLocal cleanup
+
+### 5. Testing
+
+- Use thread-local converters for test isolation
+- Clear converters in @BeforeEach/@AfterEach
+- Test with different condition inputs
+
+---
+
+## 🔗 Links
+
+- **[Library Source Code](https://github.com/JAVA-MSDT/maskme)**
+- **[Report Issues](https://github.com/JAVA-MSDT/maskme/issues)**
+- **[Contributing Guidelines](CONTRIBUTING.md)**
+- **[Code of Conduct](CODE_OF_CONDUCT.md)**
+- **[License](LICENSE.txt)**
+
+---
+
+**Happy Masking! 🔒**emory leaks (when to clear cache?)
+
 - Lose framework benefits (no DI, no AOP, no lifecycle hooks)
 
 **Conclusion:** Not a limitation—it's a design decision that keeps the library lightweight, framework-agnostic, and
