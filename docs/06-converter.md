@@ -334,7 +334,7 @@ public class MaskingConfiguration {
     public void initializeConverters() {
         LOG.info("Initializing masking converters...");
 
-        // ✅ SAFE: Clear global converters at startup
+        // ✅ SAFE: Clear global converters at startup to avoid memory leak from the previous run.
         ConverterRegistry.clearGlobal();
 
         // Register application-wide converters
@@ -486,7 +486,7 @@ public class MaskingInitializer {
 
     @PostConstruct
     public void init() {
-        // Quarkus handles hot reload - always clear first
+        // Quarkus handles hot reload - always clear first to avoid memory leaks from previous run.
         ConverterRegistry.clearGlobal();
 
         // Register converters

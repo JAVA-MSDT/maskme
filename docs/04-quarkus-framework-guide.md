@@ -79,7 +79,7 @@ public class MaskingConfiguration {
 ### ⚠️ Critical: Why @Unremovable is Required
 
 **Quarkus removes "unused" beans at build time** for optimization. MaskMe looks up beans programmatically, so Quarkus
-doesn't see this as "usage".
+doesn't see this as "usage."
 
 **Quick Summary:**
 
@@ -88,7 +88,7 @@ doesn't see this as "usage".
 - ✅ **Prevents build errors** – Avoids "bean not found" at runtime
 - ✅ **Required for custom conditions** – Enables dependency injection
 
-**📖 See [Design Philosophy](../readME.md#design-philosophy) for detailed explanation.**
+**📖 See [Design Philosophy](../readME.md#-design-philosophy) for a detailed explanation.**
 
 **Why @Unremovable?**
 

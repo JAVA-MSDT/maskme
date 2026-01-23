@@ -90,7 +90,7 @@ singletons.
 - ✅ **Consistent with Spring patterns** – Beans are singletons by default
 - ✅ **Required for custom conditions** – Enables dependency injection
 
-**📖 See [Design Philosophy](../readME.md#design-philosophy) for detailed explanation.**
+**📖 See [Design Philosophy](../readME.md#-design-philosophy) for a detailed explanation.**
 
 ### Step 2: Custom Conditions with Spring DI
 

@@ -82,7 +82,7 @@ as singletons.
 - ✅ **Consistent with best practices** – Singletons by default
 - ✅ **Required for custom conditions** – Enables manual dependency injection
 
-**📖 See [Design Philosophy](../readME.md#design-philosophy) for detailed explanation.**
+**📖 See [Design Philosophy](../readME.md#-design-philosophy) for a detailed explanation.**
 
 ### Step 2: Custom Conditions with Manual DI
 
@@ -516,7 +516,7 @@ class MaskingTest {
 
 ### 1. Startup Configuration
 
-- Configure framework provider once at application startup
+- Configure a framework provider once at application startup
 - Clear global converters to prevent memory leaks
 - Register custom converters after clearing globals
 

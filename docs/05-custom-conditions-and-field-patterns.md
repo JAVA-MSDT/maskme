@@ -18,7 +18,8 @@ public interface MaskMeCondition {
      * @param input Runtime input passed from the processor
      */
     default void setInput(Object input) {
-        // Optional: Override if the condition needs runtime input
+        // Optional: Override if the condition needs runtime input.
+        // If not, use provided AlwaysMaskMeCondition provided by the library. 
     }
 
     /**
@@ -372,7 +373,6 @@ public record OrderDto(
 }
 
 // Field references work within the same object level
-// For nested object access, use custom converters
 ```
 
 ## 🎯 Best Practices
@@ -451,7 +451,7 @@ public SpringManagedCondition springManagedCondition() {
 
 **Why Register Conditions as Singletons:**
 
-MaskMe is **framework-agnostic** and doesn't cache condition instances internally. You control lifecycle via your
+MaskMe is **framework-agnostic** and doesn't cache condition instances internally. You control the lifecycle via your
 framework.
 
 **Benefits:**
@@ -461,7 +461,7 @@ framework.
 - ✅ Framework manages lifecycle
 - ✅ Required for conditions with dependencies
 
-**📖 See [Design Philosophy](../readME.md#design-philosophy) for detailed explanation.**
+**📖 See [Design Philosophy](../readME.md#-design-philosophy) for a detailed explanation.**
 
 ### 5. Performance Considerations
 
@@ -572,11 +572,6 @@ public class SafeCondition implements MaskMeCondition {
 @MaskMe(conditions = {AlwaysMaskMeCondition.class},
         maskValue = "{address.street}") // Won't work
         String description;
-
-// ✅ Use custom converter for complex references
-@MaskMe(conditions = {AlwaysMaskMeCondition.class},
-        maskValue = "CUSTOM_LOGIC")
-String description;
 ```
 
 ### 3. Input Type Safety

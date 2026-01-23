@@ -86,8 +86,8 @@ public class MaskMeOnInput implements MaskMeCondition {
      */
     @Override
     public void setInput(Object input) {
-        if (input instanceof String) {
-            this.input = (String) input;
+        if (input instanceof String inputValue) {
+            this.input = inputValue.trim();
             logger.debug(() -> "Input set to: " + this.input);
         } else {
             logger.debug(() -> "Invalid input type: " + (input != null ? input.getClass().getSimpleName() : "null"));

@@ -3,7 +3,7 @@
 ## 📋 Overview
 
 MaskMe is a modern, annotation-based Java library for dynamically masking sensitive data in objects. It supports both
-regular Java classes and Java Records, with conditional masking based on runtime inputs and framework integration.
+regular Java **classes** and Java **Records**, with conditional masking based on runtime inputs and framework integration.
 
 ## 🚀 Key Features
 
@@ -41,7 +41,7 @@ implementation 'io.github.java-msdt:maskme:1.0.0'
 
 ### Step 1: Add Dependency
 
-See [Installation](#installation) above.
+See [Installation](#-installation) above.
 
 ### Step 2: Annotate Your Data
 
@@ -67,7 +67,7 @@ public class UserController {
 
     @GetMapping("/user/{id}")
     public UserDto getUser(@PathVariable Long id,
-                           @RequestHeader("X-Mask-Level") String maskLevel) {
+                           @RequestHeader("X-Mask-Level") String maskLevel) { // header should be maskMe to trigger masking.
 
         UserDto dto = userService.getUserDto(id);
         return MaskMeInitializer.mask(dto, MaskMeOnInput.class, maskLevel);
@@ -79,8 +79,9 @@ public class UserController {
 
 For production use with dependency injection, see:
 
-- [Spring Setup](docs/02-spring-framework-guide.md#step-1-framework-configuration)
-- [Quarkus Setup](docs/03-quarkus-framework-guide.md#step-1-framework-configuration)
+- [Pure java Setup](docs/02-pure-java-guide.md#step-1-framework-configuration)
+- [Spring Setup](docs/03-spring-framework-guide.md#step-1-framework-configuration)
+- [Quarkus Setup](docs/04-quarkus-framework-guide.md#step-1-framework-configuration)
 
 ✅ **Done!** You're now masking sensitive data.
 
@@ -106,37 +107,37 @@ For production use with dependency injection, see:
         │                               │
    Custom Conditions              Custom Converters
         │                               │
-   Conditions Guide              Converter Guide
+   Conditions Guide               Converter Guide
 ```
 
 ## 📚 Documentation
 
 ### 🚀 Getting Started
 
-- **[Quick Start](#5-minute-quick-start)** - Get running in 5 minutes
-- **[Spring Setup](docs/02-spring-framework-guide.md)** - @Bean registration, Security integration
-- **[Quarkus Setup](docs/03-quarkus-framework-guide.md)** - @Produces + @Unremovable, Native compilation
-- **[Pure Java Setup](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Pure-java-maskme)** - Manual configuration
+- **[Quick Start](#-5-minute-quick-start)** – Get running in 5 minutes
+- **[Pure Java Setup](docs/02-pure-java-guide.md#step-1-framework-configuration)** - Manual configuration
+- **[Spring Setup](docs/03-spring-framework-guide.md)** – @Bean registration, Security integration
+- **[Quarkus Setup](docs/04-quarkus-framework-guide.md)** - @Produces + @Unremovable, Native compilation
 
 ### 📖 Core Concepts
 
-- **[Custom Conditions](docs/04-custom-conditions-and-field-patterns.md)** - Role-based, time-based, business logic
-- **[Custom Converters](docs/05-converter.md)** - Type conversion, scoped converters
-- **[Field Patterns](docs/04-custom-conditions-and-field-patterns.md#field-reference-patterns)** - Dynamic field
+- **[Custom Conditions](docs/05-custom-conditions-and-field-patterns.md)** - Role-based, time-based, business logic
+- **[Custom Converters](docs/06-converter.md)** – Type conversion, scoped converters
+- **[Field Patterns](docs/05-custom-conditions-and-field-patterns.md#-field-reference-patterns)** – Dynamic field
   referencing
-- **[Logging Configuration](#logging-configuration)** - Debug and monitor masking operations
+- **[Logging Configuration](#-logging-configuration)** - Debug and monitor masking operations
 
 ### 🏗️ Advanced Topics
 
-- **[Library Architecture](docs/01-library-internal-architecture.md)** - Internal design, extension points
-- **[Design Philosophy](#design-philosophy)** - Why conditions aren't cached
-- **[Testing Strategies](docs/02-spring-framework-guide.md#testing-with-spring)** - Unit and integration tests
+- **[Library Architecture](docs/01-library-internal-architecture.md)** – Internal design, extension points
+- **[Design Philosophy](#-design-philosophy)** – Why conditions aren't cached
+- **[Testing Strategies](docs/03-spring-framework-guide.md#-testing-with-spring)** - Unit and integration tests
 
 ### 📦 Example Projects
 
+- [Pure Java Examples](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Pure-java-maskme)
 - [Spring Framework Examples](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Spring-maskme)
 - [Quarkus Framework Examples](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Quarkus-maskme)
-- [Pure Java Examples](https://github.com/JAVA-MSDT/MaskMe-Guide/tree/main/Pure-java-maskme)
 
 ---
 
@@ -324,7 +325,7 @@ delegates lifecycle management to frameworks (their job).
 
 ### 1. Startup Configuration
 
-- Configure framework provider once at application startup
+- Configure a framework provider once at application startup
 - Clear global converters to prevent memory leaks
 - Register custom converters after clearing globals
 
@@ -360,28 +361,9 @@ delegates lifecycle management to frameworks (their job).
 - **[Report Issues](https://github.com/JAVA-MSDT/maskme/issues)**
 - **[Contributing Guidelines](CONTRIBUTING.md)**
 - **[Code of Conduct](CODE_OF_CONDUCT.md)**
-- **[License](LICENSE.txt)**
+- **[License](LICENSE)**
 
 ---
-
-**Happy Masking! 🔒**emory leaks (when to clear cache?)
-
-- Lose framework benefits (no DI, no AOP, no lifecycle hooks)
-
-**Conclusion:** Not a limitation—it's a design decision that keeps the library lightweight, framework-agnostic, and
-delegates lifecycle management to frameworks (their job).
-
-## 📂 Project Structure
-
-This repository contains three complete, self-contained example projects:
-
-- **Spring-maskme**: Spring Boot integration with dependency injection
-- **Quarkus-maskme**: Quarkus CDI integration with native compilation support
-- **Pure-java-maskme**: Framework-free implementation with manual dependency management
-
-Each project includes identical domain models, DTOs, and custom converters to demonstrate the same masking scenarios
-across different frameworks. This intentional duplication ensures each example is complete and runnable without external
-dependencies.
 
 ## 🔍 Troubleshooting
 
@@ -400,5 +382,10 @@ dependencies.
     - Check supported types in converter documentation.
 
 ---
+## Support
+
+If you find this library useful, consider supporting me:
+
+[Buy me a coffee](https://revolut.me/ahmedsamy85) ☕
 
 **Happy Masking! 🔒**
