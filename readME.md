@@ -388,4 +388,18 @@ If you find this library useful, consider supporting me:
 
 [Buy me a coffee](https://revolut.me/ahmedsamy85) ☕
 
+## About Me
+
+- I am Ahmed Samy Bakry Mahmoud, a dedicated Java Backend Developer with over 5 years of hands-on experience architecting, building, and maintaining scalable enterprise applications.
+- I am passionate about solving complex technical challenges, mentoring fellow developers, and delivering maintainable, high-quality code. I thrive on adopting emerging technologies and championing accessibility and best practices in software development.
+
+### Connect with Me
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-blue?logo=linkedin)](https://www.linkedin.com/in/java-msdt/)
+[![YouTube: Status Code - Technology](https://img.shields.io/badge/YouTube-Status%20Code%20Tech-red?logo=youtube)](https://www.youtube.com/@Status-Code)
+[![YouTube: Exploration Echoes](https://img.shields.io/badge/YouTube-Exploration%20Echoes-red?logo=youtube)](https://www.youtube.com/@Exploration-Echoes)
+[![Instagram](https://img.shields.io/badge/Instagram-Follow-pink?logo=instagram)](https://www.instagram.com/serenitydiver)
+[![Facebook](https://img.shields.io/badge/Facebook-Follow-blue?logo=facebook)](https://www.facebook.com/AhmedSamySerenity)
+
+---
 **Happy Masking! 🔒**
