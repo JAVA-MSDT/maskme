@@ -79,7 +79,7 @@
 
         <!-- Test Dependencies -->
         <junit.version>5.10.2</junit.version>
-        <assertj.version>3.25.3</assertj.version>
+        <assertj.version>3.27.7</assertj.version>
         <mockito.version>5.5.0</mockito.version>
 
         <!-- Test Coverage -->
